@@ -1,655 +1,606 @@
+#!/usr/bin/env python3
 """
-Kingdom Story Photo Scanner - ENHANCED VERSION v2.0
-Features:
-- Multi-Strategy OCR: Orange text + Bright text + Standard grayscale
-- Enhanced color detection with better HSV ranges
-- Robust character name extraction with validation
-- Multiple Tesseract PSM modes for better accuracy
-- Debug output for troubleshooting
-- Better text extraction and character recognition
-- Auto-generation of README files
+Kingdom Story Photo Scanner v3.0 (Gemini Vision)
+
+Scans image folders under `announcements/`, uses Gemini Vision to extract
+Traditional Chinese titles, categories, homepage Quick Highlights, and detailed
+summaries, stores per-folder `meta.json` + `README.md`, and regenerates the
+managed sections in the root `README.md` and `announcements/README.md`.
 """
 
+from __future__ import annotations
+
+import argparse
+import hashlib
+import io
+import json
 import os
 import re
-import cv2
-import numpy as np
-import glob
-from datetime import datetime
+import sys
+import time
+from datetime import datetime, timezone
 from pathlib import Path
-from PIL import Image
-import pytesseract
+from typing import Any, Literal
 
-class KingdomStoryPhotoScanner:
-    def __init__(self):
-        self.announcement_dirs = []
-        self.new_entries = []
-       
-        # Multiple OCR Configurations for Traditional Chinese
-        self.ocr_configs = {
-            'standard': r'--oem 3 --psm 6 -l chi_tra',      # Uniform block of text
-            'auto': r'--oem 3 --psm 3 -l chi_tra',          # Fully automatic
-            'column': r'--oem 3 --psm 4 -l chi_tra',        # Single column
-            'sparse': r'--oem 3 --psm 11 -l chi_tra',       # Sparse text
-        }
-       
-        # Enable debug mode (creates debug text files)
-        self.debug_mode = False
+REPO_ROOT = Path(__file__).resolve().parent.parent
+ANNOUNCEMENTS_DIR = REPO_ROOT / "announcements"
+ROOT_README = REPO_ROOT / "README.md"
+ANNOUNCEMENTS_README = ANNOUNCEMENTS_DIR / "README.md"
 
-    def find_announcement_folders(self):
-        """Find all announcement folders with images"""
-        announcements_path = Path("announcements")
-        if not announcements_path.exists():
-            print("No announcements directory found")
-            return []
-       
-        folders = []
-        for folder in announcements_path.iterdir():
-            if folder.is_dir() and not folder.name.startswith('.'):
-                images_path = folder / "images"
-                if images_path.exists():
-                    image_files = list(images_path.glob("*.jpg")) + \
-                                 list(images_path.glob("*.png")) + \
-                                 list(images_path.glob("*.jpeg"))
-                    if image_files:
-                        folders.append(folder)
-       
-        return sorted(folders)
+SCHEMA_VERSION = 1
+DEFAULT_MODEL = "gemini-2.5-flash"
+MAX_IMAGE_EDGE = 1600
+IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
 
-    def extract_orange_text(self, image_path):
-        """
-        Extract Orange/Red/Yellow text for headers and character names.
-        ENHANCED: Better color ranges and preprocessing
-        """
-        try:
-            img = cv2.imread(str(image_path))
-            if img is None:
-                return ""
+HOME_START_MARKER = "<!-- LATEST_UPDATES:START -->"
+HOME_END_MARKER = "<!-- LATEST_UPDATES:END -->"
+INDEX_START_MARKER = "<!-- ANNOUNCEMENTS_INDEX:START -->"
+INDEX_END_MARKER = "<!-- ANNOUNCEMENTS_INDEX:END -->"
 
-            # Convert to HSV color space
-            hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+CategoryType = Literal["新武將", "職業重做", "平衡調整", "系統更新", "活動公告", "其他"]
 
-            # ENHANCED: Expanded Orange/Red/Yellow color ranges
-            # Range 1: Orange-Yellow (0-40 in hue) - expanded from 0-25
-            lower_orange = np.array([0, 50, 50])        # More permissive saturation/value
-            upper_orange = np.array([40, 255, 255])     # Include more yellow-orange
-           
-            # Range 2: Red (150-180 in hue) - expanded from 160-180
-            lower_red = np.array([150, 50, 50])
-            upper_red = np.array([180, 255, 255])
+CATEGORY_BADGES: dict[str, str] = {
+    "新武將": "👑 `新武將`",
+    "職業重做": "🛠️ `職業重做`",
+    "平衡調整": "⚖️ `平衡調整`",
+    "系統更新": "⚙️ `系統更新`",
+    "活動公告": "🎉 `活動公告`",
+    "其他": "📢 `公告`",
+}
 
-            # Create masks for both ranges
-            mask_orange = cv2.inRange(hsv, lower_orange, upper_orange)
-            mask_red = cv2.inRange(hsv, lower_red, upper_red)
-            combined_mask = cv2.bitwise_or(mask_orange, mask_red)
 
-            # ENHANCED: Better denoising with morphological operations
-            kernel = np.ones((3, 3), np.uint8)
-            combined_mask = cv2.morphologyEx(combined_mask, cv2.MORPH_CLOSE, kernel)
-            combined_mask = cv2.morphologyEx(combined_mask, cv2.MORPH_OPEN, kernel)
+def _build_analysis_models():
+    from pydantic import BaseModel, Field
 
-            # Invert mask (Tesseract expects black text on white background)
-            inverted = cv2.bitwise_not(combined_mask)
-
-            # ENHANCED: Higher upscaling for better character recognition (3x -> 4x)
-            upscaled = cv2.resize(inverted, None, fx=4, fy=4, interpolation=cv2.INTER_CUBIC)
-
-            # Additional sharpening
-            kernel_sharp = np.array([[-1, -1, -1], [-1, 9, -1], [-1, -1, -1]])
-            upscaled = cv2.filter2D(upscaled, -1, kernel_sharp)
-
-            # Save debug image if enabled
-            if self.debug_mode:
-                debug_img_path = image_path.parent.parent / f"debug_orange_{image_path.stem}.png"
-                cv2.imwrite(str(debug_img_path), upscaled)
-
-            # Try multiple OCR configs and combine results
-            texts = []
-            for config_name, config in self.ocr_configs.items():
-                text = pytesseract.image_to_string(upscaled, config=config)
-                if text.strip():
-                    texts.append(text.strip())
-           
-            # Return the longest result (usually most complete)
-            return max(texts, key=len) if texts else ""
-
-        except Exception as e:
-            print(f"      Error extracting orange text: {e}")
-            return ""
-
-    def extract_bright_text(self, image_path):
-        """
-        NEW: Extract bright/highlighted text (alternative to color-based extraction)
-        This catches text that might be missed by HSV color filtering
-        """
-        try:
-            img = cv2.imread(str(image_path))
-            if img is None:
-                return ""
-           
-            # Convert to LAB color space (better for brightness detection)
-            lab = cv2.cvtColor(img, cv2.COLOR_BGR2LAB)
-            l_channel, a, b = cv2.split(lab)
-           
-            # Extract bright text (high luminance)
-            _, bright_mask = cv2.threshold(l_channel, 180, 255, cv2.THRESH_BINARY)
-           
-            # Clean up noise
-            kernel = np.ones((2, 2), np.uint8)
-            bright_mask = cv2.morphologyEx(bright_mask, cv2.MORPH_OPEN, kernel)
-           
-            # Invert for OCR
-            inverted = cv2.bitwise_not(bright_mask)
-           
-            # Upscale
-            upscaled = cv2.resize(inverted, None, fx=4, fy=4, interpolation=cv2.INTER_CUBIC)
-           
-            # Save debug image if enabled
-            if self.debug_mode:
-                debug_img_path = image_path.parent.parent / f"debug_bright_{image_path.stem}.png"
-                cv2.imwrite(str(debug_img_path), upscaled)
-           
-            # Run OCR with sparse config (works best for bright text)
-            text = pytesseract.image_to_string(upscaled, config=self.ocr_configs['sparse'])
-            return text.strip()
-           
-        except Exception as e:
-            print(f"      Error extracting bright text: {e}")
-            return ""
-
-    def extract_standard_text(self, image_path):
-        """
-        Extract all text using standard grayscale preprocessing.
-        This works best for body text, descriptions, and general content.
-        """
-        try:
-            img = cv2.imread(str(image_path))
-            if img is None:
-                return ""
-           
-            # Convert to grayscale
-            gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
-           
-            # Upscale for better recognition
-            gray = cv2.resize(gray, None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC)
-           
-            # Apply Otsu's thresholding for automatic threshold selection
-            _, thresh = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
-           
-            # Save debug image if enabled
-            if self.debug_mode:
-                debug_img_path = image_path.parent.parent / f"debug_standard_{image_path.stem}.png"
-                cv2.imwrite(str(debug_img_path), thresh)
-           
-            # Run OCR with standard config
-            text = pytesseract.image_to_string(thresh, config=self.ocr_configs['standard'])
-            return text.strip()
-
-        except Exception as e:
-            print(f"      Error extracting standard text: {e}")
-            return ""
-
-    def extract_text_from_image(self, image_path):
-        """
-        ENHANCED: Multi-strategy OCR approach
-        1. Extract orange/red text (headers, character names)
-        2. Extract bright text (alternative method)
-        3. Extract standard text (body content, skills, descriptions)
-        4. Combine with priority given to specialized extractions
-        """
-        print(f"    📸 Extracting text from: {image_path.name}")
-       
-        # Strategy 1: Orange/Red text (headers and character names)
-        print(f"      🔶 Extracting orange text...")
-        orange_text = self.extract_orange_text(image_path)
-       
-        # Strategy 2: Bright text (alternative detection method)
-        print(f"      💡 Extracting bright text...")
-        bright_text = self.extract_bright_text(image_path)
-       
-        # Strategy 3: Standard grayscale (all text including body)
-        print(f"      📄 Extracting standard text...")
-        standard_text = self.extract_standard_text(image_path)
-       
-        # Clean all extracted text
-        combined_text = {
-            'orange': self.clean_ocr_text(orange_text),
-            'bright': self.clean_ocr_text(bright_text),
-            'standard': self.clean_ocr_text(standard_text),
-            'full': self.clean_ocr_text(orange_text + "\n\n" + bright_text + "\n\n" + standard_text)
-        }
-       
-        # Save debug text file if enabled
-        if self.debug_mode:
-            debug_path = image_path.parent.parent / f"debug_text_{image_path.stem}.txt"
-            with open(debug_path, 'w', encoding='utf-8') as f:
-                f.write("="*70 + "\n")
-                f.write(f"DEBUG OUTPUT FOR: {image_path.name}\n")
-                f.write("="*70 + "\n\n")
-               
-                f.write("=== ORANGE TEXT (Color-based extraction) ===\n")
-                f.write(combined_text['orange'] if combined_text['orange'] else "(No text extracted)")
-                f.write("\n\n" + "="*70 + "\n\n")
-               
-                f.write("=== BRIGHT TEXT (Luminance-based extraction) ===\n")
-                f.write(combined_text['bright'] if combined_text['bright'] else "(No text extracted)")
-                f.write("\n\n" + "="*70 + "\n\n")
-               
-                f.write("=== STANDARD TEXT (Grayscale extraction) ===\n")
-                f.write(combined_text['standard'] if combined_text['standard'] else "(No text extracted)")
-                f.write("\n\n" + "="*70 + "\n")
-       
-        print(f"      ✅ Extraction complete")
-        return combined_text
-
-    def clean_ocr_text(self, text):
-        """Clean and correct common OCR errors in Traditional Chinese"""
-        if not text or not text.strip():
-            return ""
-       
-        # Remove excessive whitespace
-        cleaned = re.sub(r'\s+', ' ', text).strip()
-       
-        # Common OCR corrections for Traditional Chinese
-        corrections = {
-            # Number corrections
-            '技能1': '技能1', '技能l': '技能1', '技能i': '技能1', '技能I': '技能1',
-            '技能2': '技能2', '技能z': '技能2',
-            '技能3': '技能3',
-            '技能4': '技能4',
-           
-            # Common character corrections
-            '傷害': '傷害', '傷寮': '傷害', '傷書': '傷害',
-            '攻擊': '攻擊', '攻書': '攻擊',
-            '武將': '武將', '武書': '武將',
-            '敵人': '敵人', '敵入': '敵人',
-           
-            # Remove common OCR artifacts
-            '|': '', '\\': '', '_': '',
-        }
-       
-        for wrong, right in corrections.items():
-            cleaned = cleaned.replace(wrong, right)
-       
-        return cleaned
-
-    def extract_character_name(self, text_dict):
-        """
-        ENHANCED: Extract character name with multiple strategies and validation
-        """
-        print(f"      🔍 Searching for character name...")
-       
-        # Strategy 1: Try orange text first (most likely to contain character name)
-        orange_text = text_dict.get('orange', '')
-        if orange_text:
-            name = self._find_name_in_text(orange_text)
-            if name and self._validate_name(name):
-                print(f"      ✅ Found valid name in ORANGE text: {name}")
-                return name
-            elif name:
-                print(f"      ⚠️  Found name in orange text but failed validation: {name}")
-       
-        # Strategy 2: Try bright text
-        bright_text = text_dict.get('bright', '')
-        if bright_text:
-            name = self._find_name_in_text(bright_text)
-            if name and self._validate_name(name):
-                print(f"      ✅ Found valid name in BRIGHT text: {name}")
-                return name
-            elif name:
-                print(f"      ⚠️  Found name in bright text but failed validation: {name}")
-       
-        # Strategy 3: Try first 30% of standard text (where headers usually are)
-        standard_text = text_dict.get('standard', '')
-        if standard_text:
-            first_portion = standard_text[:len(standard_text)//3]
-            name = self._find_name_in_text(first_portion)
-            if name and self._validate_name(name):
-                print(f"      ✅ Found valid name in STANDARD text (first portion): {name}")
-                return name
-            elif name:
-                print(f"      ⚠️  Found name in standard text but failed validation: {name}")
-       
-        # Strategy 4: Try full text as last resort
-        full_text = text_dict.get('full', '')
-        if full_text:
-            name = self._find_name_in_text(full_text)
-            if name and self._validate_name(name):
-                print(f"      ⚠️  Found valid name in FULL text (last resort): {name}")
-                return name
-       
-        print(f"      ❌ No valid character name found")
-        return None
-
-    def _find_name_in_text(self, text):
-        """
-        ENHANCED: Find character name using improved patterns
-        """
-        if not text:
-            return None
-       
-        # Clean text: remove spaces, make line breaks visible with |
-        text_clean = text.replace(' ', '').replace('\n', '|')
-       
-        # Pattern priority order (most specific first)
-        patterns = [
-            # Explicit labels with character name
-            r'新武將[：:\s]*([\u4e00-\u9fff]{2,4})',           # New General: [Name]
-            r'推薦武將[：:\s]*([\u4e00-\u9fff]{2,4})',         # Recommended General: [Name]
-            r'武將介紹[：:\s]*([\u4e00-\u9fff]{2,4})',         # General Introduction: [Name]
-            r'角色[：:\s]*([\u4e00-\u9fff]{2,4})',             # Character: [Name]
-           
-            # Name followed by parenthesis (common in headers)
-            r'[\|^]([\u4e00-\u9fff]{2,4})[（\(]',             # [Name]( at line start
-           
-            # Name on its own line
-            r'[\|^]([\u4e00-\u9fff]{2,4})[\|$]',              # [Name] on its own line
-           
-            # 3-4 character sequences (names are typically 2-4 chars)
-            r'([\u4e00-\u9fff]{3,4})(?=\||$)',                # 3-4 chars at line end
-            r'([\u4e00-\u9fff]{2,3})(?=[\u4e00-\u9fff]{5,})', # 2-3 chars followed by long text
-        ]
-       
-        for i, pattern in enumerate(patterns):
-            match = re.search(pattern, text_clean)
-            if match:
-                name = match.group(1).strip()
-                if 2 <= len(name) <= 4:
-                    return name
-       
-        return None
-
-    def _validate_name(self, name):
-        """
-        NEW: Validate that extracted name looks like a real character name
-        """
-        if not name or len(name) < 2 or len(name) > 4:
-            return False
-       
-        # Blacklist: Common false positives
-        blacklist = {
-            # Common words
-            '新增', '改版', '武將', '推薦', '介紹', '技能', '皇帝',
-            '傷害', '攻擊', '敵人', '效果', '回合', '目標',
-            '普通', '主動', '被動', '星級', '品質', '等級',
-            '防禦', '速度', '生命', '治療', '增加', '減少',
-           
-            # Known false positives from your examples
-            '上人', '一心', '中六', '計人', '安襄受這',
-           
-            # System words
-            '遊戲', '更新', '活動', '獎勵', '任務',
-        }
-       
-        if name in blacklist:
-            return False
-       
-        # Must be all Chinese characters
-        if not all('\u4e00' <= char <= '\u9fff' for char in name):
-            return False
-       
-        # Additional validation: names shouldn't contain certain characters
-        invalid_chars = {'技', '能', '級', '星', '品'}
-        if any(char in name for char in invalid_chars):
-            return False
-       
-        return True
-
-    def generate_title_from_folder(self, folder_name, text_dict):
-        """
-        Generate title combining folder English name + OCR Chinese name.
-        """
-        # Extract English name from folder
-        clean_name = re.sub(r'^\d{4}-\d{1,2}-\d{1,2}-?', '', folder_name)
-        clean_name = re.sub(r'Emperor-Rarity-', '', clean_name, flags=re.IGNORECASE)
-        clean_name = re.sub(r'New-Character-', '', clean_name, flags=re.IGNORECASE)
-        english_name = clean_name.replace('-', ' ').title()
-       
-        # Extract Chinese name from OCR
-        chinese_name = self.extract_character_name(text_dict)
-       
-        # Generate title
-        if chinese_name:
-            return f"新武將介紹 - {chinese_name} ({english_name})"
-        else:
-            print(f"      ⚠️  Using English name only (no valid Chinese name found)")
-            return f"新武將介紹 - {english_name}"
-
-    
-    def extract_date_from_folder(self, folder_name):
-        """
-        Extract date from folder name.
-        Expected formats: YYYY-MM-DD-name or YYYY-MM-name
-        """
-        import re
-       
-        # Try YYYY-MM-DD format first
-        match = re.match(r'^(\d{4})-(\d{1,2})-(\d{1,2})', folder_name)
-        if match:
-            year, month, day = match.groups()
-            return f"{year}-{month.zfill(2)}-{day.zfill(2)}"
-       
-        # Try YYYY-MM format (assume day 01)
-        match = re.match(r'^(\d{4})-(\d{1,2})', folder_name)
-        if match:
-            year, month = match.groups()
-            return f"{year}-{month.zfill(2)}-01"
-       
-        # Fallback to current date if no pattern matches
-        return datetime.now().strftime("%Y-%m-%d")
-        
-    def process_folder(self, folder_path):
-        """Process a single announcement folder"""
-        print(f"\n{'='*70}")
-        print(f"📁 Processing folder: {folder_path.name}")
-        print('='*70)
-       
-        images_path = folder_path / "images"
-        readme_path = folder_path / "README.md"
-       
-        # Find all images
-        image_files = sorted(list(images_path.glob("*.jpg")) +
-                           list(images_path.glob("*.png")) +
-                           list(images_path.glob("*.jpeg")))
-       
-        if not image_files:
-            print("  ⚠️  No images found")
-            return False
-       
-        print(f"  ✅ Found {len(image_files)} images")
-       
-        # Extract text from first few images (character info usually in first images)
-        all_text_dicts = []
-        num_images_to_process = min(3, len(image_files))
-       
-        print(f"\n  Processing {num_images_to_process} image(s) for text extraction:")
-        for i, img_path in enumerate(image_files[:num_images_to_process], 1):
-            print(f"\n  [{i}/{num_images_to_process}] {img_path.name}")
-            text_dict = self.extract_text_from_image(img_path)
-            if text_dict and text_dict.get('full'):
-                all_text_dicts.append(text_dict)
-       
-        if not all_text_dicts:
-            print("\n  ❌ No text extracted from any images")
-            return False
-       
-        # Combine all extracted text for README
-        combined_orange = '\n\n'.join([t['orange'] for t in all_text_dicts if t.get('orange')])
-        combined_bright = '\n\n'.join([t['bright'] for t in all_text_dicts if t.get('bright')])
-        combined_standard = '\n\n'.join([t['standard'] for t in all_text_dicts if t.get('standard')])
-       
-        # Generate title (use first image's text for character name)
-        print(f"\n  🏷️  Generating title...")
-        title = self.generate_title_from_folder(folder_path.name, all_text_dicts[0])
-       
-        print(f"  ✅ Generated title: {title}")
-       
-        # Generate README content
-        content = self._generate_readme_content(
-            title=title,
-            folder_name=folder_path.name,
-            image_files=image_files,
-            orange_text=combined_orange,
-            bright_text=combined_bright,
-            standard_text=combined_standard
+    class DetailSection(BaseModel):
+        heading: str = Field(
+            description="小節標題（繁體中文），例如武將技能列表、重做武將名稱、系統調整項目"
         )
-       
-        # Write README
-        with open(readme_path, 'w', encoding='utf-8') as f:
-            f.write(content)
-       
-        print(f"  ✅ Generated README: {readme_path}")
+        bullets: list[str] = Field(
+            description="該小節的具體內容條列（繁體中文），保留準確數值、技能名稱與變更前後差異"
+        )
 
-        folder_date = self.extract_date_from_folder(folder_path.name)
-        # Save for main README update
-        self.new_entries.append({
-            'date': folder_date,
-            'title': title,
-            'folder': folder_path.name
-        })
-       
-        return True
+    class AnnouncementAnalysis(BaseModel):
+        title: str = Field(
+            description="簡潔明確的繁體中文公告標題，例如「皇帝武將 姜維（蜀冰弓手）」或「弓手職業重做」"
+        )
+        category: CategoryType = Field(
+            description="最符合本次公告主軸的分類"
+        )
+        summary: str = Field(
+            description="一句話總結本次更新核心內容（繁體中文，約 25-60 字）"
+        )
+        highlights: list[str] = Field(
+            min_length=2,
+            max_length=4,
+            description="2 到 4 條精簡的繁體中文重點（Quick Highlights），適合顯示於首頁，每條約 15-50 字",
+        )
+        sections: list[DetailSection] = Field(
+            description="完整重點整理，依主題（如技能 1~4、各重做武將、其他更新）分段條列"
+        )
 
-    def _generate_readme_content(self, title, folder_name, image_files, orange_text, bright_text, standard_text):
-        """Generate README.md content"""
-        content = f"# {title}\n\n"
-        content += f"**Folder:** `{folder_name}`  \n"
-        content += f"**Generated:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n\n"
-       
-        content += "---\n\n"
-        content += "## 📷 Announcement Images\n\n"
-       
-        for img in image_files:
-            content += f"![{img.stem}](images/{img.name})\n\n"
-       
-        content += "---\n\n"
-       
-        # Show extracted text sections
-        if orange_text:
-            content += "## 🔶 Character Name & Headers (Orange Text Detection)\n\n"
-            content += "```\n"
-            content += orange_text[:500]  # Limit length
-            if len(orange_text) > 500:
-                content += "\n... (truncated)"
-            content += "\n```\n\n"
-       
-        if bright_text:
-            content += "## 💡 Highlighted Text (Brightness Detection)\n\n"
-            content += "```\n"
-            content += bright_text[:500]  # Limit length
-            if len(bright_text) > 500:
-                content += "\n... (truncated)"
-            content += "\n```\n\n"
-       
-        if standard_text:
-            content += "## 📝 Skills & Description (Standard OCR)\n\n"
-            content += "```\n"
-            content += standard_text[:1500]  # Limit length
-            if len(standard_text) > 1500:
-                content += "\n... (truncated)"
-            content += "\n```\n\n"
-       
-        content += "---\n\n"
-        content += "*Generated by Kingdom Story Photo Scanner v2.0 (Enhanced Multi-Strategy OCR)*\n"
-       
-        return content
+    return AnnouncementAnalysis
 
-    def update_main_readme(self):
-        """Update main README.md with new entries"""
-        if not self.new_entries:
-            print("\n📝 No new entries to add to main README")
-            return
-       
-        readme_path = Path("README.md")
-        if not readme_path.exists():
-            print("\n⚠️  Main README.md not found")
-            return
-       
-        print(f"\n{'='*70}")
-        print(f"📝 Updating main README with {len(self.new_entries)} new entries...")
-        print('='*70)
-       
-        # Create new entry lines
-        new_lines = []
-        for entry in self.new_entries:
-            line = f"- **{entry['date']}** - [{entry['title']}](announcements/{entry['folder']}/README.md)"
-            new_lines.append(line)
-            print(f"  + {entry['title']}")
-       
-        # Read current README
-        with open(readme_path, 'r', encoding='utf-8') as f:
-            content = f.read()
-       
-        # Insert after "Recent Announcements" section
-        if "### Recent Announcements" in content:
-            parts = content.split("### Recent Announcements", 1)
-           
-            # Find where to insert (after the header, before next section or content)
-            after_header = parts[1]
-           
-            # Insert new lines at the top of the list
-            updated_content = (
-                parts[0] +
-                "### Recent Announcements\n\n" +
-                "\n".join(new_lines) + "\n" +
-                after_header
+
+SYSTEM_PROMPT = """你是手機遊戲《三國萌萌打 / Kingdom Story》的繁體中文更新整理專家。
+你會收到同一次遊戲公告資料夾中的多張官方繁體中文截圖（已按順序排列）。
+
+請仔細閱讀「全部」圖片後，輸出結構化 JSON：
+1. 全程使用**繁體中文**，並保留遊戲內原有專有名詞（例如：蜀/魏/吳/群雄、冰/火/闇/雷/物理、弓手/戰士/君主/策士/猛將、元氣、不屈、混沌、解除武裝、粉碎鎧甲、嗜睡等）。
+2. 忽略純招呼語或過場圖（例如「主公們，大家好！我是蔡琰…」），聚焦實際遊戲更新內容。
+3. 若為「新武將」公告：
+   - `title` 請包含稀有度/稱號、武將中文名與陣營屬性職業（例如：`皇帝武將 姜維（蜀冰弓手）`）。
+   - `highlights` 應簡潔點出定位、關鍵控場/輸出/生存機制，以及同次公告的其他重大改動。
+   - `sections` 請完整列出技能 1～4 的名稱與效果數值，以及其他系統/活動更新。
+4. 若為「職業重做 / 平衡調整」公告：
+   - 請特別注意圖片中紅字的 `[變更後]` 內容，對比 `[變更前]` 抓出真正新增或強化的重點。
+   - `highlights` 請精簡列出本次受影響的主要武將與最具代表性的改動。
+   - `sections` 請依每位武將分節，清楚條列各技能的主要變更。
+5. 請忠實呈現圖片中的數值、秒數、百分比與條件，切勿憑空捏造截圖上沒有的資訊。
+"""
+
+
+def natural_sort_key(path: Path) -> list[int | str]:
+    return [
+        int(part) if part.isdigit() else part.lower()
+        for part in re.split(r"(\d+)", path.name)
+    ]
+
+
+def extract_date_from_folder(folder_name: str) -> str:
+    match = re.match(r"^(\d{4})-(\d{1,2})-(\d{1,2})", folder_name)
+    if match:
+        y, m, d = match.groups()
+        return f"{y}-{m.zfill(2)}-{d.zfill(2)}"
+    match = re.match(r"^(\d{4})-(\d{1,2})", folder_name)
+    if match:
+        y, m = match.groups()
+        return f"{y}-{m.zfill(2)}-01"
+    return datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+
+def fallback_title_from_folder(folder_name: str) -> str:
+    clean = re.sub(r"^\d{4}-\d{1,2}(?:-\d{1,2})?-?", "", folder_name)
+    return clean.replace("-", " ").title() or folder_name
+
+
+def list_folder_images(folder: Path) -> list[Path]:
+    """Return sorted images from `folder/images/` if present, otherwise `folder/`."""
+    images_subdir = folder / "images"
+    search_dir = images_subdir if images_subdir.is_dir() else folder
+    images = [
+        p
+        for p in search_dir.iterdir()
+        if p.is_file() and p.suffix.lower() in IMAGE_EXTENSIONS
+    ]
+    if not images and search_dir != folder:
+        images = [
+            p
+            for p in folder.iterdir()
+            if p.is_file() and p.suffix.lower() in IMAGE_EXTENSIONS
+        ]
+    return sorted(images, key=natural_sort_key)
+
+
+def compute_images_hash(folder: Path, images: list[Path]) -> str:
+    hasher = hashlib.sha256()
+    for img in images:
+        rel = img.relative_to(folder).as_posix()
+        hasher.update(rel.encode("utf-8"))
+        hasher.update(b"\0")
+        hasher.update(img.read_bytes())
+        hasher.update(b"\0")
+    return hasher.hexdigest()
+
+
+def prepare_image_jpeg_bytes(image_path: Path) -> bytes:
+    """Normalize image to RGB JPEG (max edge 1600px) for fast, crisp Vision OCR."""
+    from PIL import Image
+
+    with Image.open(image_path) as img:
+        if img.mode not in ("RGB", "L"):
+            img = img.convert("RGB")
+        elif img.mode == "L":
+            img = img.convert("RGB")
+
+        w, h = img.size
+        longest = max(w, h)
+        if longest > MAX_IMAGE_EDGE:
+            scale = MAX_IMAGE_EDGE / longest
+            img = img.resize(
+                (max(1, int(w * scale)), max(1, int(h * scale))),
+                Image.Resampling.LANCZOS,
             )
-           
-            with open(readme_path, 'w', encoding='utf-8') as f:
-                f.write(updated_content)
-           
-            print(f"  ✅ Main README updated successfully")
-        else:
-            print("  ⚠️  Could not find '### Recent Announcements' section")
 
-    def run(self):
-        """Main execution function"""
-        print("\n" + "="*70)
-        print("  🎮 Kingdom Story Photo Scanner - ENHANCED v2.0")
-        print("  Multi-Strategy OCR: Orange + Bright + Standard Text")
-        print("="*70)
-       
-        # Find folders
-        folders = self.find_announcement_folders()
-       
-        if not folders:
-            print("\n❌ No announcement folders found")
-            return
-       
-        print(f"\n✅ Found {len(folders)} announcement folder(s) to process")
-       
-        if self.debug_mode:
-            print(f"🐛 Debug mode enabled - will save debug files")
-       
-        # Process each folder
-        success_count = 0
-        for i, folder in enumerate(folders, 1):
-            print(f"\n{'#'*70}")
-            print(f"# Processing {i}/{len(folders)}")
-            print(f"{'#'*70}")
-            if self.process_folder(folder):
-                success_count += 1
-       
-        # Update main README
-        if self.new_entries:
-            self.update_main_readme()
-       
-        # Summary
-        print("\n" + "="*70)
-        print("  🎉 PROCESSING COMPLETE")
-        print("="*70)
-        print(f"  ✅ Successfully processed: {success_count}/{len(folders)} folders")
-        print(f"  📝 New entries added to README: {len(self.new_entries)}")
-       
-        if self.debug_mode:
-            print(f"  🐛 Debug files saved to announcement folders")
-            print(f"     - debug_orange_*.png (color mask preview)")
-            print(f"     - debug_bright_*.png (brightness mask preview)")
-            print(f"     - debug_standard_*.png (grayscale preview)")
-            print(f"     - debug_text_*.txt (extracted text)")
-       
-        print("="*70 + "\n")
+        buf = io.BytesIO()
+        img.save(buf, format="JPEG", quality=88, optimize=True)
+        return buf.getvalue()
+
+
+def analyze_folder_with_gemini(
+    folder: Path,
+    images: list[Path],
+    api_key: str,
+    model_name: str,
+    max_retries: int = 4,
+) -> Any:
+    from google import genai
+    from google.genai import types
+
+    AnnouncementAnalysis = _build_analysis_models()
+    client = genai.Client(api_key=api_key)
+
+    contents: list[object] = [
+        f"資料夾名稱：{folder.name}\n"
+        f"圖片總數：{len(images)} 張\n"
+        "以下依序附上全部公告截圖，請閱讀完畢後依系統指示輸出繁體中文結構化 JSON。"
+    ]
+    for idx, img_path in enumerate(images, start=1):
+        jpeg_bytes = prepare_image_jpeg_bytes(img_path)
+        contents.append(f"--- 圖片 {idx}/{len(images)} ({img_path.name}) ---")
+        contents.append(types.Part.from_bytes(data=jpeg_bytes, mime_type="image/jpeg"))
+
+    config = types.GenerateContentConfig(
+        system_instruction=SYSTEM_PROMPT,
+        response_mime_type="application/json",
+        response_schema=AnnouncementAnalysis,
+        temperature=0.2,
+    )
+
+    last_error: Exception | None = None
+    for attempt in range(1, max_retries + 1):
+        try:
+            response = client.models.generate_content(
+                model=model_name,
+                contents=contents,
+                config=config,
+            )
+            if response.parsed is not None:
+                if isinstance(response.parsed, AnnouncementAnalysis):
+                    return response.parsed
+                return AnnouncementAnalysis.model_validate(response.parsed)
+            if response.text:
+                return AnnouncementAnalysis.model_validate_json(response.text)
+            raise ValueError("Gemini API returned empty response")
+        except Exception as exc:
+            last_error = exc
+            if attempt < max_retries:
+                wait_seconds = min(60, 5 * (2 ** (attempt - 1)))
+                print(
+                    f"    ⚠️  Gemini API 呼叫失敗（第 {attempt}/{max_retries} 次）：{exc}\n"
+                    f"    ⏳ 等待 {wait_seconds} 秒後重試..."
+                )
+                time.sleep(wait_seconds)
+            else:
+                break
+
+    raise RuntimeError(f"Gemini API failed after {max_retries} attempts: {last_error}")
+
+
+def render_folder_readme(meta: dict) -> str:
+    badge = CATEGORY_BADGES.get(meta.get("category", "其他"), "📢 `公告`")
+    lines: list[str] = [
+        f"# {meta['title']}",
+        "",
+        f"**日期：** {meta['date']} ｜ **分類：** {badge}",
+        "",
+    ]
+
+    if meta.get("summary"):
+        lines.extend([f"> {meta['summary']}", ""])
+
+    highlights = meta.get("highlights") or []
+    if highlights:
+        lines.extend(["## ✨ 快速重點 (Quick Highlights)", ""])
+        for item in highlights:
+            lines.append(f"- {item}")
+        lines.append("")
+
+    sections = meta.get("sections") or []
+    if sections:
+        lines.extend(["## 📋 詳細內容", ""])
+        for section in sections:
+            heading = section.get("heading", "").strip()
+            bullets = section.get("bullets") or []
+            if heading:
+                lines.extend([f"### {heading}", ""])
+            for bullet in bullets:
+                lines.append(f"- {bullet}")
+            lines.append("")
+
+    images = meta.get("images") or []
+    if images:
+        lines.extend(["## 📷 公告原圖", ""])
+        for idx, rel_path in enumerate(images, start=1):
+            lines.append(f"![公告截圖 {idx}]({rel_path})")
+            lines.append("")
+
+    lines.extend(
+        [
+            "---",
+            f"*由 Kingdom Story Photo Scanner v3.0 自動產生（模型：`{meta.get('model', DEFAULT_MODEL)}`）*",
+            "",
+        ]
+    )
+    return "\n".join(lines)
+
+
+def load_all_metadata() -> list[dict]:
+    """Load metadata for all announcement folders, sorted newest-first."""
+    entries: list[dict] = []
+    if not ANNOUNCEMENTS_DIR.is_dir():
+        return entries
+
+    for folder in sorted(ANNOUNCEMENTS_DIR.iterdir()):
+        if not folder.is_dir() or folder.name.startswith("."):
+            continue
+        meta_path = folder / "meta.json"
+        if meta_path.is_file():
+            try:
+                data = json.loads(meta_path.read_text(encoding="utf-8"))
+                data.setdefault("folder", folder.name)
+                data.setdefault("date", extract_date_from_folder(folder.name))
+                entries.append(data)
+                continue
+            except Exception as exc:
+                print(f"  ⚠️  無法讀取 {meta_path}: {exc}")
+
+        # Fallback for folders that haven't been scanned yet
+        images = list_folder_images(folder)
+        if not images and not (folder / "README.md").is_file():
+            continue
+        entries.append(
+            {
+                "folder": folder.name,
+                "date": extract_date_from_folder(folder.name),
+                "title": fallback_title_from_folder(folder.name),
+                "category": "其他",
+                "summary": "尚未產生 AI 摘要，請點擊查看公告截圖。",
+                "highlights": [],
+                "has_readme": (folder / "README.md").is_file(),
+            }
+        )
+
+    entries.sort(key=lambda item: (item["date"], item["folder"]), reverse=True)
+    return entries
+
+
+def format_entry_link(entry: dict, prefix: str) -> str:
+    folder = entry["folder"]
+    readme_exists = (ANNOUNCEMENTS_DIR / folder / "README.md").is_file()
+    target = f"{prefix}{folder}/README.md" if readme_exists else f"{prefix}{folder}/"
+    return f"[{entry['title']}]({target})"
+
+
+def render_home_updates_block(entries: list[dict], max_items: int) -> str:
+    if not entries:
+        return "_目前尚無公告資料。_"
+
+    shown = entries[:max_items]
+    lines: list[str] = []
+    for entry in shown:
+        badge = CATEGORY_BADGES.get(entry.get("category", "其他"), "📢 `公告`")
+        link = format_entry_link(entry, "announcements/")
+        lines.append(f"- **{entry['date']}** · {badge} · **{link}**")
+        highlights = entry.get("highlights") or []
+        if highlights:
+            for item in highlights:
+                lines.append(f"  - {item}")
+        elif entry.get("summary"):
+            lines.append(f"  - {entry['summary']}")
+
+    lines.extend(
+        [
+            "",
+            f"📋 [查看全部歷史公告（共 {len(entries)} 篇）](announcements/README.md)",
+        ]
+    )
+    return "\n".join(lines)
+
+
+def render_announcements_index_block(entries: list[dict]) -> str:
+    if not entries:
+        return "_目前尚無公告資料。_"
+
+    lines: list[str] = [
+        f"共收錄 **{len(entries)}** 篇遊戲更新公告（依日期由新到舊排列）：",
+        "",
+    ]
+    for entry in entries:
+        badge = CATEGORY_BADGES.get(entry.get("category", "其他"), "📢 `公告`")
+        link = format_entry_link(entry, "")
+        lines.append(f"### {entry['date']} · {badge} · {link}")
+        lines.append("")
+        if entry.get("summary"):
+            lines.append(f"> {entry['summary']}")
+            lines.append("")
+        highlights = entry.get("highlights") or []
+        if highlights:
+            for item in highlights:
+                lines.append(f"- {item}")
+            lines.append("")
+
+    return "\n".join(lines).rstrip()
+
+
+def replace_marker_section(
+    file_path: Path,
+    start_marker: str,
+    end_marker: str,
+    new_body: str,
+) -> bool:
+    if not file_path.is_file():
+        print(f"⚠️  找不到檔案：{file_path}")
+        return False
+
+    content = file_path.read_text(encoding="utf-8")
+    if start_marker not in content or end_marker not in content:
+        print(f"⚠️  {file_path} 缺少標記 {start_marker} / {end_marker}，略過更新。")
+        return False
+
+    pattern = re.compile(
+        rf"{re.escape(start_marker)}.*?{re.escape(end_marker)}",
+        flags=re.DOTALL,
+    )
+    replacement = f"{start_marker}\n{new_body}\n{end_marker}"
+    updated = pattern.sub(lambda _: replacement, content, count=1)
+
+    if updated != content:
+        file_path.write_text(updated, encoding="utf-8")
+        return True
+    return False
+
+
+def find_target_folders(target_folder: str | None) -> list[Path]:
+    if not ANNOUNCEMENTS_DIR.is_dir():
+        return []
+
+    if target_folder:
+        candidate = ANNOUNCEMENTS_DIR / target_folder
+        if not candidate.is_dir():
+            raise FileNotFoundError(f"找不到指定的公告資料夾：{candidate}")
+        return [candidate]
+
+    folders = [
+        folder
+        for folder in sorted(ANNOUNCEMENTS_DIR.iterdir())
+        if folder.is_dir() and not folder.name.startswith(".") and list_folder_images(folder)
+    ]
+    return folders
+
+
+def scan_folders(
+    target_folder: str | None,
+    force: bool,
+    render_only: bool,
+    model_name: str,
+    pause_seconds: float,
+) -> tuple[int, int, int]:
+    folders = find_target_folders(target_folder)
+    if not folders:
+        print("ℹ️  announcements/ 底下沒有找到含圖片的資料夾。")
+        return (0, 0, 0)
+
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    processed = 0
+    skipped = 0
+    failed = 0
+
+    for idx, folder in enumerate(folders):
+        images = list_folder_images(folder)
+        if not images:
+            print(f"⏭️  {folder.name}: 沒有圖片，略過。")
+            skipped += 1
+            continue
+
+        images_hash = compute_images_hash(folder, images)
+        meta_path = folder / "meta.json"
+        readme_path = folder / "README.md"
+
+        if not force and meta_path.is_file() and readme_path.is_file():
+            try:
+                existing = json.loads(meta_path.read_text(encoding="utf-8"))
+                if (
+                    existing.get("schema_version") == SCHEMA_VERSION
+                    and existing.get("images_hash") == images_hash
+                ):
+                    print(f"⏭️  {folder.name}: 圖片未變動且已有 meta.json，略過。")
+                    skipped += 1
+                    continue
+            except Exception:
+                pass
+
+        if render_only:
+            print(f"ℹ️  {folder.name}: --render-only 模式，略過 API 掃描。")
+            skipped += 1
+            continue
+
+        if not api_key:
+            print(
+                f"❌ 偵測到待掃描資料夾 {folder.name}，但未設定 GEMINI_API_KEY 環境變數。",
+                file=sys.stderr,
+            )
+            failed += 1
+            continue
+
+        print(f"\n📸 正在解析：{folder.name}（共 {len(images)} 張圖片）")
+        try:
+            analysis = analyze_folder_with_gemini(
+                folder=folder,
+                images=images,
+                api_key=api_key,
+                model_name=model_name,
+            )
+            meta = {
+                "schema_version": SCHEMA_VERSION,
+                "folder": folder.name,
+                "date": extract_date_from_folder(folder.name),
+                "title": analysis.title,
+                "category": analysis.category,
+                "summary": analysis.summary,
+                "highlights": analysis.highlights,
+                "sections": [s.model_dump() for s in analysis.sections],
+                "images": [img.relative_to(folder).as_posix() for img in images],
+                "images_hash": images_hash,
+                "model": model_name,
+                "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            }
+            meta_path.write_text(
+                json.dumps(meta, ensure_ascii=False, indent=2) + "\n",
+                encoding="utf-8",
+            )
+            readme_path.write_text(render_folder_readme(meta), encoding="utf-8")
+            print(f"  ✅ 完成：{meta['title']}（{meta['category']}，{len(meta['highlights'])} 條重點）")
+            processed += 1
+
+            # Gentle pause between API calls when scanning multiple folders
+            if pause_seconds > 0 and idx < len(folders) - 1:
+                time.sleep(pause_seconds)
+        except Exception as exc:
+            print(f"  ❌ 解析失敗 ({folder.name}): {exc}", file=sys.stderr)
+            failed += 1
+
+    return (processed, skipped, failed)
+
+
+def update_indexes(max_home_items: int) -> None:
+    entries = load_all_metadata()
+
+    home_block = render_home_updates_block(entries, max_items=max_home_items)
+    if replace_marker_section(ROOT_README, HOME_START_MARKER, HOME_END_MARKER, home_block):
+        print(f"📝 已更新首頁：{ROOT_README.relative_to(REPO_ROOT)}")
+
+    index_block = render_announcements_index_block(entries)
+    if replace_marker_section(
+        ANNOUNCEMENTS_README, INDEX_START_MARKER, INDEX_END_MARKER, index_block
+    ):
+        print(f"📝 已更新歷史索引：{ANNOUNCEMENTS_README.relative_to(REPO_ROOT)}")
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Kingdom Story Photo Scanner v3.0 (Gemini Vision)"
+    )
+    parser.add_argument(
+        "--folder",
+        default=os.getenv("TARGET_FOLDER", "").strip() or None,
+        help="只掃描指定的公告資料夾名稱（例如 2026-02-03-bowmaster-class-rework）",
+    )
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        default=os.getenv("FORCE_RESCAN", "").lower() in {"1", "true", "yes"},
+        help="強制重掃目標資料夾（忽略既有 meta.json）",
+    )
+    parser.add_argument(
+        "--render-only",
+        action="store_true",
+        help="不呼叫 Gemini API，只依既有 meta.json 重新產生首頁與歷史索引",
+    )
+    parser.add_argument(
+        "--model",
+        default=os.getenv("GEMINI_MODEL", DEFAULT_MODEL).strip() or DEFAULT_MODEL,
+        help=f"使用的 Gemini 模型（預設：{DEFAULT_MODEL}）",
+    )
+    parser.add_argument(
+        "--max-home-items",
+        type=int,
+        default=5,
+        help="首頁最多顯示幾筆最新公告（預設：5）",
+    )
+    parser.add_argument(
+        "--pause",
+        type=float,
+        default=3.0,
+        help="連續掃描多個資料夾時，每次呼叫間隔秒數（預設：3.0）",
+    )
+    return parser.parse_args()
+
+
+def main() -> int:
+    args = parse_args()
+    print("=" * 64)
+    print("🎮 Kingdom Story Photo Scanner v3.0 (Gemini Vision)")
+    print(f"   Model: {args.model} | Force: {args.force} | Render-only: {args.render_only}")
+    if args.folder:
+        print(f"   Target folder: {args.folder}")
+    print("=" * 64)
+
+    processed, skipped, failed = scan_folders(
+        target_folder=args.folder,
+        force=args.force,
+        render_only=args.render_only,
+        model_name=args.model,
+        pause_seconds=args.pause,
+    )
+
+    update_indexes(max_home_items=args.max_home_items)
+
+    print("\n" + "=" * 64)
+    print(f"🎉 完成：新解析 {processed} 個｜略過 {skipped} 個｜失敗 {failed} 個")
+    print("=" * 64)
+    return 1 if failed > 0 and processed == 0 else 0
+
 
 if __name__ == "__main__":
-    scanner = KingdomStoryPhotoScanner()
-    scanner.run()
+    raise SystemExit(main())

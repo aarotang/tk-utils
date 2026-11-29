@@ -1,90 +1,84 @@
-# .github/workflows/photo-scanner.yml
 name: Kingdom Story Photo Scanner
 
 on:
   push:
+    branches:
+      - main
     paths:
       - 'announcements/**/images/**'
       - 'announcements/**/*.jpg'
-      - 'announcements/**/*.png'
       - 'announcements/**/*.jpeg'
+      - 'announcements/**/*.png'
+      - 'announcements/**/*.webp'
+      - 'announcements/**/*.JPG'
+      - 'announcements/**/*.JPEG'
+      - 'announcements/**/*.PNG'
   workflow_dispatch:
+    inputs:
+      folder:
+        description: '只重掃指定資料夾名稱（留空則掃描全部待更新資料夾）'
+        required: false
+        default: ''
+        type: string
+      force:
+        description: '強制重掃（忽略既有 meta.json）'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: photo-scanner
+  cancel-in-progress: false
 
 jobs:
   scan-photos:
     runs-on: ubuntu-latest
-    
+
     steps:
-    - name: Checkout repository
-      uses: actions/checkout@v4
-      
-    - name: Set up Python
-      uses: actions/setup-python@v4
-      with:
-        python-version: '3.9'
-        
-    - name: Install dependencies
-      run: |
-        pip install pillow pytesseract opencv-python-headless numpy
-        sudo apt-get update
-        sudo apt-get install -y tesseract-ocr tesseract-ocr-chi-tra tesseract-ocr-chi-sim
-        # Verify installation
-        tesseract --list-langs
-        
-    - name: Scan new photos and generate content
-      run: python scripts/photo_scanner.py
-      
-    - name: Check if new content was generated
-      id: check_changes
-      run: |
-        if [ -f "new-entries.md" ] || [ -n "$(git diff --name-only announcements/*/README.md 2>/dev/null | head -1)" ]; then
-          echo "has_changes=true" >> $GITHUB_OUTPUT
-          echo "✅ New announcement content detected"
-        else
-          echo "has_changes=false" >> $GITHUB_OUTPUT
-          echo "ℹ️ No new announcements to process"
-        fi
-        
-    - name: Create Pull Request
-      if: steps.check_changes.outputs.has_changes == 'true'
-      uses: peter-evans/create-pull-request@v6
-      with:
-        token: ${{ secrets.GITHUB_TOKEN }}
-        commit-message: '📸 Auto-generated: New Kingdom Story announcements'
-        title: '📸 New Kingdom Story Announcements Ready for Review'
-        body: |
-          ## 🎮 New Kingdom Story Announcements Detected
-          
-          This PR contains auto-generated content from newly uploaded announcement images.
-          
-          ### 📋 What's Included:
-          - Individual README.md files for new announcement folders
-          - `new-entries.md` with proposed additions for main README
-          - OCR-extracted text from images
-          
-          ### ✅ Review Checklist:
-          - [ ] Check generated README files in announcement folders
-          - [ ] Review OCR-extracted text for accuracy
-          - [ ] Edit content if needed
-          - [ ] Copy desired entries from `new-entries.md` to `announcements/README.md`
-          - [ ] Delete `new-entries.md` after integration
-          
-          ### 🔧 Next Steps:
-          1. Review and edit the generated files
-          2. Manually integrate entries from `new-entries.md` into main README
-          3. Merge this PR when satisfied
-          
-          ---
-          
-          *This PR was automatically created by the photo scanner workflow.*
-        branch: announcements-update-${{ github.run_number }}
-        delete-branch: true
-        labels: |
-          📸 announcements
-          🔍 needs-review
-          
-    - name: Output PR status
-      if: steps.check_changes.outputs.has_changes == 'true'
-      run: |
-        echo "🎉 Pull Request created with new announcement content!"
-        echo "📋 Please review the generated files and merge when ready."
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install --upgrade google-genai pillow pydantic
+
+      - name: Scan announcement images with Gemini
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TARGET_FOLDER: ${{ inputs.folder }}
+          FORCE_RESCAN: ${{ inputs.force }}
+        run: python scripts/photo_scanner.py
+
+      - name: Commit and push updates to main
+        shell: bash
+        run: |
+          shopt -s nullglob
+          files=(
+            README.md
+            announcements/README.md
+            announcements/*/README.md
+            announcements/*/meta.json
+          )
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "ℹ️ No managed files found."
+            exit 0
+          fi
+
+          git add "${files[@]}"
+          if git diff --cached --quiet; then
+            echo "ℹ️ No changes to commit."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "📸 Update Kingdom Story announcements & highlights [skip ci]"
+          git pull --rebase origin main
+          git push origin HEAD:main
