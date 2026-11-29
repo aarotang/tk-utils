@@ -5,8 +5,10 @@ A collection of automation tools and game update archives for **Kingdom Story（
 ## 🎮 Latest Kingdom Story Updates
 
 <!-- LATEST_UPDATES:START -->
-- **2026-02-03** · 📢 `公告` · **[Bowmaster Class Rework](announcements/2026-02-03-bowmaster-class-rework/)**
-  - 尚未產生 AI 摘要，請點擊查看公告截圖。
+- **2026-02-03** · 🛠️ `職業重做` · **[弓手職業重做（杜預、蚩尤）](announcements/2026-02-03-bowmaster-class-rework/README.md)**
+  - 杜預（魏闇弓手）技能組全面強化，新增解除武裝、混沌控場，並可賦予全隊連擊（不可無效化）與欲望效果。
+  - 蚩尤（神話炎弓手）技能轉換為火焰穿透傷害，新增恐慌控場、全隊無敵，並能施加全新狀態「弱點」。
+  - 新增技能效果「弱點」：提高目標的暴擊受擊率，且無法透過淨化解除。
 - **2026-01-19** · 📢 `公告` · **[Monarch Class Rework](announcements/2026-01-19-monarch-class-rework/)**
   - 尚未產生 AI 摘要，請點擊查看公告截圖。
 - **2025-12-15** · 📢 `公告` · **[Emperor Rarity Jiang Wei](announcements/2025-12-15-Emperor-Rarity-Jiang-Wei/)**
