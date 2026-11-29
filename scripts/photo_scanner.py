@@ -178,6 +178,21 @@ def prepare_image_jpeg_bytes(image_path: Path) -> bytes:
         return buf.getvalue()
 
 
+EXCLUDED_MODEL_KEYWORDS = (
+    "tts",
+    "audio",
+    "image",
+    "live",
+    "embedding",
+    "aqa",
+    "robotics",
+    "computer-use",
+    "veo",
+    "imagen",
+    "thinking-exp",
+)
+
+
 def create_gemini_client(api_key: str) -> Any:
     from google import genai
     from google.genai import types
@@ -188,13 +203,97 @@ def create_gemini_client(api_key: str) -> Any:
     )
 
 
+def discover_fallback_models(client: Any, primary_model: str, limit: int = 4) -> list[str]:
+    """Query Google API for other currently available Gemini models when primary hits 503/429/404."""
+    candidates: list[str] = []
+    try:
+        for model in client.models.list():
+            raw_name = getattr(model, "name", "") or ""
+            name = raw_name.removeprefix("models/")
+            if not name or name == primary_model or not name.startswith("gemini-"):
+                continue
+            lower = name.lower()
+            if any(bad in lower for bad in EXCLUDED_MODEL_KEYWORDS):
+                continue
+            if "flash" not in lower and "pro" not in lower:
+                continue
+            actions = getattr(model, "supported_actions", None) or []
+            if actions and "generateContent" not in actions:
+                continue
+            candidates.append(name)
+    except Exception as exc:
+        print(f"    ⚠️  無法取得可用模型清單：{exc}", flush=True)
+        return []
+
+    def numeric_version(name: str) -> tuple[int, int, int, int]:
+        m = re.search(r"gemini-(\d+)(?:\.(\d+))?", name.lower())
+        major = int(m.group(1)) if m else 0
+        minor = int(m.group(2)) if (m and m.group(2)) else 0
+        lower = name.lower()
+        tier = 3 if ("flash" in lower and "lite" not in lower) else (2 if "flash" in lower else 1)
+        stable = 0 if ("preview" in lower or "exp" in lower) else 1
+        return (tier, major, minor, stable)
+
+    candidates.sort(key=numeric_version, reverse=True)
+    return candidates[:limit]
+
+
+def _call_single_model(
+    client: Any,
+    model_name: str,
+    contents: list[object],
+    config: Any,
+    schema_cls: Any,
+    max_retries: int,
+) -> Any:
+    last_error: Exception | None = None
+    for attempt in range(1, max_retries + 1):
+        started = time.monotonic()
+        try:
+            response = client.models.generate_content(
+                model=model_name,
+                contents=contents,
+                config=config,
+            )
+            elapsed = time.monotonic() - started
+            print(f"  ⏱️  模型 {model_name} 回應完成（耗時 {elapsed:.1f}s）", flush=True)
+            if response.parsed is not None:
+                if isinstance(response.parsed, schema_cls):
+                    return response.parsed
+                return schema_cls.model_validate(response.parsed)
+            if response.text:
+                return schema_cls.model_validate_json(response.text)
+            raise ValueError("Gemini API returned empty response")
+        except Exception as exc:
+            elapsed = time.monotonic() - started
+            last_error = exc
+            err_msg = str(exc)
+            non_retryable = any(
+                code in err_msg for code in ("400", "401", "403", "404", "NOT_FOUND", "INVALID_ARGUMENT")
+            )
+            if non_retryable:
+                raise RuntimeError(f"{model_name} error ({elapsed:.1f}s): {exc}") from exc
+            if attempt < max_retries:
+                wait_seconds = min(20, 5 * attempt)
+                print(
+                    f"    ⚠️  {model_name} 呼叫失敗（第 {attempt}/{max_retries} 次，耗時 {elapsed:.1f}s）：{exc}\n"
+                    f"    ⏳ 等待 {wait_seconds} 秒後重試...",
+                    flush=True,
+                )
+                time.sleep(wait_seconds)
+            else:
+                break
+
+    raise RuntimeError(f"{model_name} failed after {max_retries} attempts: {last_error}")
+
+
 def analyze_folder_with_gemini(
     client: Any,
     folder: Path,
     images: list[Path],
     model_name: str,
-    max_retries: int = 3,
-) -> Any:
+    max_retries: int = 2,
+) -> tuple[Any, str]:
     from google.genai import types
 
     AnnouncementAnalysis = _build_analysis_models()
@@ -223,45 +322,45 @@ def analyze_folder_with_gemini(
         temperature=0.2,
     )
 
-    last_error: Exception | None = None
-    for attempt in range(1, max_retries + 1):
-        started = time.monotonic()
-        try:
-            response = client.models.generate_content(
-                model=model_name,
-                contents=contents,
-                config=config,
-            )
-            elapsed = time.monotonic() - started
-            print(f"  ⏱️  模型回應完成（耗時 {elapsed:.1f}s）", flush=True)
-            if response.parsed is not None:
-                if isinstance(response.parsed, AnnouncementAnalysis):
-                    return response.parsed
-                return AnnouncementAnalysis.model_validate(response.parsed)
-            if response.text:
-                return AnnouncementAnalysis.model_validate_json(response.text)
-            raise ValueError("Gemini API returned empty response")
-        except Exception as exc:
-            elapsed = time.monotonic() - started
-            last_error = exc
-            err_msg = str(exc)
-            non_retryable = any(
-                code in err_msg for code in ("400", "401", "403", "404", "NOT_FOUND", "INVALID_ARGUMENT")
-            )
-            if non_retryable:
-                raise RuntimeError(f"Gemini API error (non-retryable, {elapsed:.1f}s): {exc}") from exc
-            if attempt < max_retries:
-                wait_seconds = min(30, 5 * (2 ** (attempt - 1)))
-                print(
-                    f"    ⚠️  Gemini API 呼叫失敗（第 {attempt}/{max_retries} 次，耗時 {elapsed:.1f}s）：{exc}\n"
-                    f"    ⏳ 等待 {wait_seconds} 秒後重試...",
-                    flush=True,
+    try:
+        result = _call_single_model(
+            client=client,
+            model_name=model_name,
+            contents=contents,
+            config=config,
+            schema_cls=AnnouncementAnalysis,
+            max_retries=max_retries,
+        )
+        return result, model_name
+    except Exception as primary_err:
+        err_str = str(primary_err)
+        if any(code in err_str for code in ("401", "403", "API_KEY_INVALID")):
+            raise
+        print(
+            f"  🔄 {model_name} 暫時無法使用（{primary_err}），自動尋找備援模型...",
+            flush=True,
+        )
+        fallbacks = discover_fallback_models(client, model_name)
+        if not fallbacks:
+            raise
+        print(f"  🔎 偵測到可用備援模型：{', '.join(fallbacks)}", flush=True)
+        last_err: Exception = primary_err
+        for fb_model in fallbacks:
+            print(f"  ↪️  改用備援模型 {fb_model}...", flush=True)
+            try:
+                result = _call_single_model(
+                    client=client,
+                    model_name=fb_model,
+                    contents=contents,
+                    config=config,
+                    schema_cls=AnnouncementAnalysis,
+                    max_retries=1,
                 )
-                time.sleep(wait_seconds)
-            else:
-                break
-
-    raise RuntimeError(f"Gemini API failed after {max_retries} attempts: {last_error}")
+                return result, fb_model
+            except Exception as fb_err:
+                last_err = fb_err
+                print(f"    ⚠️  備援模型 {fb_model} 也失敗：{fb_err}", flush=True)
+        raise last_err
 
 
 def render_folder_readme(meta: dict) -> str:
@@ -516,7 +615,7 @@ def scan_folders(
 
         print(f"\n📸 [{idx + 1}/{len(folders)}] 正在解析：{folder.name}（共 {len(images)} 張圖片）", flush=True)
         try:
-            analysis = analyze_folder_with_gemini(
+            analysis, used_model = analyze_folder_with_gemini(
                 client=client,
                 folder=folder,
                 images=images,
@@ -533,7 +632,7 @@ def scan_folders(
                 "sections": [s.model_dump() for s in analysis.sections],
                 "images": [img.relative_to(folder).as_posix() for img in images],
                 "images_hash": images_hash,
-                "model": model_name,
+                "model": used_model,
                 "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             }
             meta_path.write_text(
