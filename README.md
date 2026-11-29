@@ -15,8 +15,11 @@ A collection of automation tools and game update archives for **Kingdom Story（
   - 尚未產生 AI 摘要，請點擊查看公告截圖。
 - **2025-11-17** · 📢 `公告` · **[Emperor Rarity Dong Zhuo](announcements/2025-11-17-Emperor-Rarity-Dong-Zhuo/README.md)**
   - 尚未產生 AI 摘要，請點擊查看公告截圖。
-- **2025-09-22** · 📢 `公告` · **[Sun Shang Xiang](announcements/2025-09-22-sun-shang-xiang/README.md)**
-  - 尚未產生 AI 摘要，請點擊查看公告截圖。
+- **2025-09-22** · 👑 `新武將` · **[皇帝武將 孫尚香（吳炎勇將）](announcements/2025-09-22-sun-shang-xiang/README.md)**
+  - 全新皇帝武將「孫尚香（吳炎勇將）」登場，具備全體炎傷害與火焰穿透攻擊。
+  - 導入全新機制「幻計」（反射負面狀態）與「降臨/克服」（死亡復活並維持一定體力）。
+  - 系統優化：特殊造型開放常駐購買功能，玩家可無期限購買所持有武將之造型。
+  - 推出「紅炎英雄」與「風浪女帝」專屬造型禮包及登場慶祝組合包。
 
 📋 [查看全部歷史公告（共 7 篇）](announcements/README.md)
 <!-- LATEST_UPDATES:END -->

@@ -1,31 +1,67 @@
-# 新武將介紹 - Sun Shang Xiang (New Character Release)
-**Date:** September 22, 2025
-**Type:** New Character Release
-**Event:** Special Release
+# 皇帝武將 孫尚香（吳炎勇將）
 
-## Announcement Images
-![Main Announcement](images/01.jpg)
-![Character Introduction 2](images/02.jpg)
-![Character Introduction 3](images/03.jpg)
-![Character Introduction 4](images/04.jpg)
-![Character Introduction 5](images/05.jpg)
-![Character Introduction 6](images/06.jpg)
-![Character Introduction 7](images/07.jpg)
-![Character Introduction 8](images/08.jpg)
-![Character Introduction 9](images/09.jpg)
-![Character Introduction 10](images/10.jpg)
-![Character Introduction 11](images/11.jpg)
-![Character Introduction 12](images/12.jpg)
-![Character Introduction 13](images/13.jpg)
+**日期：** 2025-09-22 ｜ **分類：** 👑 `新武將`
 
-## Summary
-New character release with unique abilities and skills.
+> 全新皇帝武將「孫尚香（吳炎勇將）」火熱登場！擁有可反射控場負面狀態的「幻計」與死亡復活後「克服」致死傷害的效果，並同步開放特殊造型常駐購買功能。
 
-For detailed skill information, please refer to the announcement images above.
+## ✨ 快速重點 (Quick Highlights)
 
-## Notes
-- Images automatically detected and processed
-- For detailed information, please refer to the original announcement images above
+- 全新皇帝武將「孫尚香（吳炎勇將）」登場，具備全體炎傷害與火焰穿透攻擊。
+- 導入全新機制「幻計」（反射負面狀態）與「降臨/克服」（死亡復活並維持一定體力）。
+- 系統優化：特殊造型開放常駐購買功能，玩家可無期限購買所持有武將之造型。
+- 推出「紅炎英雄」與「風浪女帝」專屬造型禮包及登場慶祝組合包。
+
+## 📋 詳細內容
+
+### 新武將：孫尚香 技能介紹
+
+- 技能1【滅火閃光】：對全體敵軍造成炎傷害。賦予自身 1.5~3秒 暴擊率提升(立即套用)。降低元氣 50%、2~4秒詛咒、1~2秒擊倒。
+- 技能2【幻流訣】：當自身陷入昏厥、失明、深淵、沉默、奸雄、寂靜、混亂、混沌、石化、石像化、恐怖、恐慌、麻痺、聖域化時發動。自身10秒內治癒、0.75~1.5秒淨化、1.5~3秒疾風。將異常狀態還計給敵方，最多對4名敵人施加相當於持續時間 42.00~84.00% 的幻計效果。
+- 技能3【鋼鐵落影】：每進行5次基本攻擊時發動。賦予自身 0.6~3秒 暴擊率提升(立即套用)。從敵軍後排開始，最多對4名造成傷害，並施加 0.6~3秒 粉碎鎧甲。
+- 技能4【血焰開戰】：戰鬥開始時發動一次。對最多4名敵軍造成火焰穿透傷害與 0.8~4秒 詛咒。賦予自身「降臨」使用（死亡時發動，2~10秒 克服）。
+
+### 新增技能效果與專屬系統
+
+- 幻計：當自身陷入昏厥、失明、深淵、奸雄、沉默、寂靜、混亂、混沌、石化、石像化、恐怖、恐慌、麻痺、聖域化等異常狀態時，將反射該負面效果並施加於敵方。
+- 降臨：使體力耗盡的我軍武將復活。目標的死亡技能、擊退技能、犧牲技能會在脫離降臨效果後發動（可與王昭君的救援技能重疊使用）。
+- 克服：體力值會維持在一定數值以上，無法透過弱化來解除。
+- 專屬符文：新增「孫尚香的霸氣」、「孫尚香的膽量」、「孫尚香的襲擊」、「孫尚香的衝鋒」。
+- 個人化裝飾：新增孫尚香銅像、真心頭像「接下來我的心意吧！！」與專屬初始畫面。
+
+### 系統更新與造型商品
+
+- 特殊造型常駐購買：即日起可無期限購買所持有武將的特殊造型（部分季節限定造型除外）。
+- 紅炎英雄 孫尚香 特別造型禮包（常駐）：內含造型、元寶 12,000、銅錢 5,000,000、古代印章 40個、頓悟石 100個、兵書 300個、于吉腰牌 1,500個、紫霞仙子腰牌 300個。
+- 風浪女帝 孫尚香 特別造型禮包（常駐）：內含造型、元寶 12,000、銅錢 5,000,000、古代印章 40個、頓悟石 100個、兵書 300個、于吉腰牌 1,500個、紫霞仙子腰牌 300個。
+- 慶祝孫尚香登場限時組合包（9/23更新後~下次更新）：販售「孫尚香的熱情 (25,000元寶)」、「孫尚香的鬥志 (50,000元寶)」，兩者皆購買贈送 15,000元寶。
+
+## 📷 公告原圖
+
+![公告截圖 1](images/01.jpg)
+
+![公告截圖 2](images/02.jpg)
+
+![公告截圖 3](images/03.jpg)
+
+![公告截圖 4](images/04.jpg)
+
+![公告截圖 5](images/05.jpg)
+
+![公告截圖 6](images/06.jpg)
+
+![公告截圖 7](images/07.jpg)
+
+![公告截圖 8](images/08.jpg)
+
+![公告截圖 9](images/09.jpg)
+
+![公告截圖 10](images/10.jpg)
+
+![公告截圖 11](images/11.jpg)
+
+![公告截圖 12](images/12.jpg)
+
+![公告截圖 13](images/13.jpg)
 
 ---
-*Auto-generated on 2025-11-23 22:28:25*
+*由 Kingdom Story Photo Scanner v3.0 自動產生（模型：`gemini-3.5-flash`）*
