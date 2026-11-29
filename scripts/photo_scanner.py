@@ -190,6 +190,8 @@ EXCLUDED_MODEL_KEYWORDS = (
     "veo",
     "imagen",
     "thinking-exp",
+    "gemini-1.",
+    "gemini-2.",
 )
 
 
@@ -203,9 +205,11 @@ def create_gemini_client(api_key: str) -> Any:
     )
 
 
-def discover_fallback_models(client: Any, primary_model: str, limit: int = 4) -> list[str]:
-    """Query Google API for other currently available Gemini models when primary hits 503/429/404."""
-    candidates: list[str] = []
+def discover_fallback_models(client: Any, primary_model: str, limit: int = 5) -> list[str]:
+    """Query Google API for available fallback Gemini models, prioritizing flash-lite first."""
+    flash_lite: list[str] = []
+    flash_std: list[str] = []
+    pro_models: list[str] = []
     try:
         for model in client.models.list():
             raw_name = getattr(model, "name", "") or ""
@@ -215,27 +219,38 @@ def discover_fallback_models(client: Any, primary_model: str, limit: int = 4) ->
             lower = name.lower()
             if any(bad in lower for bad in EXCLUDED_MODEL_KEYWORDS):
                 continue
-            if "flash" not in lower and "pro" not in lower:
-                continue
             actions = getattr(model, "supported_actions", None) or []
             if actions and "generateContent" not in actions:
                 continue
-            candidates.append(name)
+            if "flash" in lower and "lite" in lower:
+                flash_lite.append(name)
+            elif "flash" in lower:
+                flash_std.append(name)
+            elif "pro" in lower:
+                pro_models.append(name)
     except Exception as exc:
         print(f"    ⚠️  無法取得可用模型清單：{exc}", flush=True)
         return []
 
-    def numeric_version(name: str) -> tuple[int, int, int, int]:
+    def version_key(name: str) -> tuple[int, int, int]:
         m = re.search(r"gemini-(\d+)(?:\.(\d+))?", name.lower())
         major = int(m.group(1)) if m else 0
         minor = int(m.group(2)) if (m and m.group(2)) else 0
-        lower = name.lower()
-        tier = 3 if ("flash" in lower and "lite" not in lower) else (2 if "flash" in lower else 1)
-        stable = 0 if ("preview" in lower or "exp" in lower) else 1
-        return (tier, major, minor, stable)
+        stable = 0 if ("preview" in name.lower() or "exp" in name.lower()) else 1
+        return (major, minor, stable)
 
-    candidates.sort(key=numeric_version, reverse=True)
-    return candidates[:limit]
+    flash_lite.sort(key=version_key, reverse=True)
+    flash_std.sort(key=version_key, reverse=True)
+    pro_models.sort(key=version_key, reverse=True)
+
+    # Prioritize flash-lite (separate free-tier quota & less congestion), then other flash, then pro
+    ordered: list[str] = []
+    ordered.extend(flash_lite[:2])
+    ordered.extend(flash_std[:2])
+    ordered.extend(pro_models[:1])
+    ordered.extend(flash_lite[2:])
+    ordered.extend(flash_std[2:])
+    return ordered[:limit]
 
 
 def _call_single_model(
@@ -269,7 +284,17 @@ def _call_single_model(
             last_error = exc
             err_msg = str(exc)
             non_retryable = any(
-                code in err_msg for code in ("400", "401", "403", "404", "NOT_FOUND", "INVALID_ARGUMENT")
+                code in err_msg
+                for code in (
+                    "400",
+                    "401",
+                    "403",
+                    "404",
+                    "NOT_FOUND",
+                    "INVALID_ARGUMENT",
+                    "PerDay",
+                    "per day limit",
+                )
             )
             if non_retryable:
                 raise RuntimeError(f"{model_name} error ({elapsed:.1f}s): {exc}") from exc
