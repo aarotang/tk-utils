@@ -30,6 +30,7 @@ ANNOUNCEMENTS_README = ANNOUNCEMENTS_DIR / "README.md"
 SCHEMA_VERSION = 1
 DEFAULT_MODEL = "gemini-3.8-flash"
 MAX_IMAGE_EDGE = 1600
+REQUEST_TIMEOUT_MS = 120_000
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
 
 HOME_START_MARKER = "<!-- LATEST_UPDATES:START -->"
@@ -177,28 +178,43 @@ def prepare_image_jpeg_bytes(image_path: Path) -> bytes:
         return buf.getvalue()
 
 
-def analyze_folder_with_gemini(
-    folder: Path,
-    images: list[Path],
-    api_key: str,
-    model_name: str,
-    max_retries: int = 4,
-) -> Any:
+def create_gemini_client(api_key: str) -> Any:
     from google import genai
     from google.genai import types
 
+    return genai.Client(
+        api_key=api_key,
+        http_options=types.HttpOptions(timeout=REQUEST_TIMEOUT_MS),
+    )
+
+
+def analyze_folder_with_gemini(
+    client: Any,
+    folder: Path,
+    images: list[Path],
+    model_name: str,
+    max_retries: int = 3,
+) -> Any:
+    from google.genai import types
+
     AnnouncementAnalysis = _build_analysis_models()
-    client = genai.Client(api_key=api_key)
 
     contents: list[object] = [
         f"資料夾名稱：{folder.name}\n"
         f"圖片總數：{len(images)} 張\n"
         "以下依序附上全部公告截圖，請閱讀完畢後依系統指示輸出繁體中文結構化 JSON。"
     ]
+    total_bytes = 0
     for idx, img_path in enumerate(images, start=1):
         jpeg_bytes = prepare_image_jpeg_bytes(img_path)
+        total_bytes += len(jpeg_bytes)
         contents.append(f"--- 圖片 {idx}/{len(images)} ({img_path.name}) ---")
         contents.append(types.Part.from_bytes(data=jpeg_bytes, mime_type="image/jpeg"))
+
+    print(
+        f"  📦 已準備 {len(images)} 張圖片（共 {total_bytes / 1024:.0f} KB），呼叫 {model_name}...",
+        flush=True,
+    )
 
     config = types.GenerateContentConfig(
         system_instruction=SYSTEM_PROMPT,
@@ -209,12 +225,15 @@ def analyze_folder_with_gemini(
 
     last_error: Exception | None = None
     for attempt in range(1, max_retries + 1):
+        started = time.monotonic()
         try:
             response = client.models.generate_content(
                 model=model_name,
                 contents=contents,
                 config=config,
             )
+            elapsed = time.monotonic() - started
+            print(f"  ⏱️  模型回應完成（耗時 {elapsed:.1f}s）", flush=True)
             if response.parsed is not None:
                 if isinstance(response.parsed, AnnouncementAnalysis):
                     return response.parsed
@@ -223,18 +242,20 @@ def analyze_folder_with_gemini(
                 return AnnouncementAnalysis.model_validate_json(response.text)
             raise ValueError("Gemini API returned empty response")
         except Exception as exc:
+            elapsed = time.monotonic() - started
             last_error = exc
             err_msg = str(exc)
             non_retryable = any(
                 code in err_msg for code in ("400", "401", "403", "404", "NOT_FOUND", "INVALID_ARGUMENT")
             )
             if non_retryable:
-                raise RuntimeError(f"Gemini API error (non-retryable): {exc}") from exc
+                raise RuntimeError(f"Gemini API error (non-retryable, {elapsed:.1f}s): {exc}") from exc
             if attempt < max_retries:
-                wait_seconds = min(60, 5 * (2 ** (attempt - 1)))
+                wait_seconds = min(30, 5 * (2 ** (attempt - 1)))
                 print(
-                    f"    ⚠️  Gemini API 呼叫失敗（第 {attempt}/{max_retries} 次）：{exc}\n"
-                    f"    ⏳ 等待 {wait_seconds} 秒後重試..."
+                    f"    ⚠️  Gemini API 呼叫失敗（第 {attempt}/{max_retries} 次，耗時 {elapsed:.1f}s）：{exc}\n"
+                    f"    ⏳ 等待 {wait_seconds} 秒後重試...",
+                    flush=True,
                 )
                 time.sleep(wait_seconds)
             else:
@@ -448,6 +469,7 @@ def scan_folders(
         return (0, 0, 0)
 
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    client: Any = None
     processed = 0
     skipped = 0
     failed = 0
@@ -489,12 +511,15 @@ def scan_folders(
             failed += 1
             continue
 
-        print(f"\n📸 正在解析：{folder.name}（共 {len(images)} 張圖片）")
+        if client is None:
+            client = create_gemini_client(api_key)
+
+        print(f"\n📸 [{idx + 1}/{len(folders)}] 正在解析：{folder.name}（共 {len(images)} 張圖片）", flush=True)
         try:
             analysis = analyze_folder_with_gemini(
+                client=client,
                 folder=folder,
                 images=images,
-                api_key=api_key,
                 model_name=model_name,
             )
             meta = {
@@ -584,6 +609,10 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(line_buffering=True)
+    if hasattr(sys.stderr, "reconfigure"):
+        sys.stderr.reconfigure(line_buffering=True)
     args = parse_args()
     print("=" * 64)
     print("🎮 Kingdom Story Photo Scanner v3.0 (Gemini Vision)")

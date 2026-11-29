@@ -41,6 +41,7 @@ concurrency:
 jobs:
   scan-photos:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Checkout repository
@@ -56,11 +57,12 @@ jobs:
 
       - name: Scan announcement images with Gemini
         env:
+          PYTHONUNBUFFERED: '1'
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           TARGET_FOLDER: ${{ inputs.folder }}
           FORCE_RESCAN: ${{ inputs.force }}
           GEMINI_MODEL: ${{ inputs.model }}
-        run: python scripts/photo_scanner.py
+        run: python -u scripts/photo_scanner.py
 
       - name: Commit and push updates to main
         shell: bash
