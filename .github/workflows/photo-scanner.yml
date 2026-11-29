@@ -25,6 +25,11 @@ on:
         required: false
         default: false
         type: boolean
+      model:
+        description: 'Gemini 模型名稱（留空則用預設 gemini-3.8-flash）'
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: write
@@ -54,6 +59,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           TARGET_FOLDER: ${{ inputs.folder }}
           FORCE_RESCAN: ${{ inputs.force }}
+          GEMINI_MODEL: ${{ inputs.model }}
         run: python scripts/photo_scanner.py
 
       - name: Commit and push updates to main

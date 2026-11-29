@@ -28,7 +28,7 @@ ROOT_README = REPO_ROOT / "README.md"
 ANNOUNCEMENTS_README = ANNOUNCEMENTS_DIR / "README.md"
 
 SCHEMA_VERSION = 1
-DEFAULT_MODEL = "gemini-2.5-flash"
+DEFAULT_MODEL = "gemini-3.8-flash"
 MAX_IMAGE_EDGE = 1600
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
 
@@ -224,6 +224,12 @@ def analyze_folder_with_gemini(
             raise ValueError("Gemini API returned empty response")
         except Exception as exc:
             last_error = exc
+            err_msg = str(exc)
+            non_retryable = any(
+                code in err_msg for code in ("400", "401", "403", "404", "NOT_FOUND", "INVALID_ARGUMENT")
+            )
+            if non_retryable:
+                raise RuntimeError(f"Gemini API error (non-retryable): {exc}") from exc
             if attempt < max_retries:
                 wait_seconds = min(60, 5 * (2 ** (attempt - 1)))
                 print(
