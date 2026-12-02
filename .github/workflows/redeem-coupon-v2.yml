@@ -1,0 +1,54 @@
+name: Redeem Kingdom Story Gift Coupon (v2 Fast HTTP)
+
+on:
+  repository_dispatch:
+    types: [redeem-gift-code-v2]
+  workflow_dispatch:
+    inputs:
+      coupon_code:
+        description: '虛寶序號（dry_run 模式可留空）'
+        required: false
+        default: ''
+        type: string
+      servers:
+        description: '指定伺服器（逗號分隔，例如 US,JP；留空則跑全部啟用伺服器）'
+        required: false
+        default: ''
+        type: string
+      dry_run:
+        description: '只檢查官網線上伺服器與設定檔，不實際送出兌換'
+        required: false
+        default: false
+        type: boolean
+
+jobs:
+  redeem-coupon-v2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run coupon redemption (repository_dispatch)
+        if: github.event_name == 'repository_dispatch'
+        env:
+          PYTHONUNBUFFERED: '1'
+          COUPON_CODE: ${{ github.event.client_payload.gift_code }}
+          SERVERS: ${{ join(github.event.client_payload.servers, ',') }}
+          DRY_RUN: ${{ github.event.client_payload.dry_run }}
+        run: python -u scripts/redeem_coupon.py
+
+      - name: Run coupon redemption (manual)
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          PYTHONUNBUFFERED: '1'
+          COUPON_CODE: ${{ inputs.coupon_code }}
+          SERVERS: ${{ inputs.servers }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: python -u scripts/redeem_coupon.py
