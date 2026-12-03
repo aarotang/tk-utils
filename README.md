@@ -5,6 +5,10 @@ A collection of automation tools and game update archives for **Kingdom Story（
 ## 🎮 Latest Kingdom Story Updates
 
 <!-- LATEST_UPDATES:START -->
+- **2026-12-01** · 👑 `新武將` · **[皇帝的推薦書級 孫權（吳 炎 主公）](announcements/2026-12-01-SunQuan/README.md)**
+  - 全新吳國炎屬民主公「孫權」重磅登場，具備強大防禦、元氣恢復及異常狀態反射能力。
+  - 推出全新核心技能效果：忍耐、逆流與聖炎，大幅強化戰場生存與反擊機制。
+  - 新增孫權主題名將傳「慧眼識英才」、專屬符文、頭像及商店組合包。
 - **2026-11-24** · ⚖️ `平衡調整` · **[武將平衡調整：超越者項羽、項羽、李牧、西施技能重做](announcements/2026-11-24-rework/README.md)**
   - 調整超越者項羽、項羽、李牧與西施四名武將的技能，擴大其在戰鬥中的大顯身手空間。
   - 優化多項核心異常與增益效果，其中侵蝕與魅惑改為基於生命值比例的持續傷害且無法透過淨化解除。
@@ -21,12 +25,8 @@ A collection of automation tools and game update archives for **Kingdom Story（
   - 全新皇帝武將「孫堅（吳 炎 猛將）」強勢加入戰場，具備強大的火穿透傷害與控場能力。
   - 新增專屬技能效果「昏厥」與「鐵塊」，大幅提升生存與戰鬥壓制力。
   - 推出全新名將傳「江東大虎」、專屬符文、銅像、頭像以及期間限量組合包與造型。
-- **2026-07-21** · 👑 `新武將` · **[活動物理策士 克利奧帕特拉與多位武將平衡調整](announcements/2026-07-21-Cleopatra/README.md)**
-  - 全新活動物理策士克利奧帕特拉登場，具備獨特控制與元氣掌控機制。
-  - 甘寧、呂布、王昭君等多位強力武將進行技能平衡性與傷害屬性調整。
-  - 新增夏日慶典紀念組合包、大喬及克利奧帕特拉特殊造型與專屬符文。
 
-📋 [查看全部歷史公告（共 16 篇）](announcements/README.md)
+📋 [查看全部歷史公告（共 17 篇）](announcements/README.md)
 <!-- LATEST_UPDATES:END -->
 
 ## 🚀 Features
