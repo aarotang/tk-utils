@@ -64,6 +64,11 @@ jobs:
           GEMINI_MODEL: ${{ inputs.model }}
         run: python -u scripts/photo_scanner.py
 
+      - name: Sync heroes & effects database and rebuild wiki docs
+        env:
+          PYTHONUNBUFFERED: '1'
+        run: python -u scripts/sync_wiki_data.py
+
       - name: Commit and push updates to main
         shell: bash
         run: |
@@ -73,6 +78,10 @@ jobs:
             announcements/README.md
             announcements/*/README.md
             announcements/*/meta.json
+            docs/data/effects.json
+            docs/data/heroes.json
+            docs/effects.md
+            docs/heroes.md
           )
           if [ ${#files[@]} -eq 0 ]; then
             echo "ℹ️ No managed files found."

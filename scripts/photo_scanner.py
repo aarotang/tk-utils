@@ -61,6 +61,45 @@ def _build_analysis_models():
             description="該小節的具體內容條列（繁體中文），保留準確數值、技能名稱與變更前後差異"
         )
 
+    class ExtractedSkill(BaseModel):
+        slot: int = Field(description="技能編號 1~4")
+        name: str = Field(description="技能名稱（不含括號）")
+        trigger: str = Field(
+            description="觸發條件，例如：主動技能、戰鬥開始時、每波攻勢開始時、每進行6次基本攻擊、每受到5次傷害、對元氣恢復對象"
+        )
+        description: str = Field(description="完整技能效果與數值（若為改版請填變更後版本）")
+
+    class ExtractedHero(BaseModel):
+        name: str = Field(description="武將中文名稱，例如 孫權、張飛、杜預")
+        rarity: Literal["皇帝", "活動", "神話", "改版/一般"] = Field(
+            description="武將稀有度分類（皇帝的推薦書填「皇帝」，活動武將填「活動」，神話填「神話」，其餘填「改版/一般」）"
+        )
+        faction: str = Field(description="陣營，例如 蜀、魏、吳、漢朝、楚漢爭霸、春秋戰國、異族、神話、活動朝、多國籍")
+        element: str = Field(description="屬性，例如 物理、炎、冰、雷、闇、木")
+        role_class: Literal["猛將", "勇將", "弓手", "主公", "策士"] = Field(description="職業")
+        pvp_notes: str = Field(description="1~2 句繁體中文 PvP 定位與戰術重點摘要")
+        provides: list[str] = Field(
+            default_factory=list,
+            description="此武將施加的核心技能狀態名稱清單，例如 ['忍耐', '逆流', '聖炎']",
+        )
+        triggers_on: list[str] = Field(
+            default_factory=list,
+            description="若有條件觸發技能（例如技2需敵方中特定狀態），列出觸發條件名稱；無則留空陣列",
+        )
+        skills: list[ExtractedSkill] = Field(description="該武將本次公告揭露或改版後的技能列表（技能1~4）")
+
+    class ExtractedEffect(BaseModel):
+        name: str = Field(description="新增或變更的狀態效果名稱，例如 忍耐、逆流、聖炎、異變")
+        type: Literal["buff", "debuff", "cc", "special"] = Field(
+            description="效果類型：buff(增益)、debuff(減益/持續傷害)、cc(控場)、special(破解/消除類)"
+        )
+        dispellability: str = Field(
+            description="解除特性，例如 不可無效化、不可淨化、不可弱化、可解除、死亡類效果"
+        )
+        description: str = Field(description="官方完整繁體中文效果說明")
+        counters: list[str] = Field(default_factory=list, description="此效果克制的狀態或機制")
+        countered_by: list[str] = Field(default_factory=list, description="可反制此效果的狀態或機制")
+
     class AnnouncementAnalysis(BaseModel):
         title: str = Field(
             description="簡潔明確的繁體中文公告標題，例如「皇帝武將 姜維（蜀冰弓手）」或「弓手職業重做」"
@@ -79,6 +118,14 @@ def _build_analysis_models():
         sections: list[DetailSection] = Field(
             description="完整重點整理，依主題（如技能 1~4、各重做武將、其他更新）分段條列"
         )
+        extracted_heroes: list[ExtractedHero] = Field(
+            default_factory=list,
+            description="本次公告新增或主要重做的武將結構化資料（用於自動更新 PvP 武將庫；純系統/活動公告則留空陣列）",
+        )
+        extracted_effects: list[ExtractedEffect] = Field(
+            default_factory=list,
+            description="本次公告新增或變更說明的狀態效果（用於自動更新狀態百科；無則留空陣列）",
+        )
 
     return AnnouncementAnalysis
 
@@ -87,7 +134,7 @@ SYSTEM_PROMPT = """你是手機遊戲《三國萌萌打 / Kingdom Story》的繁
 你會收到同一次遊戲公告資料夾中的多張官方繁體中文截圖（已按順序排列）。
 
 請仔細閱讀「全部」圖片後，輸出結構化 JSON：
-1. 全程使用**繁體中文**，並保留遊戲內原有專有名詞（例如：蜀/魏/吳/群雄、冰/火/闇/雷/物理、弓手/戰士/君主/策士/猛將、元氣、不屈、混沌、解除武裝、粉碎鎧甲、嗜睡等）。
+1. 全程使用**繁體中文**，並保留遊戲內原有專有名詞（例如：蜀/魏/吳/群雄、冰/火/闇/雷/物理、弓手/猛將/勇將/主公/策士、元氣、不屈、混沌、解除武裝、粉碎鎧甲、嗜睡等）。
 2. 忽略純招呼語或過場圖（例如「主公們，大家好！我是蔡琰…」），聚焦實際遊戲更新內容。
 3. 若為「新武將」公告：
    - `title` 請包含稀有度/稱號、武將中文名與陣營屬性職業（例如：`皇帝武將 姜維（蜀冰弓手）`）。
@@ -97,7 +144,8 @@ SYSTEM_PROMPT = """你是手機遊戲《三國萌萌打 / Kingdom Story》的繁
    - 請特別注意圖片中紅字的 `[變更後]` 內容，對比 `[變更前]` 抓出真正新增或強化的重點。
    - `highlights` 請精簡列出本次受影響的主要武將與最具代表性的改動。
    - `sections` 請依每位武將分節，清楚條列各技能的主要變更。
-5. 請忠實呈現圖片中的數值、秒數、百分比與條件，切勿憑空捏造截圖上沒有的資訊。
+5. 請同步填寫 `extracted_heroes`（本次新增或主要重做的武將，技能請填變更後完整內容）與 `extracted_effects`（本次新增或變更定義的狀態效果，務必標註是否不可淨化／不可無效化／不可弱化），供 PvP 組隊網頁自動同步。
+6. 請忠實呈現圖片中的數值、秒數、百分比與條件，切勿憑空捏造截圖上沒有的資訊。
 """
 
 
@@ -655,6 +703,8 @@ def scan_folders(
                 "summary": analysis.summary,
                 "highlights": analysis.highlights,
                 "sections": [s.model_dump() for s in analysis.sections],
+                "extracted_heroes": [h.model_dump() for h in (analysis.extracted_heroes or [])],
+                "extracted_effects": [e.model_dump() for e in (analysis.extracted_effects or [])],
                 "images": [img.relative_to(folder).as_posix() for img in images],
                 "images_hash": images_hash,
                 "model": used_model,

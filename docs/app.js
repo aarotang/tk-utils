@@ -121,9 +121,21 @@ const SKILL_COUNTER_RULES = [
   },
   {
     id: "reflect_cc",
-    reason: "幻計反射控場異常",
-    sourceMatch: (s) => /幻計/.test(s.description || ""),
-    targetMatch: (s) => /昏厥|混沌|寂靜|沉默|恐慌|恐怖|麻痺|過載/.test(s.description || ""),
+    reason: "幻計/逆流反射控場異常",
+    sourceMatch: (s) => /幻計|逆流/.test(s.description || ""),
+    targetMatch: (s) => /昏厥|混沌|寂靜|沉默|恐慌|恐怖|麻痺|過載|冰玉|嗜睡|遲緩/.test(s.description || ""),
+  },
+  {
+    id: "mutation_break_backflow",
+    reason: "異變解除並免疫逆流",
+    sourceMatch: (s) => /異變/.test(s.description || ""),
+    targetMatch: (s) => /逆流/.test(s.description || ""),
+  },
+  {
+    id: "dot_bypass_endurance",
+    reason: "持續傷害無視忍耐分攤",
+    sourceMatch: (s) => /猛毒|聖炎|瓦解|雷擊/.test(s.description || ""),
+    targetMatch: (s) => /忍耐/.test(s.description || ""),
   },
   {
     id: "indestructible_cc",

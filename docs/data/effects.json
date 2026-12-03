@@ -1,6 +1,50 @@
 {
-  "updated_at": "2026-12-01",
+  "updated_at": "2026-12-03",
   "effects": [
+    {
+      "id": "endurance",
+      "name": "忍耐",
+      "type": "buff",
+      "dispellability": "不可無效化",
+      "description": "將受到的傷害在 6 秒內分 4 次承受（不適用於持續傷害），且無法透過無效化解除。",
+      "tags": ["分攤減傷", "保命", "PvP核心"],
+      "counters": ["瞬間爆發傷害"],
+      "countered_by": ["持續傷害", "聖炎", "猛毒", "瓦解", "雷擊"],
+      "source_folder": "2026-12-01-SunQuan"
+    },
+    {
+      "id": "backflow",
+      "name": "逆流",
+      "type": "buff",
+      "dispellability": "不可無效化",
+      "description": "受到昏厥、擊倒、懸掛、麻痺、石化、冰玉、嗜睡、恐怖、混亂、失明、沉默、遲緩或含上述異常的持續傷害時，將該效果反射給施展者（限 3 次），無法透過無效化解除；反射效果無法迴避，也不能再被逆流／反計／幻計反彈。",
+      "tags": ["異常反射", "免控反打", "PvP核心"],
+      "counters": ["昏厥", "擊倒", "麻痺", "冰玉", "嗜睡", "混亂", "沉默", "遲緩"],
+      "countered_by": ["異變", "高頻多段異常消耗次數"],
+      "source_folder": "2026-12-01-SunQuan"
+    },
+    {
+      "id": "sacred_flame",
+      "name": "聖炎",
+      "type": "debuff",
+      "dispellability": "不可淨化",
+      "description": "對目標持續造成與最大體力成比例的傷害，並每 2 秒施加「偏執症」效果，無法透過淨化解除。",
+      "tags": ["比例傷害", "持續傷害", "打坦"],
+      "counters": ["忍耐", "高血量前排"],
+      "countered_by": ["金剛不壞"],
+      "source_folder": "2026-12-01-SunQuan"
+    },
+    {
+      "id": "mutation",
+      "name": "異變",
+      "type": "cc",
+      "dispellability": "不可淨化",
+      "description": "2026/12 改版強化：目標無法進行所有行動，無法透過淨化解除，且對「懸掛」與「逆流」賦予解除及免疫效果。",
+      "tags": ["硬控", "破逆流", "PvP核心"],
+      "counters": ["逆流", "懸掛"],
+      "countered_by": ["金剛不壞", "鐵塊", "狂暴化"],
+      "source_folder": "2026-12-01-SunQuan"
+    },
     {
       "id": "annihilation",
       "name": "湮滅",

@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-01",
+  "updated_at": "2026-12-03",
   "presets": [
     {
       "id": "meta-2026-xhy",
@@ -38,6 +38,40 @@
     }
   ],
   "heroes": [
+    {
+      "id": "sun_quan",
+      "name": "孫權",
+      "title": "皇帝武將 孫權",
+      "rarity": "皇帝",
+      "faction": "吳",
+      "element": "炎",
+      "role_class": "主公",
+      "pvp_tier": "T0",
+      "luck_base": 4,
+      "provides": ["忍耐", "逆流", "聖炎"],
+      "triggers_on": [],
+      "capabilities": {
+        "opener": true,
+        "cc_immunity": true,
+        "energy_engine": true,
+        "energy_denial": false,
+        "combo_engine": false,
+        "anti_revive": false,
+        "anti_evasion": false,
+        "anti_shield": false,
+        "anti_pierce": false,
+        "pierce_dps": true,
+        "sustain": true
+      },
+      "pvp_notes": "2026/12 最新登場皇帝主公：開場全隊元氣恢復20%＋不可無效化「逆流(反射3次異常)」與「忍耐(6秒分4次承傷)」，技1全體炎穿透＋麻痺＋逆流＋傷害反射70%，技3每6下普攻掛不可淨化「聖炎」比例傷＋偏執症；需留意新版「異變」(董卓/張良)會直接解除並免疫逆流。",
+      "source_folder": "2026-12-01-SunQuan",
+      "skills": [
+        { "slot": 1, "name": "受命於天", "trigger": "主動技能", "description": "全體炎屬性穿透傷害，2.5~5秒麻痺；我軍全體 2.5~5秒逆流、2.5~5秒傷害反射70%。" },
+        { "slot": 2, "name": "青焰加護", "trigger": "條件/主動", "description": "我軍最多4名 4秒內元氣恢復30%、3~6秒忍耐（傷害6秒內分4次承受，不可無效化）。" },
+        { "slot": 3, "name": "青焰破陣", "trigger": "每進行6次基本攻擊", "description": "全體炎傷害，8秒內造成最大體力 12.5~25% 聖炎傷害（每2秒 0.5~1秒偏執症，不可淨化）。" },
+        { "slot": 4, "name": "吳王號令", "trigger": "戰鬥開始時", "description": "我軍全體 4秒內元氣恢復20%、1.2~6秒逆流、1.2~6秒忍耐。" }
+      ]
+    },
     {
       "id": "zhang_fei",
       "name": "張飛",
@@ -385,7 +419,7 @@
       "role_class": "主公",
       "pvp_tier": "T1",
       "luck_base": 4,
-      "provides": ["徵收", "崩壞", "粉碎武器"],
+      "provides": ["徵收", "崩壞", "粉碎武器", "異變"],
       "triggers_on": ["防護膜", "守護", "無敵"],
       "capabilities": {
         "opener": true,
@@ -521,7 +555,7 @@
       "role_class": "策士",
       "pvp_tier": "T1",
       "luck_base": 4,
-      "provides": ["無敵", "粉碎鎧甲", "元氣耗盡 / 降元氣"],
+      "provides": ["無敵", "粉碎鎧甲", "元氣耗盡 / 降元氣", "異變"],
       "triggers_on": ["解除武裝", "粉碎鎧甲", "粉碎武器"],
       "capabilities": {
         "opener": false,
