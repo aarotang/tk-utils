@@ -31,6 +31,10 @@ A collection of automation tools and game update archives for **Kingdom Story（
 
 ## 🚀 Features
 
+### 🛡️ PvP 6人組隊軍師 ＆ 技能效果百科
+- **互動式組隊工具（GitHub Pages）**：[開啟 PvP 6人組隊建議 ＆ 狀態百科網頁](https://aarotang.github.io/tk-utils/)（支援正規賽／國家戰／亂門、隊內連鎖偵測、智慧補位與對手反制查詢）。
+- **GitHub Markdown 圖鑑**：[✨ 技能狀態效果百科](docs/effects.md) ｜ [⚔️ PvP 武將技能資料庫](docs/heroes.md)。
+
 ### 📰 Game Announcements & Quick Highlights
 - **AI 截圖重點整理**：將官方公告截圖放進 `announcements/<YYYY-MM-DD-名稱>/images/` 並 push 後，自動透過 Gemini Vision 解析全部圖片。
 - **首頁 Quick Highlights**：自動在上方「Latest Kingdom Story Updates」整理最新 5 筆更新的繁體中文重點，並同步維護 [完整歷史公告索引](announcements/README.md)。

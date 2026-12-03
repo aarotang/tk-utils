@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>三國萌萌打 TK-Utils｜武將效果圖鑑 ＆ PvP 6人組隊軍師</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="top-bar">
+    <div class="top-bar__inner">
+      <div class="brand">
+        <span class="brand__icon">⚔️</span>
+        <div>
+          <h1>三國萌萌打 · PvP 組隊軍師 ＆ 效果圖鑑</h1>
+          <p class="brand__sub">基於 TK-Utils 官方公告資料庫自動整理（6 人 PvP 陣容健檢／連鎖配對／狀態克制）</p>
+        </div>
+      </div>
+      <div class="top-bar__links">
+        <a href="https://github.com/aarotang/tk-utils" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://github.com/aarotang/tk-utils/blob/main/announcements/README.md" target="_blank" rel="noopener">全部公告</a>
+      </div>
+    </div>
+    <nav class="nav-tabs" role="tablist">
+      <button class="nav-tab active" data-tab="builder" role="tab" aria-selected="true">🛡️ PvP 6人組隊建議</button>
+      <button class="nav-tab" data-tab="effects" role="tab" aria-selected="false">✨ 技能狀態百科</button>
+      <button class="nav-tab" data-tab="heroes" role="tab" aria-selected="false">⚔️ 武將技能庫</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: PvP 6-HERO TEAM BUILDER -->
+    <section id="tab-builder" class="tab-panel active">
+      <div class="card toolbar-card">
+        <div class="toolbar-row">
+          <div class="mode-group">
+            <span class="label-inline">對戰模式：</span>
+            <button class="pill-btn active" data-mode="regular">🏆 正規賽（不限陣營）</button>
+            <button class="pill-btn" data-mode="nation">🏯 國家戰（純國家）</button>
+            <button class="pill-btn" data-mode="luanmen">🚫 亂門（禁皇帝武將）</button>
+          </div>
+          <div id="nation-selector-wrap" class="nation-wrap hidden">
+            <label for="nation-select">指定國家：</label>
+            <select id="nation-select">
+              <option value="蜀">蜀</option>
+              <option value="魏">魏</option>
+              <option value="吳">吳</option>
+              <option value="漢朝">漢朝</option>
+              <option value="楚漢爭霸">楚漢爭霸</option>
+              <option value="異族">異族</option>
+              <option value="神話">神話</option>
+            </select>
+          </div>
+          <button id="clear-team-btn" class="ghost-btn">清空隊伍</button>
+        </div>
+
+        <div class="presets-row">
+          <span class="label-inline">熱門範本隊：</span>
+          <div id="presets-container" class="presets-list"></div>
+        </div>
+      </div>
+
+      <div class="builder-grid">
+        <!-- LEFT COLUMN: 6 SLOTS + PICKER -->
+        <div class="builder-left">
+          <div class="card">
+            <div class="section-head">
+              <h2>目前 6 人陣容 <span id="team-count-badge" class="count-badge">0 / 6</span></h2>
+              <span class="hint">點擊已上陣武將可查看詳情，點右上角 ✕ 移除</span>
+            </div>
+            <div id="team-slots" class="team-slots"></div>
+          </div>
+
+          <div class="card">
+            <div class="section-head">
+              <h2>挑選武將加入隊伍</h2>
+              <div class="inline-filters">
+                <input id="picker-search" type="search" placeholder="搜尋武將名 / 效果（如 湮滅、連擊）..." />
+                <select id="picker-faction">
+                  <option value="">全部陣營</option>
+                </select>
+                <select id="picker-class">
+                  <option value="">全部職業</option>
+                  <option value="猛將">猛將</option>
+                  <option value="勇將">勇將</option>
+                  <option value="弓手">弓手</option>
+                  <option value="主公">主公</option>
+                  <option value="策士">策士</option>
+                </select>
+              </div>
+            </div>
+            <div id="picker-list" class="picker-list"></div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: LIVE ANALYSIS & RECOMMENDATIONS -->
+        <div class="builder-right">
+          <div class="card analysis-card">
+            <div class="section-head">
+              <h2>📊 PvP 隊伍體檢報告</h2>
+              <div id="team-score-box" class="score-box">
+                <span class="score-label">綜合評分</span>
+                <strong id="team-score-val">—</strong>
+              </div>
+            </div>
+
+            <div id="team-meta-stats" class="meta-stats"></div>
+
+            <h3>八大 PvP 核心能力覆蓋</h3>
+            <div id="capability-grid" class="capability-grid"></div>
+
+            <h3>🔗 隊內連鎖 ＆ 陣容亮點</h3>
+            <div id="synergy-list" class="insight-list"></div>
+
+            <h3>⚠️ 弱點警示</h3>
+            <div id="warning-list" class="insight-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="section-head">
+              <h2>💡 智慧補位推薦</h2>
+              <span class="hint">根據缺口與技能 2 連鎖自動計分</span>
+            </div>
+            <div id="recommend-list" class="recommend-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="section-head">
+              <h2>🎯 對手反制檢查</h2>
+              <span class="hint">勾選讓你頭痛的敵方核心</span>
+            </div>
+            <div id="threat-chips" class="threat-chips"></div>
+            <div id="counter-advice" class="counter-advice"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: EFFECTS ENCYCLOPEDIA -->
+    <section id="tab-effects" class="tab-panel">
+      <div class="card toolbar-card">
+        <div class="toolbar-row">
+          <input id="effect-search" class="search-wide" type="search" placeholder="搜尋狀態名稱或效果（如 湮滅、鐵塊、乾旱、不可淨化、連擊）..." />
+          <div class="filter-pills" id="effect-filters">
+            <button class="pill-btn active" data-filter="all">全部</button>
+            <button class="pill-btn" data-filter="buff">🟢 增益</button>
+            <button class="pill-btn" data-filter="cc">🟣 控場</button>
+            <button class="pill-btn" data-filter="debuff">🟠 減益</button>
+            <button class="pill-btn" data-filter="special">🔴 特殊/破解</button>
+            <button class="pill-btn" data-filter="undispellable">🔒 不可淨化/無效化/弱化</button>
+          </div>
+        </div>
+      </div>
+      <div id="effects-grid" class="effects-grid"></div>
+    </section>
+
+    <!-- TAB 3: HEROES DIRECTORY -->
+    <section id="tab-heroes" class="tab-panel">
+      <div class="card toolbar-card">
+        <div class="toolbar-row">
+          <input id="hero-search" class="search-wide" type="search" placeholder="搜尋武將名、技能名或狀態效果（如 姜維、粉碎鎧甲、張飛）..." />
+          <div class="inline-filters">
+            <select id="hero-faction-filter"><option value="">全部陣營</option></select>
+            <select id="hero-class-filter">
+              <option value="">全部職業</option>
+              <option value="猛將">猛將</option>
+              <option value="勇將">勇將</option>
+              <option value="弓手">弓手</option>
+              <option value="主公">主公</option>
+              <option value="策士">策士</option>
+            </select>
+            <select id="hero-rarity-filter">
+              <option value="">全部稀有度</option>
+              <option value="皇帝">皇帝</option>
+              <option value="活動">活動</option>
+              <option value="神話">神話</option>
+              <option value="改版/一般">改版/一般</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div id="heroes-grid" class="heroes-grid"></div>
+    </section>
+  </main>
+
+  <!-- HERO DETAIL MODAL -->
+  <div id="hero-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal__backdrop"></div>
+    <div class="modal__content">
+      <button id="modal-close" class="modal__close" aria-label="關閉">✕</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>TK-Utils · Kingdom Story（三國萌萌打）玩家自製工具 ｜ 資料持續隨官方公告自動更新</p>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>
