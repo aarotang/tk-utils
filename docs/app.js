@@ -50,17 +50,118 @@ const META_THREATS = [
   },
 ];
 
+// Skill-to-skill counter rules evaluated automatically across all heroes
+const SKILL_COUNTER_RULES = [
+  {
+    id: "punish_energy",
+    reason: "條件抓元氣恢復/增氣",
+    sourceMatch: (s) => /元氣恢復|獲得元氣增加/.test(s.trigger || ""),
+    targetMatch: (s) => /元氣恢復|獲得元氣|元氣獲取|咆哮|鬥魂|喜悅/.test(s.description || ""),
+  },
+  {
+    id: "annihilate_revive",
+    reason: "湮滅消除死亡復活",
+    sourceMatch: (s) => /湮滅/.test(s.description || ""),
+    targetMatch: (s) => /法老的近衛隊|降臨|不死|亡靈/.test(s.description || ""),
+  },
+  {
+    id: "punish_shield_invincible",
+    reason: "抓守護/無敵＋崩壞徵收",
+    sourceMatch: (s) => /防護膜|守護|無敵/.test(s.trigger || ""),
+    targetMatch: (s) =>
+      /防護膜|守護|無敵/.test(s.description || "") &&
+      !/移除防護膜|解除防護膜|可移除防護膜/.test(s.description || ""),
+  },
+  {
+    id: "break_shield",
+    reason: "拆防護膜/守護",
+    sourceMatch: (s) => !/防護膜|守護|無敵/.test(s.trigger || "") && /崩壞|粉碎鎧甲/.test(s.description || ""),
+    targetMatch: (s) =>
+      /防護膜|守護/.test(s.description || "") &&
+      !/移除防護膜|解除防護膜|可移除防護膜/.test(s.description || ""),
+  },
+  {
+    id: "seal_evasion_buffs",
+    reason: "封鎖禁迴避/清增益",
+    sourceMatch: (s) => /封鎖/.test(s.description || ""),
+    targetMatch: (s) =>
+      /迴避|疾風|鬥魂|無敵|守護|狂暴化/.test(s.description || "") &&
+      !/移除防護膜|解除防護膜|可移除防護膜|解除敵方疾風/.test(s.description || ""),
+  },
+  {
+    id: "slow_haste",
+    reason: "遲緩解除疾風",
+    sourceMatch: (s) => /遲緩/.test(s.description || ""),
+    targetMatch: (s) =>
+      /疾風/.test(s.description || "") && !/解除敵方疾風/.test(s.description || ""),
+  },
+  {
+    id: "counter_disarm_shatter",
+    reason: "反制解除武裝/粉碎類觸發全隊無敵",
+    sourceMatch: (s) => /我軍受到.*(解除武裝|粉碎鎧甲|粉碎武器)/.test(s.trigger || ""),
+    targetMatch: (s) => /解除武裝|粉碎鎧甲|粉碎武器/.test(s.description || ""),
+  },
+  {
+    id: "drought_lock_energy",
+    reason: "乾旱鎖死元氣上限50%",
+    sourceMatch: (s) => !/元氣恢復/.test(s.trigger || "") && /乾旱/.test(s.description || ""),
+    targetMatch: (s) => /元氣恢復|獲得元氣|元氣獲取|咆哮|鬥魂|喜悅/.test(s.description || ""),
+  },
+  {
+    id: "disarm_combo",
+    reason: "解除武裝壓制連擊流",
+    sourceMatch: (s) => /解除武裝/.test(s.description || ""),
+    targetMatch: (s) => /連擊100%/.test(s.description || ""),
+  },
+  {
+    id: "punish_atk_spd",
+    reason: "條件抓攻/速增益上粉碎武器",
+    sourceMatch: (s) => /攻擊力\/攻速增加|攻擊力增加/.test(s.trigger || ""),
+    targetMatch: (s) => /狂暴化|咆哮|喜悅|攻擊力提升|攻速/.test(s.description || ""),
+  },
+  {
+    id: "reflect_cc",
+    reason: "幻計反射控場異常",
+    sourceMatch: (s) => /幻計/.test(s.description || ""),
+    targetMatch: (s) => /昏厥|混沌|寂靜|沉默|恐慌|恐怖|麻痺|過載/.test(s.description || ""),
+  },
+  {
+    id: "indestructible_cc",
+    reason: "金剛不壞免疫高階異常",
+    sourceMatch: (s) => /金剛不壞/.test(s.description || ""),
+    targetMatch: (s) => /鴆名|乾旱|口渴|過載|猛毒|瓦解|昏厥|混沌/.test(s.description || ""),
+  },
+  {
+    id: "anti_pierce_aoe",
+    reason: "100%抗穿透扛全體穿透",
+    sourceMatch: (s) => /穿透傷害減少100%/.test(s.description || ""),
+    targetMatch: (s) => /全體.*穿透傷害/.test(s.description || ""),
+  },
+  {
+    id: "poison_vs_tank",
+    reason: "猛毒比例傷＋麻痺打前排坦",
+    sourceMatch: (s) => /猛毒/.test(s.description || ""),
+    targetMatch: (s) => /鐵塊|擾亂|防護膜|守護/.test(s.description || ""),
+  },
+];
+
+const TIER_RANK = { T0: 0, T1: 1, T2: 2 };
+
 const state = {
   effects: [],
   heroes: [],
   presets: [],
   heroMap: new Map(),
   effectMap: new Map(),
-  mode: "regular", // regular | nation | luanmen
+  effectNamesSorted: [],
+  matchupsByHero: new Map(), // heroId -> { counters: [...], counteredBy: [...] }
+  mode: "regular",
   nation: "蜀",
   teamIds: [],
   selectedThreatId: META_THREATS[0].id,
   effectFilter: "all",
+  popoverPinned: false,
+  popoverHideTimer: null,
 };
 
 function escapeHtml(str) {
@@ -69,6 +170,319 @@ function escapeHtml(str) {
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
+}
+
+function escapeRegExp(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function getLuckBreakdown(hero) {
+  let rarityPts = 1;
+  let rarityLabel = `${hero.rarity}級 +1`;
+  if (hero.rarity === "皇帝") {
+    rarityPts = 2;
+    rarityLabel = "皇帝的推薦書武將 +2";
+  } else if (hero.rarity === "活動" || hero.rarity === "神話") {
+    rarityPts = 2;
+    rarityLabel = `${hero.rarity}武將(同皇帝檔) +2`;
+  }
+
+  const growthPts = 2;
+  const growthLabel = "突破極限以上(預設滿練) +2";
+
+  let classPts = 0;
+  if (hero.role_class === "猛將") classPts = 2;
+  else if (hero.role_class === "勇將") classPts = 1;
+  const classLabel = `${hero.role_class} +${classPts}`;
+
+  const total = rarityPts + growthPts + classPts;
+  return {
+    total,
+    formula: `${rarityLabel} ＋ ${growthLabel} ＋ ${classLabel} ＝ ${total}`,
+    extra:
+      "戰鬥外可再疊加：神話寶貝 3 件套 +3、靈獸覺醒 +2~4、5星法寶赤炎珠 +2~4、防守陣營 +2，以及開戰隨機 +0~5。",
+  };
+}
+
+function highlightEffectsInText(rawText) {
+  if (!rawText) return "";
+  const escaped = escapeHtml(rawText);
+  if (!state.effectNamesSorted.length) return escaped;
+
+  // Build lookup aliases so shortened mentions like "元氣耗盡" or "連擊100%" also open popovers
+  const aliasMap = new Map();
+  for (const name of state.effectNamesSorted) {
+    aliasMap.set(name, name);
+  }
+  if (state.effectMap.has("元氣耗盡 / 降元氣")) {
+    aliasMap.set("元氣耗盡", "元氣耗盡 / 降元氣");
+    aliasMap.set("元氣降低", "元氣耗盡 / 降元氣");
+    aliasMap.set("元氣減少", "元氣耗盡 / 降元氣");
+  }
+  if (state.effectMap.has("連擊100%(不可無效化)")) {
+    aliasMap.set("連擊100%", "連擊100%(不可無效化)");
+  }
+
+  const terms = [...aliasMap.keys()].sort((a, b) => b.length - a.length);
+  const pattern = new RegExp(`(${terms.map(escapeRegExp).join("|")})`, "g");
+
+  return escaped.replace(pattern, (match) => {
+    const canonical = aliasMap.get(match) || match;
+    return `<span class="inline-effect" data-effect="${escapeHtml(canonical)}">${match}</span>`;
+  });
+}
+
+function buildAllSkillMatchups() {
+  const map = new Map();
+  for (const h of state.heroes) {
+    map.set(h.id, { counters: [], counteredBy: [] });
+  }
+
+  const reverseBuckets = new Map(); // targetHeroId -> Map(attackerHeroId -> { hero, mySlots: Set, theirSlots: Set, reasons: Set })
+  for (const h of state.heroes) reverseBuckets.set(h.id, new Map());
+
+  for (const attacker of state.heroes) {
+    const counterEntries = [];
+
+    for (const skill of attacker.skills || []) {
+      for (const rule of SKILL_COUNTER_RULES) {
+        if (!rule.sourceMatch(skill)) continue;
+
+        const targets = [];
+        for (const defender of state.heroes) {
+          if (defender.id === attacker.id) continue;
+          const matchedSlots = [];
+          for (const defSkill of defender.skills || []) {
+            if (rule.targetMatch(defSkill)) {
+              matchedSlots.push(defSkill.slot);
+            }
+          }
+          if (matchedSlots.length > 0) {
+            targets.push({ hero: defender, slots: matchedSlots });
+
+            // Record reverse matchup (defender countered by attacker)
+            const defBucket = reverseBuckets.get(defender.id);
+            if (!defBucket.has(attacker.id)) {
+              defBucket.set(attacker.id, {
+                hero: attacker,
+                attackerSlots: new Set(),
+                defenderSlots: new Set(),
+                reasons: new Set(),
+              });
+            }
+            const rec = defBucket.get(attacker.id);
+            rec.attackerSlots.add(skill.slot);
+            matchedSlots.forEach((sl) => rec.defenderSlots.add(sl));
+            rec.reasons.add(rule.reason);
+          }
+        }
+
+        if (targets.length > 0) {
+          targets.sort((a, b) => {
+            const tDiff = (TIER_RANK[a.hero.pvp_tier] ?? 9) - (TIER_RANK[b.hero.pvp_tier] ?? 9);
+            if (tDiff !== 0) return tDiff;
+            return b.slots.length - a.slots.length;
+          });
+          counterEntries.push({
+            slot: skill.slot,
+            skillName: skill.name,
+            reason: rule.reason,
+            targets,
+          });
+        }
+      }
+    }
+
+    map.get(attacker.id).counters = counterEntries;
+  }
+
+  for (const [defId, bucket] of reverseBuckets.entries()) {
+    const list = [...bucket.values()].map((item) => ({
+      hero: item.hero,
+      attackerSlots: [...item.attackerSlots].sort((a, b) => a - b),
+      defenderSlots: [...item.defenderSlots].sort((a, b) => a - b),
+      reasons: [...item.reasons],
+    }));
+    list.sort((a, b) => {
+      const tDiff = (TIER_RANK[a.hero.pvp_tier] ?? 9) - (TIER_RANK[b.hero.pvp_tier] ?? 9);
+      if (tDiff !== 0) return tDiff;
+      return b.reasons.length - a.reasons.length;
+    });
+    map.get(defId).counteredBy = list;
+  }
+
+  state.matchupsByHero = map;
+}
+
+function renderMatchupBoxHtml(heroId, compact = true) {
+  const m = state.matchupsByHero.get(heroId);
+  if (!m || (m.counters.length === 0 && m.counteredBy.length === 0)) {
+    return "";
+  }
+
+  const maxRows = compact ? 3 : 10;
+  const maxTargets = compact ? 6 : 16;
+  const maxWeak = compact ? 4 : 10;
+
+  const counterRows = m.counters.slice(0, maxRows).map((entry) => {
+    const shownTargets = entry.targets.slice(0, maxTargets);
+    const hiddenCount = entry.targets.length - shownTargets.length;
+    const chips = shownTargets
+      .map(
+        (t) =>
+          `<span class="target-chip" data-hero-id="${t.hero.id}">${escapeHtml(t.hero.name)}<span class="target-slots">技${t.slots.join("/")}</span></span>`
+      )
+      .join("");
+    const more = hiddenCount > 0 ? `<span class="hint"> 等共 ${entry.targets.length} 位</span>` : "";
+    return `
+      <div class="matchup-row">
+        <span class="matchup-skill">技${entry.slot}［${escapeHtml(entry.skillName)}］</span>
+        <span class="matchup-reason">（${escapeHtml(entry.reason)}）➔</span>
+        <div>${chips}${more}</div>
+      </div>
+    `;
+  });
+
+  const weakRows = m.counteredBy.slice(0, maxWeak).map((w) => {
+    const atkSlots = `技${w.attackerSlots.join("/")}`;
+    const defSlots = `技${w.defenderSlots.join("/")}`;
+    return `<span class="target-chip" data-hero-id="${w.hero.id}" title="${escapeHtml(w.reasons.join("、"))}">${escapeHtml(w.hero.name)}<span class="target-slots">${atkSlots}克我${defSlots}</span></span>`;
+  });
+
+  const extraNote =
+    compact && (m.counters.length > maxRows || m.counteredBy.length > maxWeak)
+      ? `<div class="hint" style="margin-top:2px;">點擊武將名稱查看完整克制清單 ↗</div>`
+      : "";
+
+  return `
+    <div class="matchup-box ${compact ? "compact" : ""}">
+      ${
+        counterRows.length
+          ? `<div class="matchup-title">🎯 技能克制對象（我克誰）</div>${counterRows.join("")}`
+          : ""
+      }
+      ${
+        weakRows.length
+          ? `<div class="matchup-title warn-title">⚠️ 需注意被克制（誰克我）</div><div>${weakRows.join("")}</div>`
+          : ""
+      }
+      ${extraNote}
+    </div>
+  `;
+}
+
+/* ===== FLOATING POPOVER (Effect Explanation & Luck Formula) ===== */
+
+function positionPopover(anchorEl) {
+  const pop = document.getElementById("info-popover");
+  const rect = anchorEl.getBoundingClientRect();
+  pop.classList.remove("hidden");
+
+  const popRect = pop.getBoundingClientRect();
+  const margin = 10;
+  let top = rect.bottom + 8;
+  let left = rect.left;
+
+  if (left + popRect.width > window.innerWidth - margin) {
+    left = Math.max(margin, window.innerWidth - popRect.width - margin);
+  }
+  if (top + popRect.height > window.innerHeight - margin) {
+    top = Math.max(margin, rect.top - popRect.height - 8);
+  }
+
+  pop.style.top = `${Math.round(top)}px`;
+  pop.style.left = `${Math.round(left)}px`;
+}
+
+function showEffectPopover(effectName, anchorEl, pin = false) {
+  const eff = state.effectMap.get(effectName);
+  if (!eff) return;
+
+  clearTimeout(state.popoverHideTimer);
+  if (pin) state.popoverPinned = true;
+
+  const typeText = { buff: "增益", cc: "控場", debuff: "減益", special: "特殊/破解" };
+  const providers = state.heroes
+    .filter((h) => (h.provides || []).includes(eff.name))
+    .map((h) => h.name);
+
+  const pop = document.getElementById("info-popover");
+  pop.innerHTML = `
+    <div class="popover__head">
+      <div class="popover__title">${escapeHtml(eff.name)}</div>
+      <div class="mini-tags" style="margin-top:0;">
+        <span class="tag ${eff.type}">${typeText[eff.type] || eff.type}</span>
+        <span class="tag ${/不可/.test(eff.dispellability) ? "undispellable" : ""}">${escapeHtml(eff.dispellability)}</span>
+      </div>
+    </div>
+    <div class="popover__desc">${escapeHtml(eff.description)}</div>
+    ${eff.counters?.length ? `<div class="popover__meta">🎯 <strong>克制：</strong>${escapeHtml(eff.counters.join("、"))}</div>` : ""}
+    ${eff.countered_by?.length ? `<div class="popover__meta">🛡️ <strong>反制方式：</strong>${escapeHtml(eff.countered_by.join("、"))}</div>` : ""}
+    ${providers.length ? `<div class="popover__meta">⚔️ <strong>擁有武將：</strong>${escapeHtml(providers.join("、"))}</div>` : ""}
+    <div class="popover__footer">
+      <button class="popover__link" id="popover-jump-effect">在狀態百科中搜尋「${escapeHtml(eff.name)}」→</button>
+      <button class="popover__link" id="popover-close-btn" style="color:var(--muted);">關閉</button>
+    </div>
+  `;
+
+  pop.querySelector("#popover-jump-effect").addEventListener("click", () => {
+    hidePopover(true);
+    closeModal();
+    document.getElementById("effect-search").value = eff.name;
+    state.effectFilter = "all";
+    document.querySelectorAll("#effect-filters [data-filter]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.filter === "all");
+    });
+    renderEffects();
+    switchTab("effects");
+  });
+  pop.querySelector("#popover-close-btn").addEventListener("click", () => hidePopover(true));
+
+  positionPopover(anchorEl);
+}
+
+function showLuckPopover(heroId, anchorEl, pin = false) {
+  const hero = state.heroMap.get(heroId);
+  if (!hero) return;
+
+  clearTimeout(state.popoverHideTimer);
+  if (pin) state.popoverPinned = true;
+
+  const info = getLuckBreakdown(hero);
+  const pop = document.getElementById("info-popover");
+  pop.innerHTML = `
+    <div class="popover__head">
+      <div class="popover__title">🍀 ${escapeHtml(hero.name)} · 基礎幸運 ${hero.luck_base}</div>
+      <span class="tag undispellable">決定開場先手</span>
+    </div>
+    <div class="popover__desc">
+      <strong>官方公式拆解：</strong><br />
+      ${escapeHtml(info.formula)}
+    </div>
+    <div class="popover__meta">${escapeHtml(info.extra)}</div>
+    <div class="popover__footer">
+      <span class="hint">來源：2025/11 幸運屬性官方公告</span>
+      <button class="popover__link" id="popover-close-btn" style="color:var(--muted);">關閉</button>
+    </div>
+  `;
+  pop.querySelector("#popover-close-btn").addEventListener("click", () => hidePopover(true));
+  positionPopover(anchorEl);
+}
+
+function scheduleHidePopover() {
+  if (state.popoverPinned) return;
+  clearTimeout(state.popoverHideTimer);
+  state.popoverHideTimer = setTimeout(() => {
+    if (!state.popoverPinned) {
+      document.getElementById("info-popover").classList.add("hidden");
+    }
+  }, 180);
+}
+
+function hidePopover(force = false) {
+  clearTimeout(state.popoverHideTimer);
+  if (force) state.popoverPinned = false;
+  document.getElementById("info-popover").classList.add("hidden");
 }
 
 function isHeroAllowedInMode(hero) {
@@ -90,8 +504,7 @@ function addHeroToTeam(heroId) {
   if (!hero) return;
   if (state.teamIds.includes(heroId)) return;
   if (state.teamIds.length >= TEAM_SIZE) return;
-  const check = isHeroAllowedInMode(hero);
-  if (!check.allowed) return;
+  if (!isHeroAllowedInMode(hero).allowed) return;
   state.teamIds.push(heroId);
   renderBuilder();
 }
@@ -123,7 +536,6 @@ function detectTeamSynergies(team) {
     }
   }
 
-  // 1. Explicit conditional skill trigger matches
   for (const hero of team) {
     for (const req of hero.triggers_on || []) {
       const enablers = (providedBy.get(req) || []).filter((n) => n !== hero.name);
@@ -135,7 +547,6 @@ function detectTeamSynergies(team) {
     }
   }
 
-  // 2. Combo engine + basic-attack skill 3 synergy
   const comboProviders = team.filter((h) => h.capabilities.combo_engine);
   const basicAttackUsers = team.filter((h) =>
     (h.skills || []).some((s) => /每進行\s*\d+\s*次基本攻擊/.test(s.trigger || ""))
@@ -146,7 +557,6 @@ function detectTeamSynergies(team) {
     );
   }
 
-  // 3. Double anti-pierce wall
   const antiPierce = team.filter((h) => h.capabilities.anti_pierce);
   if (antiPierce.length >= 2) {
     synergies.push(
@@ -154,20 +564,14 @@ function detectTeamSynergies(team) {
     );
   }
 
-  // 4. Anti-revive + Pharaoh Guard mirror match advantage
-  const hasZhangFei = team.some((h) => h.id === "zhang_fei");
-  const hasCleo = team.some((h) => h.id === "cleopatra");
-  if (hasZhangFei && hasCleo) {
+  if (team.some((h) => h.id === "zhang_fei") && team.some((h) => h.id === "cleopatra")) {
     synergies.push(
       `👑 <strong>張飛＋克利奧帕特拉</strong> 雙核心組合：我方同時擁有沙漠保護＋法老近衛隊保命，且張飛「湮滅」能在內戰中直接破解對面克利奧帕特拉！`
     );
   }
 
-  // 5. Faction concentration
   const factionCounts = {};
-  for (const h of team) {
-    factionCounts[h.faction] = (factionCounts[h.faction] || 0) + 1;
-  }
+  for (const h of team) factionCounts[h.faction] = (factionCounts[h.faction] || 0) + 1;
   for (const [fac, cnt] of Object.entries(factionCounts)) {
     if (cnt >= 3) {
       synergies.push(
@@ -186,17 +590,12 @@ function analyzeTeam(team) {
   for (const cap of CAPABILITIES) {
     const holders = team.filter((h) => Boolean(h.capabilities?.[cap.key]));
     coverage[cap.key] = holders;
-    if (holders.length > 0) {
-      score += cap.weight;
-    }
+    if (holders.length > 0) score += cap.weight;
   }
 
-  // Bonus for anti_pierce & sustain & full 6 heroes
   const antiPierceHolders = team.filter((h) => h.capabilities?.anti_pierce);
   if (antiPierceHolders.length > 0) score = Math.min(100, score + 4);
-  if (team.length < TEAM_SIZE) {
-    score = Math.round((score * team.length) / TEAM_SIZE);
-  }
+  if (team.length < TEAM_SIZE) score = Math.round((score * team.length) / TEAM_SIZE);
 
   const totalLuck = team.reduce((sum, h) => sum + (h.luck_base || 0), 0);
   const synergies = detectTeamSynergies(team);
@@ -223,8 +622,7 @@ function analyzeTeam(team) {
     if (antiPierceHolders.length === 0 && team.length >= 4) {
       warnings.push("隊伍沒有「穿透傷害減少 100%」（劉備或王昭君），當前版本穿透技能極多，中後期承傷壓力會較大。");
     }
-    const tankCount = team.filter((h) => h.role_class === "猛將").length;
-    if (tankCount === 0 && team.length >= 4) {
+    if (!team.some((h) => h.role_class === "猛將") && team.length >= 4) {
       warnings.push("隊伍中沒有「猛將」前排（猛將額外提供 +2 幸運先手且負責吃傷／控場）。");
     }
   }
@@ -256,18 +654,14 @@ function getRecommendations(team, analysis) {
         reasons.push(`補齊「${cap.label.replace(/^[^ ]+ /, "")}」`);
       }
     }
-
     if (needAntiPierce && hero.capabilities?.anti_pierce) {
       pts += 12;
       reasons.push("提供穿透傷害減少 100%");
     }
-
     if (needTank && hero.role_class === "猛將") {
       pts += 10;
       reasons.push("補足前排猛將＋先手幸運");
     }
-
-    // Synergy bonus: hero enables teammate's trigger or teammate enables hero's trigger
     for (const eff of hero.provides || []) {
       if (teamNeededTriggers.has(eff)) {
         pts += 14;
@@ -327,14 +721,20 @@ function renderTeamSlots(team) {
       <div class="mini-tags">
         <span class="tag tier-${hero.pvp_tier}">${hero.pvp_tier}</span>
         <span class="tag">${escapeHtml(hero.rarity)}</span>
-        ${(hero.provides || []).slice(0, 2).map((e) => `<span class="tag">${escapeHtml(e)}</span>`).join("")}
+        ${(hero.provides || [])
+          .slice(0, 2)
+          .map((e) => `<span class="tag effect-trigger" data-effect="${escapeHtml(e)}">${escapeHtml(e)}</span>`)
+          .join("")}
       </div>
     `;
     card.querySelector(".slot-remove").addEventListener("click", (ev) => {
       ev.stopPropagation();
       removeHeroFromTeam(hero.id);
     });
-    card.addEventListener("click", () => openHeroModal(hero.id));
+    card.addEventListener("click", (ev) => {
+      if (ev.target.closest("[data-effect]")) return;
+      openHeroModal(hero.id);
+    });
     container.appendChild(card);
   }
 }
@@ -401,7 +801,7 @@ function renderAnalysis(team, analysis) {
     .join(" / ") || "尚無";
 
   document.getElementById("team-meta-stats").innerHTML = `
-    <span class="stat-chip">🍀 基礎幸運總和：<strong>${analysis.totalLuck}</strong></span>
+    <span class="stat-chip" title="依官方幸運公式加總（稀有度+突破極限+職業）">🍀 基礎幸運總和：<strong>${analysis.totalLuck}</strong></span>
     <span class="stat-chip">👥 職業配置：${escapeHtml(roleSummary)}</span>
     <span class="stat-chip">🛡️ 抗穿透 100%：${analysis.antiPierceHolders.length ? escapeHtml(analysis.antiPierceHolders.map((h) => h.name).join("、")) : "無"}</span>
   `;
@@ -487,7 +887,6 @@ function renderThreatHelper(team) {
 }
 
 function renderBuilder() {
-  // Enforce mode constraints if user switched to luanmen/nation
   state.teamIds = state.teamIds.filter((id) => {
     const h = state.heroMap.get(id);
     return h && isHeroAllowedInMode(h).allowed;
@@ -507,7 +906,6 @@ function renderEffects() {
   const filter = state.effectFilter;
   const grid = document.getElementById("effects-grid");
 
-  // Map effect name -> hero objects
   const providersByEffect = new Map();
   for (const h of state.heroes) {
     for (const eff of h.provides || []) {
@@ -570,9 +968,6 @@ function renderEffects() {
           : ""
       }
     `;
-    card.querySelectorAll("[data-hero-id]").forEach((chip) => {
-      chip.addEventListener("click", () => openHeroModal(chip.dataset.heroId));
-    });
     grid.appendChild(card);
   }
 }
@@ -610,22 +1005,31 @@ function renderHeroesDirectory() {
     card.innerHTML = `
       <div class="hero-card-head">
         <div>
-          <div class="hero-card-name">${escapeHtml(hero.name)} <span class="tag tier-${hero.pvp_tier}">${hero.pvp_tier}</span></div>
-          <div class="slot-meta">${escapeHtml(hero.faction)} · ${escapeHtml(hero.element)} · ${escapeHtml(hero.role_class)} ｜ ${escapeHtml(hero.rarity)} ｜ 基礎幸運 ${hero.luck_base}</div>
+          <div class="hero-card-name" style="cursor:pointer;" data-hero-id="${hero.id}">
+            ${escapeHtml(hero.name)} <span class="tag tier-${hero.pvp_tier}">${hero.pvp_tier}</span>
+          </div>
+          <div class="slot-meta">
+            ${escapeHtml(hero.faction)} · ${escapeHtml(hero.element)} · ${escapeHtml(hero.role_class)} ｜ ${escapeHtml(hero.rarity)} ｜
+            <span class="luck-trigger" data-luck-hero="${hero.id}">🍀 基礎幸運 ${hero.luck_base}</span>
+          </div>
         </div>
         <button class="action-btn">${inTeam ? "已在隊中" : "＋ 加入隊伍"}</button>
       </div>
       <div class="hero-notes">${escapeHtml(hero.pvp_notes || "")}</div>
-      <div class="mini-tags">
-        ${(hero.provides || []).map((e) => `<span class="tag">${escapeHtml(e)}</span>`).join("")}
+      <div class="mini-tags" title="滑鼠移過去或點擊可查看效果說明">
+        ${(hero.provides || [])
+          .map((e) => `<span class="tag effect-trigger" data-effect="${escapeHtml(e)}">${escapeHtml(e)}</span>`)
+          .join("")}
       </div>
       <ul class="skill-list">
         ${(hero.skills || [])
           .map(
-            (s) => `<li><span class="skill-slot">技${s.slot}［${escapeHtml(s.name)}］</span>（${escapeHtml(s.trigger)}）：${escapeHtml(s.description)}</li>`
+            (s) =>
+              `<li><span class="skill-slot">技${s.slot}［${escapeHtml(s.name)}］</span>（${escapeHtml(s.trigger)}）：${highlightEffectsInText(s.description)}</li>`
           )
           .join("")}
       </ul>
+      ${renderMatchupBoxHtml(hero.id, true)}
     `;
     card.querySelector(".action-btn").addEventListener("click", () => {
       if (!inTeam) {
@@ -642,9 +1046,11 @@ function renderHeroesDirectory() {
 function openHeroModal(heroId) {
   const hero = state.heroMap.get(heroId);
   if (!hero) return;
+  hidePopover(true);
   const inTeam = state.teamIds.includes(hero.id);
   const modal = document.getElementById("hero-modal");
   const body = document.getElementById("modal-body");
+  const luckInfo = getLuckBreakdown(hero);
 
   const sourceLink =
     hero.source_folder && hero.source_folder !== "meta-preset"
@@ -653,15 +1059,23 @@ function openHeroModal(heroId) {
 
   body.innerHTML = `
     <h2 style="margin-bottom: 6px;">${escapeHtml(hero.title || hero.name)}</h2>
-    <div class="mini-tags" style="margin-bottom: 12px;">
+    <div class="mini-tags" style="margin-bottom: 10px;">
       <span class="tag tier-${hero.pvp_tier}">${hero.pvp_tier}</span>
       <span class="tag">${escapeHtml(hero.rarity)}</span>
       <span class="tag">${escapeHtml(hero.faction)}</span>
       <span class="tag">${escapeHtml(hero.element)}</span>
       <span class="tag">${escapeHtml(hero.role_class)}</span>
-      <span class="tag">🍀 基礎幸運 ${hero.luck_base}</span>
+      <span class="tag luck-trigger" data-luck-hero="${hero.id}">🍀 基礎幸運 ${hero.luck_base}</span>
     </div>
-    <div class="hero-notes" style="margin-bottom: 14px;">${escapeHtml(hero.pvp_notes || "")}</div>
+    <div class="hint" style="margin-bottom: 12px;">🍀 幸運算式：${escapeHtml(luckInfo.formula)}</div>
+    <div class="hero-notes" style="margin-bottom: 12px;">${escapeHtml(hero.pvp_notes || "")}</div>
+    ${
+      hero.provides?.length
+        ? `<div class="mini-tags" style="margin-bottom: 12px;">${hero.provides
+            .map((e) => `<span class="tag effect-trigger" data-effect="${escapeHtml(e)}">${escapeHtml(e)}</span>`)
+            .join("")}</div>`
+        : ""
+    }
     ${
       hero.triggers_on?.length
         ? `<p style="font-size:0.85rem; margin-bottom: 10px;">🔗 <strong>條件觸發需求：</strong>${escapeHtml(hero.triggers_on.join("、"))}</p>`
@@ -670,10 +1084,12 @@ function openHeroModal(heroId) {
     <ul class="skill-list" style="margin-bottom: 14px;">
       ${(hero.skills || [])
         .map(
-          (s) => `<li><span class="skill-slot">技能${s.slot}［${escapeHtml(s.name)}］</span>（${escapeHtml(s.trigger)}）：${escapeHtml(s.description)}</li>`
+          (s) =>
+            `<li><span class="skill-slot">技能${s.slot}［${escapeHtml(s.name)}］</span>（${escapeHtml(s.trigger)}）：${highlightEffectsInText(s.description)}</li>`
         )
         .join("")}
     </ul>
+    <div style="margin-bottom: 14px;">${renderMatchupBoxHtml(hero.id, false)}</div>
     <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
       ${sourceLink}
       <button id="modal-team-toggle" class="action-btn">${inTeam ? "從 6 人隊伍移出" : "＋ 加入 6 人隊伍"}</button>
@@ -694,6 +1110,7 @@ function closeModal() {
 }
 
 function switchTab(tabName) {
+  hidePopover(true);
   document.querySelectorAll(".nav-tab").forEach((btn) => {
     const active = btn.dataset.tab === tabName;
     btn.classList.toggle("active", active);
@@ -768,7 +1185,58 @@ function bindEvents() {
   document.getElementById("modal-close").addEventListener("click", closeModal);
   document.querySelector(".modal__backdrop").addEventListener("click", closeModal);
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeModal();
+    if (e.key === "Escape") {
+      hidePopover(true);
+      closeModal();
+    }
+  });
+
+  // Delegated interactions for effect tags, inline effects, luck tooltip, and hero matchup chips
+  const pop = document.getElementById("info-popover");
+  pop.addEventListener("mouseenter", () => clearTimeout(state.popoverHideTimer));
+  pop.addEventListener("mouseleave", scheduleHidePopover);
+
+  document.addEventListener("mouseover", (e) => {
+    if (state.popoverPinned) return;
+    const effEl = e.target.closest("[data-effect]");
+    if (effEl) {
+      showEffectPopover(effEl.dataset.effect, effEl, false);
+      return;
+    }
+    const luckEl = e.target.closest("[data-luck-hero]");
+    if (luckEl) {
+      showLuckPopover(luckEl.dataset.luckHero, luckEl, false);
+    }
+  });
+
+  document.addEventListener("mouseout", (e) => {
+    if (e.target.closest("[data-effect]") || e.target.closest("[data-luck-hero]")) {
+      scheduleHidePopover();
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    const effEl = e.target.closest("[data-effect]");
+    if (effEl) {
+      e.stopPropagation();
+      showEffectPopover(effEl.dataset.effect, effEl, true);
+      return;
+    }
+    const luckEl = e.target.closest("[data-luck-hero]");
+    if (luckEl) {
+      e.stopPropagation();
+      showLuckPopover(luckEl.dataset.luckHero, luckEl, true);
+      return;
+    }
+    const heroChip = e.target.closest("[data-hero-id]");
+    if (heroChip) {
+      e.stopPropagation();
+      openHeroModal(heroChip.dataset.heroId);
+      return;
+    }
+    if (!e.target.closest("#info-popover")) {
+      hidePopover(true);
+    }
   });
 }
 
@@ -785,13 +1253,14 @@ async function init() {
     state.heroes = heroData.heroes || [];
     state.presets = heroData.presets || [];
     state.effects.forEach((e) => state.effectMap.set(e.name, e));
+    state.effectNamesSorted = state.effects.map((e) => e.name).sort((a, b) => b.length - a.length);
     state.heroes.forEach((h) => state.heroMap.set(h.id, h));
 
+    buildAllSkillMatchups();
     populateFactionSelects();
     renderPresets();
     bindEvents();
 
-    // Load default top 2026 Meta preset on startup
     if (state.presets.length > 0) {
       applyPreset(state.presets[0]);
     } else {

@@ -694,6 +694,176 @@ h3 {
   font-weight: 700;
 }
 
+/* Interactive Effect Tags & Inline Terms */
+.effect-trigger {
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+
+.effect-trigger:hover {
+  border-color: var(--gold);
+  background: var(--gold-dim);
+  color: #fff;
+}
+
+.inline-effect {
+  color: var(--gold);
+  border-bottom: 1px dashed rgba(240, 185, 75, 0.7);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.inline-effect:hover {
+  background: var(--gold-dim);
+  border-radius: 3px;
+}
+
+.luck-trigger {
+  cursor: help;
+  border-bottom: 1px dashed rgba(152, 168, 195, 0.65);
+  color: #cfe0ff;
+}
+
+.luck-trigger:hover {
+  color: var(--gold);
+  border-bottom-color: var(--gold);
+}
+
+/* Skill-to-Skill Matchup Box */
+.matchup-box {
+  background: rgba(15, 20, 30, 0.68);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.81rem;
+}
+
+.matchup-box.compact {
+  margin-top: 2px;
+}
+
+.matchup-title {
+  font-weight: 700;
+  color: var(--green);
+  font-size: 0.82rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.matchup-title.warn-title {
+  color: var(--orange);
+  margin-top: 4px;
+}
+
+.matchup-row {
+  line-height: 1.5;
+  color: #d6e0f0;
+}
+
+.matchup-skill {
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.matchup-reason {
+  color: var(--muted);
+  font-size: 0.77rem;
+}
+
+.target-chip {
+  display: inline-block;
+  padding: 1px 7px;
+  margin: 2px 4px 2px 0;
+  border-radius: 6px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: #e9eef7;
+  font-size: 0.76rem;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.target-chip:hover {
+  border-color: var(--gold);
+  background: var(--gold-dim);
+  color: #fff;
+}
+
+.target-chip .target-slots {
+  color: var(--gold);
+  font-weight: 600;
+  margin-left: 2px;
+}
+
+/* Floating Popover */
+.popover {
+  position: fixed;
+  z-index: 90;
+  width: min(350px, calc(100vw - 24px));
+  background: #1b2436;
+  border: 1px solid var(--gold);
+  border-radius: 12px;
+  padding: 13px 15px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+  color: var(--text);
+  font-size: 0.84rem;
+  pointer-events: auto;
+}
+
+.popover__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.popover__title {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.popover__desc {
+  color: #dbe4f3;
+  margin-bottom: 8px;
+  line-height: 1.5;
+}
+
+.popover__meta {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.popover__footer {
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.popover__link {
+  background: transparent;
+  border: none;
+  color: var(--gold);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+}
+
+.popover__link:hover {
+  text-decoration: underline;
+}
+
 /* Modal */
 .modal {
   position: fixed;
