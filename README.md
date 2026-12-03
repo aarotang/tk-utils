@@ -5,6 +5,10 @@ A collection of automation tools and game update archives for **Kingdom Story（
 ## 🎮 Latest Kingdom Story Updates
 
 <!-- LATEST_UPDATES:START -->
+- **2026-11-24** · ⚖️ `平衡調整` · **[武將平衡調整：超越者項羽、項羽、李牧、西施技能重做](announcements/2026-11-24-rework/README.md)**
+  - 調整超越者項羽、項羽、李牧與西施四名武將的技能，擴大其在戰鬥中的大顯身手空間。
+  - 優化多項核心異常與增益效果，其中侵蝕與魅惑改為基於生命值比例的持續傷害且無法透過淨化解除。
+  - 新增出戰時儲存按鈕與便利性改善，修正多項系統錯誤與介面標示。
 - **2026-10-29** · 👑 `新武將` · **[皇帝武將 張飛（蜀雷猛將）](announcements/2026-10-29-Emperor-ZhengFei/README.md)**
   - 全新皇帝武將「張飛」（蜀雷猛將）登場，擁有強大雷屬性穿透傷害與擾亂、金剛不壞機制。
   - 新增法寶批次分解模式與快速分解功能，方便主公一次整理重複持有的法寶。
@@ -21,12 +25,8 @@ A collection of automation tools and game update archives for **Kingdom Story（
   - 全新活動物理策士克利奧帕特拉登場，具備獨特控制與元氣掌控機制。
   - 甘寧、呂布、王昭君等多位強力武將進行技能平衡性與傷害屬性調整。
   - 新增夏日慶典紀念組合包、大喬及克利奧帕特拉特殊造型與專屬符文。
-- **2026-06-02** · 👑 `新武將` · **[皇帝的推薦書武將 劉備（蜀物理主公）與平衡性調整](announcements/2026-06-02-LiuBei/README.md)**
-  - 全新皇帝武將「劉備（蜀物理主公）」正式登場，具備強大的全體輸出、詛咒、封鎖、鼓舞與元氣恢復能力。
-  - 新增劉備專屬名將傳「天下銘記之名」及三大符文：劉備的統治、劉備的指揮、劉備的霸業。
-  - 調整祝融夫人、伏羲、趙雲、文鴦及血狼呂玲綺等武將的技能數值與效果，最佳化戰場戰略應用。
 
-📋 [查看全部歷史公告（共 15 篇）](announcements/README.md)
+📋 [查看全部歷史公告（共 16 篇）](announcements/README.md)
 <!-- LATEST_UPDATES:END -->
 
 ## 🚀 Features
