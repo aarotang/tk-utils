@@ -8,7 +8,7 @@ const CAPABILITIES = [
   { key: "energy_denial", label: "🔋 斷氣壓制", weight: 12, desc: "乾旱 / 元氣耗盡 / 降元氣 / 徵收" },
   { key: "anti_shield", label: "🔨 破盾破守護", weight: 10, desc: "粉碎鎧甲 / 崩壞 / 封鎖" },
   { key: "anti_revive", label: "💀 反復活(湮滅)", weight: 12, desc: "專剋法老的近衛隊與不死復活" },
-  { key: "anti_evasion", label: "🎯 反迴避/清增益", weight: 10, desc: "封鎖 / 遲緩壓制疾風迴避流" },
+  { key: "anti_evasion", label: "🎯 反迴避/清增益", weight: 10, desc: "封鎖 / 破裂 / 詛咒(持續無效化) / 遲緩壓制迴避流" },
 ];
 
 const META_THREATS = [
@@ -39,8 +39,8 @@ const META_THREATS = [
   {
     id: "threat_evasion",
     label: "高迴避／疾風流（姜維／夏侯淵／伏羲）",
-    counterCheck: (h) => h.capabilities.anti_evasion || h.provides.includes("封鎖"),
-    advice: "首選「劉備（封鎖：禁止迴避並解除/免疫增益）」；其次可用「伏羲／霸王呂布（遲緩）」解除敵方疾風狀態。",
+    counterCheck: (h) => h.capabilities.anti_evasion || h.provides.includes("封鎖") || h.provides.includes("破裂") || h.provides.includes("詛咒"),
+    advice: "首選「劉備（封鎖：禁止迴避並解除/免疫增益）」；沒有劉備時可用「貂蟬（開場 8 秒破裂，每秒自動無效化扒除 100% 迴避與無敵）」或「李牧（開場 3.6 秒詛咒持續無效化＋降氣 90%）」或「伏羲（遲緩解疾風）」。",
   },
   {
     id: "threat_disarm",
@@ -144,9 +144,23 @@ const SKILL_COUNTER_RULES = [
     targetMatch: (s) => /逆流|懸掛/.test(s.description || ""),
   },
   {
+    id: "continuous_dispel_buffs",
+    reason: "持續無效化(破裂/詛咒)扒除迴避與無敵",
+    sourceMatch: (s) => /破裂|詛咒/.test(s.description || ""),
+    targetMatch: (s) =>
+      /提升迴避|迴避\s*100%|迴避\s*200%|無敵|疾風|激勵/.test(s.description || "") &&
+      !/解除敵方疾風|無法透過無效化|穿無敵|無視無敵/.test(s.description || ""),
+  },
+  {
+    id: "immortality_anti_heal",
+    reason: "不朽將敵方治癒轉為傷害",
+    sourceMatch: (s) => /不朽/.test(s.description || ""),
+    targetMatch: (s) => /治癒|恢復/.test(s.description || "") && !/元氣恢復|治癒減少/.test(s.description || ""),
+  },
+  {
     id: "dot_bypass_endurance",
     reason: "持續傷害無視忍耐分攤",
-    sourceMatch: (s) => /猛毒|聖炎|瓦解|雷擊|極雷/.test(s.description || ""),
+    sourceMatch: (s) => /猛毒|聖炎|瓦解|雷擊|極雷|侵蝕/.test(s.description || ""),
     targetMatch: (s) => /忍耐/.test(s.description || ""),
   },
   {
@@ -641,7 +655,7 @@ function analyzeTeam(team) {
       warnings.push("正規賽缺少「湮滅（張飛）」，遇到對面克利奧帕特拉（法老的近衛隊）或孫尚香（降臨）時容易被殘血反殺。");
     }
     if (coverage.anti_evasion.length === 0 && state.mode === "regular") {
-      warnings.push("缺少反迴避／清增益手段（如劉備封鎖、伏羲遲緩），面對姜維／夏侯淵／高迴避隊命中率可能吃虧。");
+      warnings.push("缺少反迴避／清增益手段（如劉備封鎖、貂蟬破裂、李牧詛咒、伏羲遲緩），面對夏侯淵／姜維高迴避隊命中率會大幅下降。");
     }
     if (antiPierceHolders.length === 0 && team.length >= 4) {
       warnings.push("隊伍沒有「穿透傷害減少 100%」（劉備或王昭君），當前版本穿透技能極多，中後期承傷壓力會較大。");

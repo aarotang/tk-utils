@@ -434,12 +434,12 @@
       "id": "invincible",
       "name": "無敵",
       "type": "buff",
-      "dispellability": "可弱化/封鎖",
-      "description": "一定時間內完全免疫所有傷害（王昭君、蚩尤、周瑜、張良、妲己、英布擁有）。",
-      "tags": ["免傷", "保命"],
-      "counters": ["全體爆發"],
-      "countered_by": ["弱化", "封鎖", "詛咒", "解除武裝", "董卓(滅亡的失控體)"],
-      "source_folder": "2026-07-21-Cleopatra"
+      "dispellability": "可無效化/封鎖",
+      "description": "遊戲內實測定義：除了「穿透攻擊」外，免疫所有傷害及異常狀態，但可透過無效化解除（王昭君、蚩尤、周瑜、張良、妲己、趙雲、貂蟬激勵擁有）。因此面對高傷穿透大招（如伏羲、夏侯淵）仍需靠「穿透傷害減少 100%」扛傷！",
+      "tags": ["免非穿透傷", "免控", "保命"],
+      "counters": ["非穿透爆發", "一般異常狀態"],
+      "countered_by": ["穿透傷害", "無效化", "破裂", "詛咒", "封鎖", "解除武裝", "董卓(滅亡的失控體)"],
+      "source_folder": "in-game-verified-2026-12"
     },
     {
       "id": "haste_wind",
@@ -538,6 +538,72 @@
       "tags": ["硬控"],
       "counters": ["無免控目標"],
       "countered_by": ["異變", "逆流", "金剛不壞", "鐵塊"],
+      "source_folder": "in-game-verified-2026-12"
+    },
+    {
+      "id": "rupture",
+      "name": "破裂",
+      "type": "debuff",
+      "dispellability": "持續傷害",
+      "description": "持續造成傷害，並每 1 秒對目標施加 0.12 秒「無效化」效果（貂蟬開場技 4 持續 8 秒，可連續扒除敵方 100% 迴避、無敵、疾風等一般增益）。",
+      "tags": ["持續無效化", "清增益", "破迴避", "PvP核心"],
+      "counters": ["迴避", "無敵", "疾風", "一般增益"],
+      "countered_by": ["金剛不壞", "不可無效化增益"],
+      "source_folder": "in-game-verified-2026-12"
+    },
+    {
+      "id": "immortality_debuff",
+      "name": "不朽",
+      "type": "debuff",
+      "dispellability": "不可淨化",
+      "description": "狀態持續期間，敵方受到的治癒會按照一定機率轉換為傷害，無法透過淨化解除（姜維、西王母、李牧擁有，可重疊 2 次）。",
+      "tags": ["反治療", "治療轉傷", "不可淨化"],
+      "counters": ["高治療續航隊"],
+      "countered_by": ["金剛不壞"],
+      "source_folder": "in-game-verified-2026-12"
+    },
+    {
+      "id": "erosion",
+      "name": "侵蝕",
+      "type": "debuff",
+      "dispellability": "不可淨化",
+      "description": "目標將持續受到基於最大生命值比例的傷害，無法透過淨化解除（李牧技 1、技 4 擁有）。",
+      "tags": ["比例傷害", "持續傷害", "打坦", "不可淨化"],
+      "counters": ["忍耐", "高血量前排"],
+      "countered_by": ["金剛不壞"],
+      "source_folder": "in-game-verified-2026-12"
+    },
+    {
+      "id": "encourage_invincible",
+      "name": "激勵",
+      "type": "buff",
+      "dispellability": "可無效化",
+      "description": "賦予目標「無敵」狀態與「元氣恢復增加 50%」的效果（貂蟬技 1 擁有）。",
+      "tags": ["元氣引擎", "無敵", "保命"],
+      "counters": ["非穿透爆發"],
+      "countered_by": ["無效化", "封鎖", "穿透傷害"],
+      "source_folder": "in-game-verified-2026-12"
+    },
+    {
+      "id": "vitality",
+      "name": "活力",
+      "type": "buff",
+      "dispellability": "不可無效化",
+      "description": "使目標的攻擊力和攻擊速度提升 30%，無法透過無效化解除（黃忠、孟獲、西王母擁有）。",
+      "tags": ["增攻", "攻速增益", "不可無效化"],
+      "counters": [],
+      "countered_by": ["封鎖", "口渴", "精疲力竭"],
+      "source_folder": "in-game-verified-2026-12"
+    },
+    {
+      "id": "tremor",
+      "name": "戰慄",
+      "type": "cc",
+      "dispellability": "不可淨化",
+      "description": "持續造成傷害，發動時及每隔一段時間賦予目標昏厥效果，無法透過淨化解除（黃忠技 3 擁有）。",
+      "tags": ["持續控場", "昏厥", "不可淨化"],
+      "counters": ["無免控後排"],
+      "countered_by": ["金剛不壞", "鐵塊", "沙漠的保護"],
       "source_folder": "in-game-verified-2026-12"
     }
   ]

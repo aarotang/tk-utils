@@ -2,6 +2,13 @@
   "updated_at": "2026-12-04",
   "presets": [
     {
+      "id": "my-roster-anti-evasion",
+      "name": "🎯 破迴避清增益隊（專打夏侯淵／高迴避）",
+      "mode": "regular",
+      "description": "針對夏侯淵全隊 100% 迴避的倉庫解藥（幸運高達 29！）：貂蟬開場 8 秒「破裂（每秒自動無效化清增益）」＋降氣 50%，搭技 2 全體無效化與技 1「激勵（無敵＋元氣恢復+50%）」，邊扒光對面迴避與無敵、邊幫王昭君／張飛／蚩尤搶氣反打！（也可視敵陣換李牧強化開場 90% 降氣與比例傷）",
+      "hero_ids": ["zhang_fei", "sun_jian", "diao_chan", "du_yu", "chi_you", "wang_zhaojun"]
+    },
+    {
       "id": "my-roster-chi-you-sun-wu",
       "name": "🔥 實戰優化隊（雙前排＋連擊無敵流）",
       "mode": "regular",
@@ -164,7 +171,7 @@
       "role_class": "主公",
       "pvp_tier": "T0",
       "luck_base": 4,
-      "provides": ["連擊100%(不可無效化)", "猛毒", "霸氣"],
+      "provides": ["連擊100%(不可無效化)", "猛毒", "霸氣", "活力"],
       "triggers_on": [],
       "capabilities": {
         "opener": true,
@@ -359,6 +366,210 @@
       ]
     },
     {
+      "id": "diao_chan",
+      "name": "貂蟬",
+      "title": "皇帝武將 貂蟬",
+      "rarity": "皇帝",
+      "faction": "漢朝",
+      "element": "闇",
+      "role_class": "勇將",
+      "pvp_tier": "T1",
+      "luck_base": 5,
+      "provides": ["破裂", "激勵", "霸氣", "無敵", "元氣耗盡 / 降元氣"],
+      "triggers_on": [],
+      "capabilities": {
+        "opener": true,
+        "cc_immunity": true,
+        "energy_engine": true,
+        "energy_denial": true,
+        "combo_engine": false,
+        "anti_revive": false,
+        "anti_evasion": true,
+        "anti_shield": true,
+        "anti_pierce": false,
+        "pierce_dps": true,
+        "sustain": true
+      },
+      "pvp_notes": "漢朝闇勇將（基礎幸運 5，無劉備時極實用的破迴避／清增益對策位）：開場技 4 對 4 敵施加闇穿透＋8 秒「破裂（每 1 秒自動 0.12 秒無效化，連續扒除敵方 100% 迴避／無敵／疾風）」＋6 秒獲得元氣減少 50%；技 2 全體無效化＋增傷 20%；技 1 降 4 敵元氣 30%＋4.8 秒擊倒並給隊友 4.8 秒「激勵（無敵＋元氣恢復+50%）」；場上有人陣亡即觸發技 3 全隊大治療＋淨化＋霸氣。",
+      "source_folder": "in-game-verified-2026-12",
+      "skills": [
+        { "slot": 1, "name": "閉月羞花", "trigger": "主動技能", "description": "任意敵軍 4 位闇傷害 4 次，元氣減少 30%、4.8 秒擊倒；我軍 4.8 秒激勵（無敵＋元氣恢復增加 50%）。" },
+        { "slot": 2, "name": "玫瑰之刺", "trigger": "被動技能", "description": "敵軍全體闇傷害，6 秒增加傷害 20%、0.12 秒無效化。" },
+        { "slot": 3, "name": "天使的應援", "trigger": "有人戰死時", "description": "我軍全體治癒、2.4 秒淨化、4.8 秒霸氣。" },
+        { "slot": 4, "name": "舞蹈的極致", "trigger": "戰鬥開始時", "description": "敵軍最多 4 名闇穿透傷害，8 秒破裂（每 1 秒發動 0.12 秒無效化）、6 秒獲得元氣減少 50%。" }
+      ]
+    },
+    {
+      "id": "li_mu",
+      "name": "李牧",
+      "title": "皇帝武將 李牧",
+      "rarity": "皇帝",
+      "faction": "春秋戰國",
+      "element": "闇",
+      "role_class": "勇將",
+      "pvp_tier": "T1",
+      "luck_base": 5,
+      "provides": ["詛咒", "侵蝕", "不朽", "疾風", "元氣耗盡 / 降元氣"],
+      "triggers_on": [],
+      "capabilities": {
+        "opener": true,
+        "cc_immunity": false,
+        "energy_engine": false,
+        "energy_denial": true,
+        "combo_engine": false,
+        "anti_revive": false,
+        "anti_evasion": true,
+        "anti_shield": true,
+        "anti_pierce": false,
+        "pierce_dps": true,
+        "sustain": true
+      },
+      "pvp_notes": "春秋戰國闇勇將（基礎幸運 5，高壓切後＋持續無效化＋反治療）：開場技 4 對 4 敵施加 3.6 秒「詛咒（持續無效化清增益）」＋6 秒「獲得元氣減少 90%」＋4 秒 12% 最大體力「侵蝕（不可淨化比例傷）」；技 1 專打後排 4 人闇穿透＋14.4% 侵蝕＋6 秒「不朽（治療轉傷害，疊 2 層）」；技 2 闇穿透＋3.6 秒詛咒＋自身疾風。",
+      "source_folder": "in-game-verified-2026-12",
+      "skills": [
+        { "slot": 1, "name": "戰場的藝術家", "trigger": "主動技能", "description": "敵軍從後方最多 4 名闇穿透傷害，4 秒內最大體力 14.4% 侵蝕傷害（不可淨化）、6 秒不朽（治療轉傷害，最多疊 2 次）。" },
+        { "slot": 2, "name": "追加表演", "trigger": "被動技能", "description": "敵軍最多 2 名闇穿透傷害、3.6 秒詛咒（持續無效化）；自身 4.8 秒疾風。" },
+        { "slot": 3, "name": "狂亂之表演", "trigger": "打擊強化", "description": "敵軍最多 2 名闇穿透傷害；自身 12 秒吸血 100%。" },
+        { "slot": 4, "name": "誘導呼應", "trigger": "戰鬥開始時", "description": "敵軍最多 4 名闇傷害 2 次，4 秒內最大體力 12% 侵蝕傷害、3.6 秒詛咒（持續無效化）、6 秒獲得元氣減少 90%。" }
+      ]
+    },
+    {
+      "id": "huang_zhong",
+      "name": "黃忠",
+      "title": "皇帝武將 黃忠",
+      "rarity": "皇帝",
+      "faction": "蜀",
+      "element": "雷",
+      "role_class": "弓手",
+      "pvp_tier": "T1",
+      "luck_base": 4,
+      "provides": ["極雷", "戰慄", "活力", "元氣耗盡 / 降元氣"],
+      "triggers_on": ["昏厥", "失明", "擊倒"],
+      "capabilities": {
+        "opener": true,
+        "cc_immunity": false,
+        "energy_engine": true,
+        "energy_denial": true,
+        "combo_engine": false,
+        "anti_revive": false,
+        "anti_evasion": false,
+        "anti_shield": false,
+        "anti_pierce": false,
+        "pierce_dps": true,
+        "sustain": false
+      },
+      "pvp_notes": "蜀國雷弓手：每波開場給全隊 7.2 秒「獲得元氣增加 50%」＋「活力（攻/攻速+30%，不可無效化）」；技 1 全體 12 段雷傷＋極雷＋無效化＋7.2 秒失明＋7.2 秒獲得元氣減少 90%；技 2 在敵方陷入昏厥／失明／擊倒（如孫堅、蚩尤）時連發並給 3 隊友活力；技 3 每 6 下普攻對後排 4 敵上 8 秒不可淨化「戰慄（持續昏厥）」＋降防 50%。",
+      "source_folder": "in-game-verified-2026-12",
+      "skills": [
+        { "slot": 1, "name": "跳躍的雷電", "trigger": "主動技能", "description": "敵軍全體雷傷害 12 次，6 秒極雷、0.12 秒無效化、7.2 秒失明、7.2 秒獲得元氣減少 90%。" },
+        { "slot": 2, "name": "跳跳糖", "trigger": "對昏厥/失明/擊倒對象", "description": "敵軍從後方最多 2 名雷傷害、7.2 秒減少雷抵抗 50%；我軍最多 3 名 7.2 秒活力（攻/攻速+30%，不可無效化）。" },
+        { "slot": 3, "name": "破棄電擊", "trigger": "每進行6次基本攻擊", "description": "敵軍從後方最多 4 名雷傷害 3 次，8 秒戰慄（發動及每 2 秒 1.2 秒昏厥，不可淨化）、7.2 秒減少防禦 50%。" },
+        { "slot": 4, "name": "雷電吼的保護", "trigger": "每波攻勢開始時", "description": "我軍全體 7.2 秒獲得元氣增加 50%、7.2 秒活力（不可無效化）。" }
+      ]
+    },
+    {
+      "id": "zhao_yun",
+      "name": "趙雲",
+      "title": "皇帝武將 趙雲",
+      "rarity": "皇帝",
+      "faction": "蜀",
+      "element": "物理",
+      "role_class": "勇將",
+      "pvp_tier": "T1",
+      "luck_base": 5,
+      "provides": ["寂靜", "無敵", "昏厥", "元氣耗盡 / 降元氣"],
+      "triggers_on": ["昏厥", "深淵", "沉默", "寂靜", "恐慌", "混亂", "混沌", "麻痺"],
+      "capabilities": {
+        "opener": true,
+        "cc_immunity": false,
+        "energy_engine": false,
+        "energy_denial": true,
+        "combo_engine": false,
+        "anti_revive": false,
+        "anti_evasion": false,
+        "anti_shield": false,
+        "anti_pierce": false,
+        "pierce_dps": true,
+        "sustain": true
+      },
+      "pvp_notes": "蜀國物理勇將（基礎幸運 5）：技 1 隨機 8 次物理穿透＋4.8 秒擊倒＋兩段無效化＋7.2 秒不可淨化「寂靜」（可觸發杜預技 2！）；技 2 受到各種異常時自回 50% 元氣＋2.4 秒無敵；技 3 每 5 次普攻（配杜預連擊極快）打 4 敵物理穿透＋100% 吸血＋5 秒元氣枯竭 30%＋3.6 秒昏厥；開場自身 7.2 秒迴避 +200%。缺點是缺乏全隊輔助。",
+      "source_folder": "in-game-verified-2026-12",
+      "skills": [
+        { "slot": 1, "name": "拯救阿斗", "trigger": "主動技能", "description": "任意敵軍 8 位物理穿透傷害，4.8 秒擊倒、0.12 秒無效化、7.2 秒寂靜（不可淨化）、0.12 秒無效化。" },
+        { "slot": 2, "name": "洞察力", "trigger": "受到異常狀態時", "description": "自身元氣恢復 50%、2.4 秒無敵。" },
+        { "slot": 3, "name": "昏厥的金槍", "trigger": "每進行5次基本攻擊", "description": "敵軍 4 位物理穿透傷害，吸收 100% 傷害量、5 秒元氣枯竭 30%、3.6 秒昏厥。" },
+        { "slot": 4, "name": "不屈的精神", "trigger": "每波攻勢開始時", "description": "自身 7.2 秒提升迴避 200%。" }
+      ]
+    },
+    {
+      "id": "xi_wang_mu",
+      "name": "西王母",
+      "title": "皇帝武將 西王母",
+      "rarity": "皇帝",
+      "faction": "神話",
+      "element": "木",
+      "role_class": "策士",
+      "pvp_tier": "T1",
+      "luck_base": 4,
+      "provides": ["霸氣", "活力", "不朽", "元氣耗盡 / 降元氣"],
+      "triggers_on": [],
+      "capabilities": {
+        "opener": true,
+        "cc_immunity": true,
+        "energy_engine": false,
+        "energy_denial": true,
+        "combo_engine": true,
+        "anti_revive": false,
+        "anti_evasion": false,
+        "anti_shield": false,
+        "anti_pierce": false,
+        "pierce_dps": false,
+        "sustain": true
+      },
+      "pvp_notes": "神話木策士：開場給全隊 4.8 秒連擊 100%（可被無效化，不如杜預/孟獲穩定）＋2.4 秒淨化＋治癒減少免疫；技 1 全隊補血＋6 秒霸氣＋7.2 秒堅毅＋7.2 秒活力；技 2 全體木傷 100% 全隊吸血＋9.6 秒「不朽（疊 2 層反治療）」＋無效化；技 3 每 6 下普攻全體降元氣獲得 50%＋降強健 50%。",
+      "source_folder": "in-game-verified-2026-12",
+      "skills": [
+        { "slot": 1, "name": "桃花節", "trigger": "主動技能", "description": "我軍全體治癒、6 秒霸氣、7.2 秒堅毅、7.2 秒活力（不可無效化）。" },
+        { "slot": 2, "name": "桃香四溢！", "trigger": "被動技能", "description": "敵軍全體木傷害 2 次，傷害量 100% 全隊吸血、9.6 秒不朽（治療轉傷害，最多疊 2 次）、0.12 秒無效化。" },
+        { "slot": 3, "name": "滿含心意", "trigger": "每進行6次基本攻擊", "description": "敵軍全體木傷害，6 秒獲得元氣減少 50%、6 秒強健減少 50%。" },
+        { "slot": 4, "name": "為了生命", "trigger": "戰鬥開始時", "description": "我軍全體 4.8 秒連擊 100%、7.2 秒治癒減少與沒落免疫、2.4 秒淨化。" }
+      ]
+    },
+    {
+      "id": "yang_you_ji",
+      "name": "養由基",
+      "title": "皇帝武將 養由基",
+      "rarity": "皇帝",
+      "faction": "春秋戰國",
+      "element": "物理",
+      "role_class": "弓手",
+      "pvp_tier": "T2",
+      "luck_base": 4,
+      "provides": ["粉碎鎧甲", "疾風"],
+      "triggers_on": ["守護", "防護膜"],
+      "capabilities": {
+        "opener": false,
+        "cc_immunity": false,
+        "energy_engine": true,
+        "energy_denial": false,
+        "combo_engine": false,
+        "anti_revive": false,
+        "anti_evasion": false,
+        "anti_shield": true,
+        "anti_pierce": false,
+        "pierce_dps": true,
+        "sustain": true
+      },
+      "pvp_notes": "春秋戰國物理弓手：技 2 專抓守護／防護膜／增防／減傷（如王昭君、孫堅）打前排 3 敵無效化＋4.8 秒粉碎鎧甲拆盾＋降攻速 30%（疊 2 層）；技 3 每 5 次普攻點殺血最少 1 敵物理穿透；技 4 我軍戰死時給全隊淨化＋獲得元氣+50%＋攻+30%＋吸血 50%。因缺開場技與全隊保護，較偏向特定拆盾副輸出或春秋戰國國家戰。",
+      "source_folder": "in-game-verified-2026-12",
+      "skills": [
+        { "slot": 1, "name": "第一滴血", "trigger": "主動技能", "description": "敵軍最多 5 名物理傷害 14 次，8 秒破傷風（每 2 秒降防 25% 疊 2 次）、0.12 秒無效化、3.6 秒擊倒；自身疾風。" },
+        { "slot": 2, "name": "天下之神弓", "trigger": "對守護/防護膜/增防/減傷對象", "description": "敵軍從前方最多 3 名物理傷害，0.12 秒無效化、4.8 秒粉碎鎧甲、4.8 秒減少攻速 30%（疊 2 次）。" },
+        { "slot": 3, "name": "最後一箭", "trigger": "每進行5次基本攻擊", "description": "體力最低敵軍 1 位物理穿透傷害、3.6 秒擊倒。" },
+        { "slot": 4, "name": "為了戰友", "trigger": "我軍戰死時", "description": "我軍全體 2.4 秒淨化、7.2 秒獲得元氣增加 50%、攻擊力+30%、吸血 50%。" }
+      ]
+    },
+    {
       "id": "jiang_wei",
       "name": "姜維",
       "title": "皇帝武將 姜維",
@@ -368,7 +579,7 @@
       "role_class": "弓手",
       "pvp_tier": "T0",
       "luck_base": 4,
-      "provides": ["鬥魂", "粉碎鎧甲", "冰玉"],
+      "provides": ["鬥魂", "粉碎鎧甲", "冰玉", "不朽"],
       "triggers_on": ["粉碎鎧甲", "解除武裝"],
       "capabilities": {
         "opener": true,
@@ -604,7 +815,7 @@
       "faction": "神話",
       "element": "物理",
       "role_class": "勇將",
-      "pvp_tier": "T1",
+      "pvp_tier": "T0",
       "luck_base": 5,
       "provides": ["狂暴化", "粉碎武器", "疾風", "元氣耗盡 / 降元氣"],
       "triggers_on": [],
@@ -621,7 +832,7 @@
         "pierce_dps": true,
         "sustain": false
       },
-      "pvp_notes": "2026/10 重做後的神話物理勇將：開場對4敵5秒元氣耗盡50%＋粉碎武器＋自身疾風，技1全體物理穿透＋5秒元氣耗盡50%＋遲緩（可解疾風），技3每6次普攻給4名隊友5~6秒狂暴化。",
+      "pvp_notes": "2026/10 重做後實戰表現極度暴力的 T0 核彈勇將：技1全體物理穿透傷害極高（且穿透無視普通無敵，沒王昭君／劉備 100% 抗穿透極易被一發清場！）並附帶 5 秒元氣耗盡 50%＋遲緩（可解疾風）；開場對 4 敵 5 秒元氣耗盡 50%＋粉碎武器＋自身疾風，技3每 6 次普攻給 4 名隊友 5~6 秒狂暴化。",
       "source_folder": "2026-10-12-Emperor-rework-Daji-FuXi-ZhangLiang",
       "skills": [
         { "slot": 1, "name": "燦爛的衝鋒", "trigger": "主動技能", "description": "全體物理穿透傷害，5秒元氣耗盡50%、4~4.8秒遲緩。" },
