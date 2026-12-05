@@ -2,6 +2,13 @@
   "updated_at": "2026-12-04",
   "presets": [
     {
+      "id": "my-roster-limu-sunquan",
+      "name": "⭐ 我的實戰滿分最終隊（孫權＋李牧 幸運29）",
+      "mode": "regular",
+      "description": "實戰驗證打 146 特典頂配隊總傷害暴漲 11.4 倍（4.3萬➔49.4萬）的滿分 100/100 陣容！張飛＋孫堅雙猛將＋李牧勇將撐出 29 超高幸運，李牧開場詛咒持續無效化破迴避＋降氣 90%＋不朽反治療＋自帶疾風狂刷 10 次技能；孫權開場逆流忍耐保隊＋杜預連擊加速孫權聖炎與李牧連發＋王昭君 100% 抗穿透續航！",
+      "hero_ids": ["zhang_fei", "sun_jian", "li_mu", "du_yu", "sun_quan", "wang_zhaojun"]
+    },
+    {
       "id": "my-roster-anti-evasion",
       "name": "🎯 破迴避清增益隊（專打夏侯淵／高迴避）",
       "mode": "regular",

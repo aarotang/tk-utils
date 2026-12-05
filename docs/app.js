@@ -184,6 +184,64 @@ const SKILL_COUNTER_RULES = [
 ];
 
 const TIER_RANK = { T0: 0, T1: 1, T2: 2 };
+const ROSTER_STORAGE_KEY = "tk_utils_roster_v1";
+
+const DEFAULT_OWNED_IDS = [
+  "sun_jian",
+  "du_yu",
+  "zhuge_liang",
+  "huang_zhong",
+  "wang_zhaojun",
+  "xi_wang_mu",
+  "zhang_fei",
+  "li_mu",
+  "diao_chan",
+  "zhao_yun",
+  "chi_you",
+  "yang_you_ji",
+  "sun_wu",
+  "sun_quan",
+  "bai_qi_slaughter",
+];
+
+const DEFAULT_STARRED_IDS = [
+  "zhang_fei",
+  "sun_jian",
+  "li_mu",
+  "du_yu",
+  "sun_quan",
+  "wang_zhaojun",
+  "diao_chan",
+  "chi_you",
+];
+
+const ENEMY_PRESETS = [
+  {
+    id: "enemy-top1-xishi",
+    name: "👑 全服頂配一隊（西施周瑜永動機）",
+    hero_ids: ["zhang_fei", "meng_huo", "liu_bei", "xi_shi", "zhou_yu", "cleopatra"],
+  },
+  {
+    id: "enemy-fuxi-xhy",
+    name: "⚡ 伏羲夏侯淵二隊（高迴避核彈）",
+    hero_ids: ["sun_jian", "fu_xi", "sun_shang_xiang", "xiahou_yuan", "du_yu", "sun_quan"],
+  },
+  {
+    id: "enemy-meta-xhy",
+    name: "🏆 2026 夏侯淵 Meta",
+    hero_ids: ["zhang_fei", "cleopatra", "zhou_yu", "meng_huo", "liu_bei", "xiahou_yuan"],
+  },
+  {
+    id: "enemy-meta-jw",
+    name: "🏆 2026 姜維變陣",
+    hero_ids: ["zhang_fei", "cleopatra", "zhou_yu", "meng_huo", "liu_bei", "jiang_wei"],
+  },
+  {
+    id: "enemy-caocao-ctrl",
+    name: "⚡ 魏闇曹操控場隊",
+    hero_ids: ["zhang_fei", "sun_jian", "cao_cao", "xiahou_yuan", "du_yu", "cleopatra"],
+  },
+];
 
 const state = {
   effects: [],
@@ -200,6 +258,16 @@ const state = {
   effectFilter: "all",
   popoverPinned: false,
   popoverHideTimer: null,
+  // My Roster state (persisted in localStorage)
+  ownedIds: new Set(),
+  starredIds: new Set(),
+  onlyOwned: false,
+  heroOwnedOnly: false,
+  // 6v6 Versus Analyzer state
+  vsMyIds: [],
+  vsEnemyIds: [],
+  vsTarget: "my",
+  vsRosterOnly: true,
 };
 
 function escapeHtml(str) {
@@ -682,9 +750,15 @@ function getRecommendations(team, analysis) {
   for (const hero of state.heroes) {
     if (teamSet.has(hero.id)) continue;
     if (!isHeroAllowedInMode(hero).allowed) continue;
+    if (state.onlyOwned && state.ownedIds.size > 0 && !state.ownedIds.has(hero.id)) continue;
 
     let pts = hero.pvp_tier === "T0" ? 28 : hero.pvp_tier === "T1" ? 16 : 8;
     const reasons = [];
+
+    if (state.starredIds.has(hero.id)) {
+      pts += 6;
+      reasons.push("⭐ 你的高練度主力");
+    }
 
     for (const cap of missingCaps) {
       if (hero.capabilities?.[cap.key]) {
@@ -788,6 +862,7 @@ function renderPicker() {
   container.innerHTML = "";
 
   const filtered = state.heroes.filter((h) => {
+    if (state.onlyOwned && state.ownedIds.size > 0 && !state.ownedIds.has(h.id)) return false;
     if (faction && h.faction !== faction) return false;
     if (roleClass && h.role_class !== roleClass) return false;
     if (query) {
@@ -797,22 +872,32 @@ function renderPicker() {
     return true;
   });
 
+  filtered.sort((a, b) => {
+    const sa = state.starredIds.has(a.id) ? 0 : state.ownedIds.has(a.id) ? 1 : 2;
+    const sb = state.starredIds.has(b.id) ? 0 : state.ownedIds.has(b.id) ? 1 : 2;
+    if (sa !== sb) return sa - sb;
+    return (TIER_RANK[a.pvp_tier] ?? 9) - (TIER_RANK[b.pvp_tier] ?? 9);
+  });
+
   if (filtered.length === 0) {
-    container.innerHTML = `<div class="hint">找不到符合條件的武將。</div>`;
+    container.innerHTML = `<div class="hint">找不到符合條件的武將${state.onlyOwned ? "（目前僅顯示已持有武將）" : ""}。</div>`;
     return;
   }
 
   for (const hero of filtered) {
     const inTeam = teamSet.has(hero.id);
+    const isOwned = state.ownedIds.has(hero.id);
+    const isStarred = state.starredIds.has(hero.id);
     const check = isHeroAllowedInMode(hero);
     const item = document.createElement("div");
     item.className = `picker-item ${inTeam ? "selected" : ""} ${!check.allowed ? "disabled-mode" : ""}`;
     item.innerHTML = `
       <div class="picker-info">
         <div class="picker-name">
-          <span>${escapeHtml(hero.name)}</span>
+          <span>${isStarred ? "⭐ " : ""}${escapeHtml(hero.name)}</span>
           <span class="tag tier-${hero.pvp_tier}">${hero.pvp_tier}</span>
           <span class="tag">${escapeHtml(hero.rarity)}</span>
+          ${isOwned && !state.onlyOwned ? `<span class="tag owned-tag">持有</span>` : ""}
         </div>
         <div class="picker-sub">${escapeHtml(hero.faction)} · ${escapeHtml(hero.element)} · ${escapeHtml(hero.role_class)}${hero.provides?.length ? " ｜ " + escapeHtml(hero.provides.slice(0, 3).join("、")) : ""}</div>
       </div>
@@ -910,7 +995,11 @@ function renderThreatHelper(team) {
   }
 
   const active = META_THREATS.find((t) => t.id === state.selectedThreatId) || META_THREATS[0];
+  const teamSet = new Set(team.map((h) => h.id));
   const countersInTeam = team.filter((h) => active.counterCheck(h));
+  const ownedBenchCounters = state.heroes.filter(
+    (h) => !teamSet.has(h.id) && state.ownedIds.has(h.id) && active.counterCheck(h)
+  );
   const adviceBox = document.getElementById("counter-advice");
   adviceBox.innerHTML = `
     <div style="margin-bottom: 6px;">
@@ -920,6 +1009,13 @@ function renderThreatHelper(team) {
           : `⚠️ <strong>目前隊伍對「${escapeHtml(active.label)}」缺乏直接反制！</strong>`
       }
     </div>
+    ${
+      ownedBenchCounters.length
+        ? `<div style="margin-bottom: 6px;">🎒 <strong>你倉庫裡可換上場的反制武將：</strong>${ownedBenchCounters
+            .map((h) => `<span class="clickable-chip" data-hero-id="${h.id}">${state.starredIds.has(h.id) ? "⭐ " : ""}${escapeHtml(h.name)}</span>`)
+            .join("")}</div>`
+        : ""
+    }
     <div style="color: var(--muted);">💡 建議解法：${escapeHtml(active.advice)}</div>
   `;
 }
@@ -1019,6 +1115,7 @@ function renderHeroesDirectory() {
   const teamSet = new Set(state.teamIds);
 
   const list = state.heroes.filter((h) => {
+    if (state.heroOwnedOnly && !state.ownedIds.has(h.id)) return false;
     if (faction && h.faction !== faction) return false;
     if (roleClass && h.role_class !== roleClass) return false;
     if (rarity && h.rarity !== rarity) return false;
@@ -1038,20 +1135,27 @@ function renderHeroesDirectory() {
   grid.innerHTML = "";
   for (const hero of list) {
     const inTeam = teamSet.has(hero.id);
+    const isOwned = state.ownedIds.has(hero.id);
+    const isStarred = state.starredIds.has(hero.id);
     const card = document.createElement("div");
     card.className = "hero-card";
     card.innerHTML = `
       <div class="hero-card-head">
         <div>
           <div class="hero-card-name" style="cursor:pointer;" data-hero-id="${hero.id}">
-            ${escapeHtml(hero.name)} <span class="tag tier-${hero.pvp_tier}">${hero.pvp_tier}</span>
+            ${isStarred ? "⭐ " : ""}${escapeHtml(hero.name)} <span class="tag tier-${hero.pvp_tier}">${hero.pvp_tier}</span>
+            ${isOwned ? `<span class="tag owned-tag">已持有</span>` : ""}
           </div>
           <div class="slot-meta">
             ${escapeHtml(hero.faction)} · ${escapeHtml(hero.element)} · ${escapeHtml(hero.role_class)} ｜ ${escapeHtml(hero.rarity)} ｜
             <span class="luck-trigger" data-luck-hero="${hero.id}">🍀 基礎幸運 ${hero.luck_base}</span>
           </div>
         </div>
-        <button class="action-btn">${inTeam ? "已在隊中" : "＋ 加入隊伍"}</button>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="star-btn ${isOwned ? "active" : ""}" data-dir-own="${hero.id}" title="切換是否持有此武將">${isOwned ? "🎒 已持有" : "＋ 持有"}</button>
+          <button class="star-btn ${isStarred ? "active" : ""}" data-dir-star="${hero.id}" title="標記高練度主力">⭐</button>
+          <button class="action-btn" data-dir-team="${hero.id}">${inTeam ? "已在隊中" : "＋ 加入隊伍"}</button>
+        </div>
       </div>
       <div class="hero-notes">${escapeHtml(hero.pvp_notes || "")}</div>
       <div class="mini-tags" title="滑鼠移過去或點擊可查看效果說明">
@@ -1069,7 +1173,15 @@ function renderHeroesDirectory() {
       </ul>
       ${renderMatchupBoxHtml(hero.id, true)}
     `;
-    card.querySelector(".action-btn").addEventListener("click", () => {
+    card.querySelector(`[data-dir-own]`).addEventListener("click", () => {
+      toggleOwned(hero.id);
+      renderHeroesDirectory();
+    });
+    card.querySelector(`[data-dir-star]`).addEventListener("click", () => {
+      toggleStarred(hero.id);
+      renderHeroesDirectory();
+    });
+    card.querySelector(`[data-dir-team]`).addEventListener("click", () => {
       if (!inTeam) {
         addHeroToTeam(hero.id);
         renderHeroesDirectory();
@@ -1130,10 +1242,22 @@ function openHeroModal(heroId) {
     <div style="margin-bottom: 14px;">${renderMatchupBoxHtml(hero.id, false)}</div>
     <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
       ${sourceLink}
-      <button id="modal-team-toggle" class="action-btn">${inTeam ? "從 6 人隊伍移出" : "＋ 加入 6 人隊伍"}</button>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button id="modal-own-toggle" class="star-btn ${state.ownedIds.has(hero.id) ? "active" : ""}">${state.ownedIds.has(hero.id) ? "🎒 已持有" : "＋ 標記持有"}</button>
+        <button id="modal-star-toggle" class="star-btn ${state.starredIds.has(hero.id) ? "active" : ""}">${state.starredIds.has(hero.id) ? "⭐ 主力" : "☆ 設為主力"}</button>
+        <button id="modal-team-toggle" class="action-btn">${inTeam ? "從 6 人隊伍移出" : "＋ 加入 6 人隊伍"}</button>
+      </div>
     </div>
   `;
 
+  body.querySelector("#modal-own-toggle").addEventListener("click", () => {
+    toggleOwned(hero.id);
+    openHeroModal(hero.id);
+  });
+  body.querySelector("#modal-star-toggle").addEventListener("click", () => {
+    toggleStarred(hero.id);
+    openHeroModal(hero.id);
+  });
   body.querySelector("#modal-team-toggle").addEventListener("click", () => {
     if (inTeam) removeHeroFromTeam(hero.id);
     else addHeroToTeam(hero.id);
@@ -1147,6 +1271,793 @@ function closeModal() {
   document.getElementById("hero-modal").classList.add("hidden");
 }
 
+/* ===== MY ROSTER (localStorage Persistence & Manager Modal) ===== */
+
+function loadRoster() {
+  let loaded = false;
+  try {
+    const raw = localStorage.getItem(ROSTER_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed.owned)) {
+        state.ownedIds = new Set(parsed.owned.filter((id) => state.heroMap.has(id)));
+        state.starredIds = new Set(
+          (parsed.starred || []).filter((id) => state.heroMap.has(id) && state.ownedIds.has(id))
+        );
+        state.onlyOwned = Boolean(parsed.onlyOwned);
+        if (typeof parsed.vsRosterOnly === "boolean") {
+          state.vsRosterOnly = parsed.vsRosterOnly;
+        }
+        loaded = true;
+      }
+    }
+  } catch (_) {
+    // Ignore storage errors (e.g. private browsing)
+  }
+
+  if (!loaded) {
+    state.ownedIds = new Set(DEFAULT_OWNED_IDS.filter((id) => state.heroMap.has(id)));
+    state.starredIds = new Set(DEFAULT_STARRED_IDS.filter((id) => state.heroMap.has(id)));
+    state.onlyOwned = false;
+    state.vsRosterOnly = true;
+  }
+  syncRosterButtons();
+}
+
+function saveRoster() {
+  try {
+    localStorage.setItem(
+      ROSTER_STORAGE_KEY,
+      JSON.stringify({
+        owned: [...state.ownedIds],
+        starred: [...state.starredIds],
+        onlyOwned: state.onlyOwned,
+        vsRosterOnly: state.vsRosterOnly,
+      })
+    );
+  } catch (_) {
+    // Ignore quota/storage errors
+  }
+  syncRosterButtons();
+}
+
+function syncRosterButtons() {
+  const badge = document.getElementById("owned-count-badge");
+  if (badge) badge.textContent = String(state.ownedIds.size);
+
+  const toggleBtn = document.getElementById("toggle-owned-btn");
+  if (toggleBtn) toggleBtn.classList.toggle("active", state.onlyOwned);
+
+  const vsBtn = document.getElementById("vs-roster-only-btn");
+  if (vsBtn) {
+    vsBtn.classList.toggle("active", state.vsRosterOnly);
+    vsBtn.textContent = `🎒 換人僅用我的武將 (${state.ownedIds.size})`;
+  }
+
+  const dirBtn = document.getElementById("hero-owned-only-btn");
+  if (dirBtn) dirBtn.classList.toggle("active", state.heroOwnedOnly);
+}
+
+function toggleOwned(heroId) {
+  if (state.ownedIds.has(heroId)) {
+    state.ownedIds.delete(heroId);
+    state.starredIds.delete(heroId);
+  } else {
+    state.ownedIds.add(heroId);
+  }
+  saveRoster();
+  renderBuilder();
+  renderVersus();
+}
+
+function toggleStarred(heroId) {
+  if (state.starredIds.has(heroId)) {
+    state.starredIds.delete(heroId);
+  } else {
+    state.ownedIds.add(heroId);
+    state.starredIds.add(heroId);
+  }
+  saveRoster();
+  renderBuilder();
+  renderVersus();
+}
+
+function applyDefaultRoster() {
+  state.ownedIds = new Set(DEFAULT_OWNED_IDS.filter((id) => state.heroMap.has(id)));
+  state.starredIds = new Set(DEFAULT_STARRED_IDS.filter((id) => state.heroMap.has(id)));
+  saveRoster();
+  renderRosterModal();
+  renderBuilder();
+  renderVersus();
+  renderHeroesDirectory();
+}
+
+function openRosterModal() {
+  hidePopover(true);
+  renderRosterModal();
+  document.getElementById("roster-modal").classList.remove("hidden");
+}
+
+function closeRosterModal() {
+  document.getElementById("roster-modal").classList.add("hidden");
+}
+
+function renderRosterModal() {
+  const stats = document.getElementById("roster-modal-stats");
+  stats.textContent = `已持有 ${state.ownedIds.size} 位 ｜ 主力 ${state.starredIds.size} 位`;
+
+  const query = (document.getElementById("roster-search")?.value || "").trim().toLowerCase();
+  const grid = document.getElementById("roster-grid");
+  grid.innerHTML = "";
+
+  const list = state.heroes
+    .filter((h) => {
+      if (!query) return true;
+      const hay = `${h.name} ${h.faction} ${h.element} ${h.role_class} ${h.rarity}`.toLowerCase();
+      return hay.includes(query);
+    })
+    .sort((a, b) => {
+      const sa = state.starredIds.has(a.id) ? 0 : state.ownedIds.has(a.id) ? 1 : 2;
+      const sb = state.starredIds.has(b.id) ? 0 : state.ownedIds.has(b.id) ? 1 : 2;
+      if (sa !== sb) return sa - sb;
+      return (TIER_RANK[a.pvp_tier] ?? 9) - (TIER_RANK[b.pvp_tier] ?? 9);
+    });
+
+  for (const hero of list) {
+    const isOwned = state.ownedIds.has(hero.id);
+    const isStarred = state.starredIds.has(hero.id);
+    const item = document.createElement("div");
+    item.className = `roster-item ${isOwned ? "owned" : ""} ${isStarred ? "starred" : ""}`;
+    item.innerHTML = `
+      <div class="roster-item__left">
+        <span class="roster-check">${isOwned ? "✓" : ""}</span>
+        <div style="min-width:0;">
+          <div class="picker-name">
+            <span>${escapeHtml(hero.name)}</span>
+            <span class="tag tier-${hero.pvp_tier}">${hero.pvp_tier}</span>
+          </div>
+          <div class="picker-sub">${escapeHtml(hero.faction)} · ${escapeHtml(hero.element)} · ${escapeHtml(hero.role_class)}</div>
+        </div>
+      </div>
+      <button class="star-btn ${isStarred ? "active" : ""}" title="設為高練度主力">⭐</button>
+    `;
+
+    item.addEventListener("click", (ev) => {
+      if (ev.target.closest(".star-btn")) return;
+      toggleOwned(hero.id);
+      renderRosterModal();
+    });
+    item.querySelector(".star-btn").addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      toggleStarred(hero.id);
+      renderRosterModal();
+    });
+    grid.appendChild(item);
+  }
+}
+
+/* ===== 6v6 PvP VERSUS MATCHUP ANALYZER & SWAP ENGINE ===== */
+
+function findDirectCounters(attackers, defenders) {
+  const hits = [];
+  for (const atk of attackers) {
+    for (const skill of atk.skills || []) {
+      for (const rule of SKILL_COUNTER_RULES) {
+        if (!rule.sourceMatch(skill)) continue;
+        const matchedTargets = [];
+        for (const def of defenders) {
+          const defSlots = [];
+          for (const ds of def.skills || []) {
+            if (rule.targetMatch(ds)) defSlots.push(ds.slot);
+          }
+          if (defSlots.length > 0) {
+            matchedTargets.push({ hero: def, slots: defSlots });
+          }
+        }
+        if (matchedTargets.length > 0) {
+          hits.push({
+            attacker: atk,
+            slot: skill.slot,
+            skillName: skill.name,
+            ruleId: rule.id,
+            reason: rule.reason,
+            targets: matchedTargets,
+          });
+        }
+      }
+    }
+  }
+  return hits;
+}
+
+function evaluateTeamVsTeam(myTeam, enemyTeam) {
+  const myAnalysis = analyzeTeam(myTeam);
+  const enemyAnalysis = analyzeTeam(enemyTeam);
+  const luckDiff = myAnalysis.totalLuck - enemyAnalysis.totalLuck;
+
+  const myCounters = findDirectCounters(myTeam, enemyTeam);
+  const enemyCounters = findDirectCounters(enemyTeam, myTeam);
+
+  const myHas = (fn) => myTeam.some(fn);
+  const enemyHas = (fn) => enemyTeam.some(fn);
+  const myProvides = new Set(myTeam.flatMap((h) => h.provides || []));
+  const enemyProvides = new Set(enemyTeam.flatMap((h) => h.provides || []));
+
+  const alerts = [];
+  let threatPenalty = 0;
+
+  // 1. Enemy Xi Shi + Zhou Yu healing/invincible engine
+  if (enemyHas((h) => h.id === "xi_shi") && enemyHas((h) => h.id === "zhou_yu")) {
+    const hasAntiHeal = myProvides.has("不朽");
+    const feedsZhouYu = myTeam.filter((h) =>
+      (h.skills || []).some((s) => /減少攻速|降攻速|口渴|精疲力竭|遲緩|冰玉|冷凍/.test(s.description || ""))
+    );
+    if (!hasAntiHeal) {
+      threatPenalty += 16;
+      alerts.push({
+        level: "danger",
+        text: "🚨 敵方「西施＋周瑜」百萬治療永動機！我方缺少「不朽（李牧／西王母／姜維）」反治療，容易打不動對面回血。",
+      });
+    } else {
+      alerts.push({
+        level: "ok",
+        text: "✅ 敵方有「西施＋周瑜」補血體系，我方已帶「不朽」可將部分治療轉為傷害並壓制續航！",
+      });
+    }
+    if (feedsZhouYu.length >= 2) {
+      threatPenalty += 6;
+      alerts.push({
+        level: "warn",
+        text: `⚠️ 我方 ${feedsZhouYu.map((h) => h.name).join("、")} 帶有降攻速／冰凍，會較常觸發對面周瑜技 3［永恆的旋律］無敵補血；建議配持續無效化（李牧詛咒／貂蟬破裂）扒掉無敵。`,
+      });
+    }
+  }
+
+  // 2. Enemy Xiahou Yuan high-evasion combo
+  const enemyHighEvasion =
+    enemyHas((h) => h.id === "xiahou_yuan" || h.id === "jiang_wei") &&
+    (enemyHas((h) => h.capabilities?.combo_engine) || enemyHas((h) => h.id === "xiahou_yuan"));
+  if (enemyHighEvasion) {
+    const antiEvadeHolders = myTeam.filter(
+      (h) =>
+        h.capabilities?.anti_evasion ||
+        (h.provides || []).some((p) => ["封鎖", "破裂", "詛咒"].includes(p))
+    );
+    if (antiEvadeHolders.length === 0) {
+      threatPenalty += 18;
+      alerts.push({
+        level: "danger",
+        text: "🚨 敵方高迴避體系（夏侯淵／姜維）！我方缺少反迴避或持續無效化（劉備封鎖／貂蟬破裂／李牧詛咒），實戰極易狂出「迴避」零傷害。",
+      });
+    } else {
+      alerts.push({
+        level: "ok",
+        text: `✅ 面對敵方高迴避體系，我方已有 ${antiEvadeHolders.map((h) => h.name).join("、")} 可持續清除迴避增益！`,
+      });
+    }
+  }
+
+  // 3. Enemy heavy AoE pierce vs My anti-pierce 100%
+  const enemyAoEPiercers = enemyTeam.filter((h) =>
+    (h.skills || []).some((s) => /全體.*穿透傷害/.test(s.description || ""))
+  );
+  if (enemyAoEPiercers.length >= 2) {
+    if (myAnalysis.antiPierceHolders.length === 0) {
+      threatPenalty += 16;
+      alerts.push({
+        level: "danger",
+        text: `🚨 敵方有 ${enemyAoEPiercers.length} 位全體穿透爆發（${enemyAoEPiercers.slice(0, 4).map((h) => h.name).join("、")}），遊戲內「普通無敵擋不住穿透攻擊」！務必帶「穿透傷害減少 100%」（王昭君／西施／劉備）。`,
+      });
+    } else {
+      alerts.push({
+        level: "ok",
+        text: `✅ 我方有 ${myAnalysis.antiPierceHolders.map((h) => h.name).join("、")} 提供不可無效化「穿透傷害減少 100%」，可硬扛對面穿透核彈。`,
+      });
+    }
+  }
+
+  // 4. Enemy Cleopatra revive & drought
+  if (enemyHas((h) => h.id === "cleopatra")) {
+    if (!myAnalysis.coverage.anti_revive.length) {
+      threatPenalty += 14;
+      alerts.push({
+        level: "danger",
+        text: "🚨 敵方有「克利奧帕特拉（法老的近衛隊＋乾旱）」！我方缺少「張飛（湮滅）」清除已觸發死亡技，殘血極易被反殺。",
+      });
+    }
+    if (!myProvides.has("金剛不壞")) {
+      threatPenalty += 8;
+      alerts.push({
+        level: "warn",
+        text: "⚠️ 敵方克利奧帕特拉的「乾旱」不可淨化，建議保留張飛／西施提供「金剛不壞」避免元氣被鎖死 50%。",
+      });
+    }
+  }
+
+  // 5. Enemy Cao Cao poison_name
+  if (enemyHas((h) => h.id === "cao_cao") && !myProvides.has("金剛不壞")) {
+    threatPenalty += 12;
+    alerts.push({
+      level: "danger",
+      text: "🚨 敵方曹操開場不可淨化「鴆名（內鬨）」，我方缺少「金剛不壞（張飛／西施）」極易自相殘殺。",
+    });
+  }
+
+  // 6. Enemy Zhang Liang punishing disarm/shatter
+  if (enemyHas((h) => h.id === "zhang_liang")) {
+    const shatterers = myTeam.filter((h) =>
+      (h.provides || []).some((p) => ["解除武裝", "粉碎鎧甲", "粉碎武器"].includes(p))
+    );
+    if (shatterers.length >= 2) {
+      threatPenalty += 8;
+      alerts.push({
+        level: "warn",
+        text: `⚠️ 敵方張良技 3 專反制解除武裝／粉碎類！我方 ${shatterers.map((h) => h.name).join("、")} 會幫對面頻繁觸發全隊無敵與增氣。`,
+      });
+    }
+  }
+
+  // 7. Enemy Sun Quan Backflow reflecting CC
+  if (enemyHas((h) => h.id === "sun_quan")) {
+    const hasDot = [...myProvides].some((p) => ["猛毒", "聖炎", "瓦解", "雷擊", "極雷", "侵蝕", "魅惑"].includes(p));
+    const hasMutation = myProvides.has("異變");
+    if (!hasDot && !hasMutation) {
+      threatPenalty += 6;
+      alerts.push({
+        level: "warn",
+        text: "⚠️ 敵方孫權開場有不可無效化「忍耐＋逆流」，建議帶持續比例傷（李牧侵蝕／孫權聖炎／孟獲猛毒）或「異變」破解。",
+      });
+    }
+  }
+
+  // 8. Enemy heavy energy denial
+  const enemyDeniers = enemyTeam.filter((h) => h.capabilities?.energy_denial);
+  if (enemyDeniers.length >= 3 && myAnalysis.coverage.energy_engine.length < 2) {
+    threatPenalty += 8;
+    alerts.push({
+      level: "warn",
+      text: `⚠️ 敵方有 ${enemyDeniers.length} 位斷氣角（${enemyDeniers.slice(0, 4).map((h) => h.name).join("、")}），建議至少配 2 位回氣／增氣核心防大招卡死。`,
+    });
+  }
+
+  // Weighted composite 6v6 matchup score (used for verdict & swap simulation)
+  const myCounterPts = myCounters.reduce((s, c) => s + Math.min(3, c.targets.length) * 3.5, 0);
+  const enemyCounterPts = enemyCounters.reduce((s, c) => s + Math.min(3, c.targets.length) * 3.0, 0);
+  const score = Math.round(
+    myAnalysis.score * 0.7 +
+      luckDiff * 3.2 +
+      (myCounterPts - enemyCounterPts) * 0.65 -
+      threatPenalty +
+      myAnalysis.synergies.length * 3
+  );
+
+  return {
+    myAnalysis,
+    enemyAnalysis,
+    luckDiff,
+    myCounters,
+    enemyCounters,
+    alerts,
+    threatPenalty,
+    score,
+  };
+}
+
+function computeSwapSuggestions(myTeam, enemyTeam) {
+  if (myTeam.length !== TEAM_SIZE || enemyTeam.length === 0) return [];
+  const baseEval = evaluateTeamVsTeam(myTeam, enemyTeam);
+  const mySet = new Set(myTeam.map((h) => h.id));
+
+  const useRoster = state.vsRosterOnly && state.ownedIds.size > 0;
+  const candidates = state.heroes.filter((h) => {
+    if (mySet.has(h.id)) return false;
+    if (useRoster && !state.ownedIds.has(h.id)) return false;
+    return true;
+  });
+
+  const bestByCand = new Map();
+  for (let i = 0; i < myTeam.length; i++) {
+    const dropHero = myTeam[i];
+    for (const cand of candidates) {
+      const nextTeam = [...myTeam];
+      nextTeam[i] = cand;
+      const nextEval = evaluateTeamVsTeam(nextTeam, enemyTeam);
+
+      const tierBonus = (h) => (h.pvp_tier === "T0" ? 6 : h.pvp_tier === "T1" ? 2 : 0);
+      const undispComboBonus = (h) =>
+        (h.provides || []).includes("連擊100%(不可無效化)") ? 6 : 0;
+      const starBonus = state.starredIds.has(cand.id) ? 4 : 0;
+      const dropStarPenalty = state.starredIds.has(dropHero.id) ? -4 : 0;
+      const delta =
+        nextEval.score -
+        baseEval.score +
+        (tierBonus(cand) - tierBonus(dropHero)) +
+        (undispComboBonus(cand) - undispComboBonus(dropHero)) +
+        starBonus +
+        dropStarPenalty;
+      if (delta < 5) continue;
+
+      const reasons = [];
+      if (nextEval.threatPenalty < baseEval.threatPenalty) {
+        reasons.push(`化解致命威脅（風險 -${baseEval.threatPenalty - nextEval.threatPenalty}）`);
+      }
+      if (nextEval.luckDiff > baseEval.luckDiff) {
+        reasons.push(`先手幸運 +${nextEval.luckDiff - baseEval.luckDiff}`);
+      }
+      const myNewCounterHits = nextEval.myCounters.filter((c) => c.attacker.id === cand.id);
+      if (myNewCounterHits.length > 0) {
+        const sample = myNewCounterHits[0];
+        reasons.push(
+          `${cand.name} 技${sample.slot}「${sample.reason}」直壓 ${sample.targets
+            .slice(0, 3)
+            .map((t) => t.hero.name)
+            .join("、")}`
+        );
+      }
+      if (nextEval.myAnalysis.score > baseEval.myAnalysis.score) {
+        reasons.push(`隊伍體檢評分 +${nextEval.myAnalysis.score - baseEval.myAnalysis.score}`);
+      }
+      if (state.starredIds.has(cand.id)) {
+        reasons.push("⭐ 你的高練度主力");
+      }
+
+      const prev = bestByCand.get(cand.id);
+      if (!prev || delta > prev.delta) {
+        bestByCand.set(cand.id, {
+          dropHero,
+          addHero: cand,
+          dropIndex: i,
+          delta,
+          nextLuck: nextEval.myAnalysis.totalLuck,
+          reasons: reasons.slice(0, 3),
+        });
+      }
+    }
+  }
+
+  return [...bestByCand.values()].sort((a, b) => b.delta - a.delta).slice(0, 4);
+}
+
+function renderEnemyPresets() {
+  const container = document.getElementById("vs-enemy-presets");
+  if (!container) return;
+  container.innerHTML = "";
+  for (const preset of ENEMY_PRESETS) {
+    const btn = document.createElement("button");
+    btn.className = "preset-btn";
+    btn.textContent = preset.name;
+    btn.addEventListener("click", () => {
+      state.vsEnemyIds = preset.hero_ids.filter((id) => state.heroMap.has(id)).slice(0, TEAM_SIZE);
+      renderVersus();
+    });
+    container.appendChild(btn);
+  }
+}
+
+function renderVersusSlots(side) {
+  const ids = side === "my" ? state.vsMyIds : state.vsEnemyIds;
+  const container = document.getElementById(side === "my" ? "vs-my-slots" : "vs-enemy-slots");
+  const countEl = document.getElementById(side === "my" ? "vs-my-count" : "vs-enemy-count");
+  const luckEl = document.getElementById(side === "my" ? "vs-my-luck" : "vs-enemy-luck");
+  if (!container) return;
+
+  const team = ids.map((id) => state.heroMap.get(id)).filter(Boolean);
+  const totalLuck = team.reduce((s, h) => s + (h.luck_base || 0), 0);
+  countEl.textContent = `${team.length} / ${TEAM_SIZE}`;
+  luckEl.textContent = `🍀 基礎幸運 ${totalLuck}`;
+  container.innerHTML = "";
+
+  for (let i = 0; i < TEAM_SIZE; i++) {
+    const hero = team[i];
+    if (!hero) {
+      const empty = document.createElement("div");
+      empty.className = "slot-card empty";
+      empty.textContent = `＋ 空位 ${i + 1}`;
+      empty.style.cursor = "pointer";
+      empty.addEventListener("click", () => setVersusTarget(side));
+      container.appendChild(empty);
+      continue;
+    }
+
+    const card = document.createElement("div");
+    card.className = "slot-card";
+    card.innerHTML = `
+      <button class="slot-remove" title="移出">✕</button>
+      <div>
+        <div class="slot-name">${side === "my" && state.starredIds.has(hero.id) ? "⭐ " : ""}${escapeHtml(hero.name)}</div>
+        <div class="slot-meta">${escapeHtml(hero.faction)} · ${escapeHtml(hero.role_class)} · 🍀${hero.luck_base}</div>
+      </div>
+      <div class="mini-tags">
+        <span class="tag tier-${hero.pvp_tier}">${hero.pvp_tier}</span>
+        ${(hero.provides || [])
+          .slice(0, 2)
+          .map((e) => `<span class="tag effect-trigger" data-effect="${escapeHtml(e)}">${escapeHtml(e)}</span>`)
+          .join("")}
+      </div>
+    `;
+    card.querySelector(".slot-remove").addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      if (side === "my") state.vsMyIds = state.vsMyIds.filter((id) => id !== hero.id);
+      else state.vsEnemyIds = state.vsEnemyIds.filter((id) => id !== hero.id);
+      renderVersus();
+    });
+    card.addEventListener("click", (ev) => {
+      if (ev.target.closest("[data-effect]")) return;
+      openHeroModal(hero.id);
+    });
+    container.appendChild(card);
+  }
+}
+
+function setVersusTarget(side) {
+  state.vsTarget = side;
+  document.querySelectorAll("[data-vs-target]").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.vsTarget === side);
+  });
+  const heading = document.getElementById("vs-picker-heading");
+  if (heading) {
+    heading.textContent =
+      side === "my" ? "挑選武將加入：🛡️ 我方 6 人" : "挑選武將加入：🔥 敵方 6 人（全部武將可選）";
+  }
+  renderVersusPicker();
+}
+
+function renderVersusPicker() {
+  const container = document.getElementById("vs-picker-list");
+  if (!container) return;
+
+  const query = (document.getElementById("vs-picker-search")?.value || "").trim().toLowerCase();
+  const faction = document.getElementById("vs-picker-faction")?.value || "";
+  const roleClass = document.getElementById("vs-picker-class")?.value || "";
+  const isMy = state.vsTarget === "my";
+  const activeIds = isMy ? state.vsMyIds : state.vsEnemyIds;
+  const activeSet = new Set(activeIds);
+  const full = activeIds.length >= TEAM_SIZE;
+
+  const filtered = state.heroes
+    .filter((h) => {
+      if (isMy && state.vsRosterOnly && state.ownedIds.size > 0 && !state.ownedIds.has(h.id)) {
+        return false;
+      }
+      if (faction && h.faction !== faction) return false;
+      if (roleClass && h.role_class !== roleClass) return false;
+      if (query) {
+        const hay = `${h.name} ${h.faction} ${h.element} ${h.role_class} ${(h.provides || []).join(" ")}`.toLowerCase();
+        if (!hay.includes(query)) return false;
+      }
+      return true;
+    })
+    .sort((a, b) => {
+      if (isMy) {
+        const sa = state.starredIds.has(a.id) ? 0 : state.ownedIds.has(a.id) ? 1 : 2;
+        const sb = state.starredIds.has(b.id) ? 0 : state.ownedIds.has(b.id) ? 1 : 2;
+        if (sa !== sb) return sa - sb;
+      }
+      return (TIER_RANK[a.pvp_tier] ?? 9) - (TIER_RANK[b.pvp_tier] ?? 9);
+    });
+
+  container.innerHTML = "";
+  if (filtered.length === 0) {
+    container.innerHTML = `<div class="hint">找不到符合條件的武將。</div>`;
+    return;
+  }
+
+  for (const hero of filtered) {
+    const inSide = activeSet.has(hero.id);
+    const item = document.createElement("div");
+    item.className = `picker-item ${inSide ? "selected" : ""}`;
+    item.innerHTML = `
+      <div class="picker-info">
+        <div class="picker-name">
+          <span>${isMy && state.starredIds.has(hero.id) ? "⭐ " : ""}${escapeHtml(hero.name)}</span>
+          <span class="tag tier-${hero.pvp_tier}">${hero.pvp_tier}</span>
+          <span class="tag">🍀${hero.luck_base}</span>
+        </div>
+        <div class="picker-sub">${escapeHtml(hero.faction)} · ${escapeHtml(hero.role_class)}${hero.provides?.length ? " ｜ " + escapeHtml(hero.provides.slice(0, 2).join("、")) : ""}</div>
+      </div>
+      <button class="action-btn" ${!inSide && full ? "disabled" : ""}>${inSide ? "移出" : isMy ? "＋我方" : "＋敵方"}</button>
+    `;
+    item.querySelector(".picker-info").addEventListener("click", () => openHeroModal(hero.id));
+    item.querySelector(".action-btn").addEventListener("click", () => {
+      if (isMy) {
+        if (inSide) state.vsMyIds = state.vsMyIds.filter((id) => id !== hero.id);
+        else if (state.vsMyIds.length < TEAM_SIZE) state.vsMyIds.push(hero.id);
+      } else {
+        if (inSide) state.vsEnemyIds = state.vsEnemyIds.filter((id) => id !== hero.id);
+        else if (state.vsEnemyIds.length < TEAM_SIZE) state.vsEnemyIds.push(hero.id);
+      }
+      renderVersus();
+    });
+    container.appendChild(item);
+  }
+}
+
+function renderVersusReport() {
+  const myTeam = state.vsMyIds.map((id) => state.heroMap.get(id)).filter(Boolean);
+  const enemyTeam = state.vsEnemyIds.map((id) => state.heroMap.get(id)).filter(Boolean);
+
+  const verdictVal = document.getElementById("vs-verdict-val");
+  const luckWrap = document.getElementById("vs-luck-bar-wrap");
+  const alertsEl = document.getElementById("vs-alerts-list");
+  const swapEl = document.getElementById("vs-swap-list");
+  const myCounterEl = document.getElementById("vs-my-counters");
+  const enemyCounterEl = document.getElementById("vs-enemy-counters");
+  const capEl = document.getElementById("vs-cap-compare");
+  const advCountEl = document.getElementById("vs-adv-count");
+  const disadvCountEl = document.getElementById("vs-disadv-count");
+
+  if (!luckWrap) return;
+
+  if (myTeam.length === 0 || enemyTeam.length === 0) {
+    verdictVal.textContent = "請先選滿雙方陣容";
+    luckWrap.innerHTML = `<div class="hint">請在上方配置我方與敵方武將（或點敵方常見範本一鍵載入），系統會立即計算先手幸運、逐技能克制與智慧換人建議。</div>`;
+    alertsEl.innerHTML = "";
+    swapEl.innerHTML = `<div class="hint">配置雙方陣容後自動計算最佳 1 換 1 建議。</div>`;
+    myCounterEl.innerHTML = "";
+    enemyCounterEl.innerHTML = "";
+    capEl.innerHTML = "";
+    advCountEl.textContent = "0 條";
+    disadvCountEl.textContent = "0 條";
+    return;
+  }
+
+  const ev = evaluateTeamVsTeam(myTeam, enemyTeam);
+
+  // Verdict label
+  const dangerCount = ev.alerts.filter((a) => a.level === "danger").length;
+  let verdictText = "勢均力敵（拚硬體與開局）";
+  if (dangerCount >= 2 || ev.score < 42) verdictText = "⚠️ 機制劣勢（建議微調對策卡）";
+  else if (ev.score >= 76 && dangerCount === 0) verdictText = "🔥 機制佔優（勝算高）";
+  else if (ev.score >= 60 && dangerCount === 0) verdictText = "✅ 陣容健康（五五～六四開）";
+  verdictVal.textContent = verdictText;
+
+  // Luck comparison bar
+  const myLuck = ev.myAnalysis.totalLuck;
+  const enemyLuck = ev.enemyAnalysis.totalLuck;
+  const totalL = Math.max(1, myLuck + enemyLuck);
+  const myPct = Math.round((myLuck / totalL) * 100);
+  const luckSummary =
+    ev.luckDiff > 0
+      ? `✅ 我方基礎幸運領先 <strong>+${ev.luckDiff}</strong>（進攻搶先手有優勢）`
+      : ev.luckDiff < 0
+      ? `⚠️ 我方基礎幸運落後 <strong>${ev.luckDiff}</strong>（敵方較易先手開技）`
+      : "⚖️ 雙方基礎幸運打平（看防守 +2、神話寶貝 +3、靈獸與開戰隨機 +0~5）";
+
+  luckWrap.innerHTML = `
+    <div class="vs-luck-head">
+      <span>🛡️ 我方基礎幸運：<strong>${myLuck}</strong></span>
+      <span>${luckSummary}</span>
+      <span>🔥 敵方基礎幸運：<strong>${enemyLuck}</strong></span>
+    </div>
+    <div class="vs-luck-track">
+      <div class="vs-luck-fill-my" style="width:${myPct}%"></div>
+    </div>
+    <div class="hint" style="margin-top:6px;">提醒：實戰還會疊加 防守方 +2、神話寶貝 3 件套 +3、靈獸覺醒 +2~4、5星赤炎珠 +2~4 與開戰隨機 +0~5；特典強化與 3 格紅符文也會大幅影響勝負。</div>
+  `;
+
+  // Tactical alerts
+  alertsEl.innerHTML = ev.alerts.length
+    ? ev.alerts
+        .map(
+          (a) =>
+            `<div class="insight-item ${a.level === "danger" ? "danger" : a.level === "warn" ? "warn" : ""}">${escapeHtml(a.text)}</div>`
+        )
+        .join("")
+    : `<div class="insight-item">✅ 沒有偵測到致命的機制盲點！</div>`;
+
+  // 1-for-1 Swap Suggestions
+  const swapHint = document.getElementById("vs-swap-hint");
+  if (swapHint) {
+    swapHint.textContent =
+      state.vsRosterOnly && state.ownedIds.size > 0
+        ? `僅從你的持有武將庫（${state.ownedIds.size} 位）模擬最佳 1 換 1 替換`
+        : "從全武將庫模擬最佳 1 換 1 替換（可點上方開啟「換人僅用我的武將」）";
+  }
+
+  if (myTeam.length < TEAM_SIZE) {
+    swapEl.innerHTML = `<div class="hint">我方目前 ${myTeam.length} / 6 人，補滿 6 人後將自動模擬最佳 1 換 1 替換建議。</div>`;
+  } else {
+    const swaps = computeSwapSuggestions(myTeam, enemyTeam);
+    if (swaps.length === 0) {
+      swapEl.innerHTML = `<div class="insight-item">🏆 在目前可選武將池內，你的 6 人陣容面對這組敵陣已是<strong>機制最優解</strong>（無需硬換，重點提升符文格數與特典練度即可）！</div>`;
+    } else {
+      swapEl.innerHTML = "";
+      for (const sw of swaps) {
+        const card = document.createElement("div");
+        card.className = "vs-swap-card";
+        card.innerHTML = `
+          <div>
+            <div class="vs-swap-head">
+              <div class="vs-swap-pair">
+                換下 <span style="color:var(--orange);">${escapeHtml(sw.dropHero.name)}</span>
+                ➔ 換上 <span style="color:var(--green);">${state.starredIds.has(sw.addHero.id) ? "⭐ " : ""}${escapeHtml(sw.addHero.name)}</span>
+              </div>
+              <span class="vs-swap-delta">對陣 +${sw.delta}</span>
+            </div>
+            <div class="rec-reasons" style="margin-top:6px;">${escapeHtml(sw.reasons.join("；") || "提升整體對陣相性")}（換後幸運 ${sw.nextLuck}）</div>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <span class="clickable-chip" data-hero-id="${sw.addHero.id}">查看 ${escapeHtml(sw.addHero.name)} 技能</span>
+            <button class="action-btn">⚡ 套用試換</button>
+          </div>
+        `;
+        card.querySelector(".action-btn").addEventListener("click", () => {
+          state.vsMyIds[sw.dropIndex] = sw.addHero.id;
+          renderVersus();
+        });
+        swapEl.appendChild(card);
+      }
+    }
+  }
+
+  // Direct Skill Counter Lists
+  const renderCounterList = (items, enemySide) => {
+    if (!items.length) {
+      return `<div class="hint">${enemySide ? "敵方沒有明顯的單招硬克我方。" : "我方暫無直接觸發硬克敵方技能的條目。"}</div>`;
+    }
+    return items
+      .map((c) => {
+        const chips = c.targets
+          .map(
+            (t) =>
+              `<span class="target-chip" data-hero-id="${t.hero.id}">${escapeHtml(t.hero.name)}<span class="target-slots">技${t.slots.join("/")}</span></span>`
+          )
+          .join("");
+        return `
+          <div class="vs-counter-item ${enemySide ? "enemy-side" : ""}">
+            <div>
+              <strong data-hero-id="${c.attacker.id}" style="cursor:pointer; color:#fff;">${escapeHtml(c.attacker.name)}</strong>
+              <span class="matchup-skill"> 技${c.slot}［${escapeHtml(c.skillName)}］</span>
+              <span class="matchup-reason">（${escapeHtml(c.reason)}）</span>
+            </div>
+            <div style="margin-top:4px;">➔ 壓制：${chips}</div>
+          </div>
+        `;
+      })
+      .join("");
+  };
+
+  advCountEl.textContent = `${ev.myCounters.length} 條`;
+  disadvCountEl.textContent = `${ev.enemyCounters.length} 條`;
+  myCounterEl.innerHTML = renderCounterList(ev.myCounters, false);
+  enemyCounterEl.innerHTML = renderCounterList(ev.enemyCounters, true);
+
+  // Capability comparison table (8 core + Anti-Pierce 100%)
+  const rows = [
+    ...CAPABILITIES.map((c) => ({
+      label: c.label,
+      my: ev.myAnalysis.coverage[c.key] || [],
+      enemy: ev.enemyAnalysis.coverage[c.key] || [],
+    })),
+    {
+      label: "🛡️ 抗穿透 100%",
+      my: ev.myAnalysis.antiPierceHolders,
+      enemy: ev.enemyAnalysis.antiPierceHolders,
+    },
+  ];
+
+  capEl.innerHTML = rows
+    .map((r) => {
+      const myTxt = r.my.length ? `✅ ${escapeHtml(r.my.map((h) => h.name).join("、"))}` : `<span style="color:var(--red);">⚠️ 缺</span>`;
+      const enTxt = r.enemy.length ? `✅ ${escapeHtml(r.enemy.map((h) => h.name).join("、"))}` : `<span style="color:var(--muted);">無</span>`;
+      return `
+        <div class="vs-cap-row">
+          <div class="vs-cap-my">${myTxt}</div>
+          <div class="vs-cap-label">${escapeHtml(r.label)}</div>
+          <div class="vs-cap-enemy">${enTxt}</div>
+        </div>
+      `;
+    })
+    .join("");
+}
+
+function renderVersus() {
+  renderVersusSlots("my");
+  renderVersusSlots("enemy");
+  renderVersusPicker();
+  renderVersusReport();
+}
+
 function switchTab(tabName) {
   hidePopover(true);
   document.querySelectorAll(".nav-tab").forEach((btn) => {
@@ -1158,12 +2069,14 @@ function switchTab(tabName) {
     panel.classList.toggle("active", panel.id === `tab-${tabName}`);
   });
   if (tabName === "heroes") renderHeroesDirectory();
+  if (tabName === "versus") renderVersus();
 }
 
 function populateFactionSelects() {
   const factions = [...new Set(state.heroes.map((h) => h.faction))];
-  for (const id of ["picker-faction", "hero-faction-filter"]) {
+  for (const id of ["picker-faction", "hero-faction-filter", "vs-picker-faction"]) {
     const sel = document.getElementById(id);
+    if (!sel) continue;
     for (const f of factions) {
       const opt = document.createElement("option");
       opt.value = f;
@@ -1199,6 +2112,93 @@ function bindEvents() {
     renderBuilder();
   });
 
+  // My Roster controls
+  document.getElementById("toggle-owned-btn").addEventListener("click", () => {
+    state.onlyOwned = !state.onlyOwned;
+    saveRoster();
+    renderBuilder();
+  });
+  document.getElementById("open-roster-btn").addEventListener("click", openRosterModal);
+  document.getElementById("vs-open-roster-btn").addEventListener("click", openRosterModal);
+  document.getElementById("roster-modal-close").addEventListener("click", closeRosterModal);
+  document.querySelector("[data-close-roster]").addEventListener("click", closeRosterModal);
+  document.getElementById("roster-search").addEventListener("input", renderRosterModal);
+
+  document.getElementById("roster-load-default-btn").addEventListener("click", applyDefaultRoster);
+  document.getElementById("roster-select-all-btn").addEventListener("click", () => {
+    state.ownedIds = new Set(state.heroes.map((h) => h.id));
+    saveRoster();
+    renderRosterModal();
+    renderBuilder();
+    renderVersus();
+  });
+  document.getElementById("roster-clear-btn").addEventListener("click", () => {
+    state.ownedIds.clear();
+    state.starredIds.clear();
+    saveRoster();
+    renderRosterModal();
+    renderBuilder();
+    renderVersus();
+  });
+  document.getElementById("roster-export-btn").addEventListener("click", async () => {
+    const code = JSON.stringify({ owned: [...state.ownedIds], starred: [...state.starredIds] });
+    try {
+      await navigator.clipboard.writeText(code);
+      alert("已複製你的武將庫匯出代碼！可直接貼到另一台裝置「匯入代碼」。");
+    } catch (_) {
+      window.prompt("請手動複製下方匯出代碼：", code);
+    }
+  });
+  document.getElementById("roster-import-btn").addEventListener("click", () => {
+    const raw = window.prompt("請貼上先前匯出的武將庫 JSON 代碼：");
+    if (!raw) return;
+    try {
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed.owned)) throw new Error("格式不正確");
+      state.ownedIds = new Set(parsed.owned.filter((id) => state.heroMap.has(id)));
+      state.starredIds = new Set(
+        (parsed.starred || []).filter((id) => state.heroMap.has(id) && state.ownedIds.has(id))
+      );
+      saveRoster();
+      renderRosterModal();
+      renderBuilder();
+      renderVersus();
+      alert(`匯入成功！共載入 ${state.ownedIds.size} 位持有武將（含 ${state.starredIds.size} 位主力）。`);
+    } catch (err) {
+      alert(`匯入失敗：${err.message}`);
+    }
+  });
+
+  // Builder -> Versus sync
+  document.getElementById("send-to-versus-btn").addEventListener("click", () => {
+    state.vsMyIds = [...state.teamIds];
+    switchTab("versus");
+  });
+  document.getElementById("vs-sync-builder-btn").addEventListener("click", () => {
+    state.vsMyIds = [...state.teamIds];
+    renderVersus();
+  });
+  document.getElementById("vs-roster-only-btn").addEventListener("click", () => {
+    state.vsRosterOnly = !state.vsRosterOnly;
+    saveRoster();
+    renderVersus();
+  });
+  document.querySelectorAll("[data-vs-target]").forEach((btn) => {
+    btn.addEventListener("click", () => setVersusTarget(btn.dataset.vsTarget));
+  });
+  document.getElementById("vs-clear-my").addEventListener("click", () => {
+    state.vsMyIds = [];
+    renderVersus();
+  });
+  document.getElementById("vs-clear-enemy").addEventListener("click", () => {
+    state.vsEnemyIds = [];
+    renderVersus();
+  });
+  for (const id of ["vs-picker-search", "vs-picker-faction", "vs-picker-class"]) {
+    document.getElementById(id).addEventListener("input", renderVersusPicker);
+    document.getElementById(id).addEventListener("change", renderVersusPicker);
+  }
+
   for (const id of ["picker-search", "picker-faction", "picker-class"]) {
     document.getElementById(id).addEventListener("input", renderPicker);
     document.getElementById(id).addEventListener("change", renderPicker);
@@ -1215,17 +2215,23 @@ function bindEvents() {
     });
   });
 
+  document.getElementById("hero-owned-only-btn").addEventListener("click", () => {
+    state.heroOwnedOnly = !state.heroOwnedOnly;
+    syncRosterButtons();
+    renderHeroesDirectory();
+  });
   for (const id of ["hero-search", "hero-faction-filter", "hero-class-filter", "hero-rarity-filter"]) {
     document.getElementById(id).addEventListener("input", renderHeroesDirectory);
     document.getElementById(id).addEventListener("change", renderHeroesDirectory);
   }
 
   document.getElementById("modal-close").addEventListener("click", closeModal);
-  document.querySelector(".modal__backdrop").addEventListener("click", closeModal);
+  document.querySelector("#hero-modal .modal__backdrop").addEventListener("click", closeModal);
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       hidePopover(true);
       closeModal();
+      closeRosterModal();
     }
   });
 
@@ -1294,9 +2300,11 @@ async function init() {
     state.effectNamesSorted = state.effects.map((e) => e.name).sort((a, b) => b.length - a.length);
     state.heroes.forEach((h) => state.heroMap.set(h.id, h));
 
+    loadRoster();
     buildAllSkillMatchups();
     populateFactionSelects();
     renderPresets();
+    renderEnemyPresets();
     bindEvents();
 
     if (state.presets.length > 0) {
@@ -1304,6 +2312,12 @@ async function init() {
     } else {
       renderBuilder();
     }
+
+    // Initialize 6v6 Versus with user's current team vs Top-1 Whale preset
+    state.vsMyIds = [...state.teamIds];
+    state.vsEnemyIds = ENEMY_PRESETS[0].hero_ids.filter((id) => state.heroMap.has(id));
+    renderVersus();
+
     renderEffects();
     renderHeroesDirectory();
   } catch (err) {

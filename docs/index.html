@@ -23,8 +23,9 @@
     </div>
     <nav class="nav-tabs" role="tablist">
       <button class="nav-tab active" data-tab="builder" role="tab" aria-selected="true">🛡️ PvP 6人組隊建議</button>
+      <button class="nav-tab" data-tab="versus" role="tab" aria-selected="false">⚔️ 6v6 對陣分析</button>
       <button class="nav-tab" data-tab="effects" role="tab" aria-selected="false">✨ 技能狀態百科</button>
-      <button class="nav-tab" data-tab="heroes" role="tab" aria-selected="false">⚔️ 武將技能庫</button>
+      <button class="nav-tab" data-tab="heroes" role="tab" aria-selected="false">📖 武將技能庫</button>
     </nav>
   </header>
 
@@ -51,7 +52,12 @@
               <option value="神話">神話</option>
             </select>
           </div>
-          <button id="clear-team-btn" class="ghost-btn">清空隊伍</button>
+          <div class="toolbar-actions">
+            <button id="toggle-owned-btn" class="pill-btn" title="開啟後，挑選名單與智慧補位推薦只顯示你持有的武將">🎒 僅用我的武將 <span id="owned-count-badge" class="count-badge">0</span></button>
+            <button id="open-roster-btn" class="ghost-btn">⚙️ 管理武將庫</button>
+            <button id="send-to-versus-btn" class="action-btn">⚔️ 去 6v6 對陣 →</button>
+            <button id="clear-team-btn" class="ghost-btn">清空隊伍</button>
+          </div>
         </div>
 
         <div class="presets-row">
@@ -136,6 +142,121 @@
       </div>
     </section>
 
+    <!-- TAB 1.5: 6v6 PvP MATCHUP ANALYZER -->
+    <section id="tab-versus" class="tab-panel">
+      <div class="card toolbar-card">
+        <div class="toolbar-row">
+          <div class="mode-group">
+            <span class="label-inline">快速操作：</span>
+            <button id="vs-sync-builder-btn" class="action-btn">📥 帶入組隊顧問的我方 6 人</button>
+            <button id="vs-roster-only-btn" class="pill-btn" title="開啟後，智慧換人建議與我方選將僅從你持有的武將庫挑選">🎒 換人僅用我的武將</button>
+            <button id="vs-open-roster-btn" class="ghost-btn">⚙️ 管理武將庫</button>
+          </div>
+          <div class="mode-group">
+            <span class="label-inline">目前點選加入對象：</span>
+            <button id="vs-target-my" class="pill-btn active" data-vs-target="my">🛡️ 編輯我方</button>
+            <button id="vs-target-enemy" class="pill-btn" data-vs-target="enemy">🔥 編輯敵方</button>
+          </div>
+        </div>
+        <div class="presets-row">
+          <span class="label-inline">敵方常見對手範本：</span>
+          <div id="vs-enemy-presets" class="presets-list"></div>
+        </div>
+      </div>
+
+      <div class="vs-arena-grid">
+        <div class="card vs-team-card vs-team-my">
+          <div class="section-head">
+            <h2>🛡️ 我方 6 人 <span id="vs-my-count" class="count-badge">0 / 6</span></h2>
+            <div class="vs-card-actions">
+              <span id="vs-my-luck" class="stat-chip">🍀 幸運 0</span>
+              <button id="vs-clear-my" class="ghost-btn">清空</button>
+            </div>
+          </div>
+          <div id="vs-my-slots" class="team-slots"></div>
+        </div>
+
+        <div class="card vs-team-card vs-team-enemy">
+          <div class="section-head">
+            <h2>🔥 敵方 6 人 <span id="vs-enemy-count" class="count-badge">0 / 6</span></h2>
+            <div class="vs-card-actions">
+              <span id="vs-enemy-luck" class="stat-chip">🍀 幸運 0</span>
+              <button id="vs-clear-enemy" class="ghost-btn">清空</button>
+            </div>
+          </div>
+          <div id="vs-enemy-slots" class="team-slots"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <h2 id="vs-picker-heading">挑選武將加入：🛡️ 我方 6 人</h2>
+          <div class="inline-filters">
+            <input id="vs-picker-search" type="search" placeholder="搜尋武將名 / 效果（如 西施、周瑜、李牧、夏侯淵）..." />
+            <select id="vs-picker-faction"><option value="">全部陣營</option></select>
+            <select id="vs-picker-class">
+              <option value="">全部職業</option>
+              <option value="猛將">猛將</option>
+              <option value="勇將">勇將</option>
+              <option value="弓手">弓手</option>
+              <option value="主公">主公</option>
+              <option value="策士">策士</option>
+            </select>
+          </div>
+        </div>
+        <div id="vs-picker-list" class="picker-list vs-picker-list"></div>
+      </div>
+
+      <!-- LIVE 6v6 REPORT -->
+      <div id="vs-report-wrap">
+        <div class="card">
+          <div class="section-head">
+            <h2>⚔️ 6v6 對陣總評 ＆ 先手幸運對決</h2>
+            <div id="vs-verdict-badge" class="score-box">
+              <span class="score-label">對陣評估</span>
+              <strong id="vs-verdict-val">—</strong>
+            </div>
+          </div>
+          <div id="vs-luck-bar-wrap" class="vs-luck-bar-wrap"></div>
+          <div id="vs-alerts-list" class="insight-list" style="margin-top:12px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-head">
+            <h2>🔄 智慧換人建議（一鍵試換對抗此敵陣）</h2>
+            <span id="vs-swap-hint" class="hint">自動枚舉 1 換 1 模擬對陣分數與威脅化解</span>
+          </div>
+          <div id="vs-swap-list" class="vs-swap-list"></div>
+        </div>
+
+        <div class="vs-detail-grid">
+          <div class="card">
+            <div class="section-head">
+              <h2>🎯 我方壓制敵方（我克敵）</h2>
+              <span id="vs-adv-count" class="count-badge">0 條</span>
+            </div>
+            <div id="vs-my-counters" class="vs-counter-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="section-head">
+              <h2>⚠️ 敵方壓制我方（敵克我）</h2>
+              <span id="vs-disadv-count" class="count-badge">0 條</span>
+            </div>
+            <div id="vs-enemy-counters" class="vs-counter-list"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-head">
+            <h2>📊 核心戰術能力雙隊對照</h2>
+            <span class="hint">比較雙方九大 PvP 關鍵維度覆蓋</span>
+          </div>
+          <div id="vs-cap-compare" class="vs-cap-compare"></div>
+        </div>
+      </div>
+    </section>
+
     <!-- TAB 2: EFFECTS ENCYCLOPEDIA -->
     <section id="tab-effects" class="tab-panel">
       <div class="card toolbar-card">
@@ -160,6 +281,7 @@
         <div class="toolbar-row">
           <input id="hero-search" class="search-wide" type="search" placeholder="搜尋武將名、技能名或狀態效果（如 姜維、粉碎鎧甲、張飛）..." />
           <div class="inline-filters">
+            <button id="hero-owned-only-btn" class="pill-btn">🎒 僅顯示已持有</button>
             <select id="hero-faction-filter"><option value="">全部陣營</option></select>
             <select id="hero-class-filter">
               <option value="">全部職業</option>
@@ -189,6 +311,28 @@
     <div class="modal__content">
       <button id="modal-close" class="modal__close" aria-label="關閉">✕</button>
       <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- MY ROSTER MODAL -->
+  <div id="roster-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal__backdrop" data-close-roster="1"></div>
+    <div class="modal__content modal__content--wide">
+      <button id="roster-modal-close" class="modal__close" aria-label="關閉">✕</button>
+      <div class="section-head" style="padding-right: 34px;">
+        <h2>🎒 我的持有武將管理（自動儲存在本機瀏覽器）</h2>
+        <span id="roster-modal-stats" class="count-badge">已持有 0 位 ｜ 主力 0 位</span>
+      </div>
+      <p class="hint" style="margin-bottom: 12px;">勾選你擁有的武將，並可點右側 <strong>⭐</strong> 標記「高練度／已開 3 符文主力」，系統在補位推薦與 6v6 換人時會優先採用你的主力！</p>
+      <div class="roster-toolbar">
+        <input id="roster-search" type="search" placeholder="搜尋武將名 / 陣營 / 職業..." />
+        <button id="roster-load-default-btn" class="action-btn">📥 載入我的 14 皇帝＋白起</button>
+        <button id="roster-select-all-btn" class="ghost-btn">☑️ 全選</button>
+        <button id="roster-clear-btn" class="ghost-btn">⬜ 清空</button>
+        <button id="roster-export-btn" class="ghost-btn">📤 複製代碼</button>
+        <button id="roster-import-btn" class="ghost-btn">📥 匯入代碼</button>
+      </div>
+      <div id="roster-grid" class="roster-grid"></div>
     </div>
   </div>
 
