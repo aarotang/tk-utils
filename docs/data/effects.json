@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-03",
+  "updated_at": "2026-12-04",
   "effects": [
     {
       "id": "endurance",
@@ -50,7 +50,7 @@
       "name": "湮滅",
       "type": "special",
       "dispellability": "穿透/解除類",
-      "description": "施加無效化效果，並立即解除已觸發的死亡技能，令其化為烏有。適用於法老的近衛隊、亡靈、不滅的軍團、不死。",
+      "description": "施加無效化效果，並立即解除已觸發的死亡技能（須在對方觸發後命中才消除），令其化為烏有。適用於法老的近衛隊、亡靈、不滅的軍團、不死。",
       "tags": ["反復活", "破增益", "PvP核心"],
       "counters": ["法老的近衛隊", "不死", "降臨"],
       "countered_by": ["金剛不壞", "無敵"],
@@ -379,10 +379,10 @@
       "id": "disarm",
       "name": "解除武裝",
       "type": "debuff",
-      "dispellability": "可解除",
-      "description": "禁止目標進行普通攻擊，壓制依賴普攻與連擊觸發技能 3 的武將。亦為姜維技2觸發條件。",
-      "tags": ["禁普攻", "觸發連攜"],
-      "counters": ["連擊100%(不可無效化)"],
+      "dispellability": "不可淨化",
+      "description": "遊戲內實測定義：對目標造成「粉碎武器」和「粉碎鎧甲」效果（降防、易暴、受擊無怒氣並移除防護膜與守護）。對無敵的敵人也適用，並且無法透過淨化解除。亦為姜維技2觸發條件。",
+      "tags": ["破盾", "破防", "穿無敵", "不可淨化", "觸發連攜"],
+      "counters": ["無敵", "防護膜", "守護", "高攻輸出位"],
       "countered_by": ["張良(星星之歌反制)", "金剛不壞"],
       "source_folder": "2026-02-03-bowmaster-class-rework"
     },
@@ -412,11 +412,11 @@
       "id": "silence_quiet",
       "name": "寂靜",
       "type": "cc",
-      "dispellability": "進階異常",
-      "description": "高階沉默類效果，限制敵方技能施放。亦為杜預技2觸發條件。",
-      "tags": ["禁技能", "觸發連攜"],
+      "dispellability": "不可淨化",
+      "description": "無法使用技能，不能通過淨化來化解。亦為杜預技2（懷疑的種子）觸發條件。",
+      "tags": ["禁技能", "不可淨化", "觸發連攜"],
       "counters": ["技能爆發位"],
-      "countered_by": ["金剛不壞", "淨化"],
+      "countered_by": ["金剛不壞", "幻計", "逆流"],
       "source_folder": "2026-02-03-bowmaster-class-rework"
     },
     {
@@ -424,9 +424,9 @@
       "name": "詛咒",
       "type": "debuff",
       "dispellability": "可解除",
-      "description": "壓制敵方狀態或造成持續減益效果（劉備、曹操、妲己、孫尚香、文醜、劉邦擁有）。",
-      "tags": ["減益"],
-      "counters": ["治療/增益體系"],
+      "description": "持續對目標造成無效化效果，壓制敵方一般增益狀態（周瑜、劉備、曹操、妲己、孫尚香、文醜、劉邦擁有）。",
+      "tags": ["持續無效化", "清增益"],
+      "counters": ["無敵", "防護膜", "守護", "一般增益"],
       "countered_by": ["金剛不壞", "淨化"],
       "source_folder": "2026-06-02-LiuBei"
     },
@@ -435,10 +435,10 @@
       "name": "無敵",
       "type": "buff",
       "dispellability": "可弱化/封鎖",
-      "description": "一定時間內完全免疫所有傷害（王昭君、蚩尤、張良、妲己、英布擁有）。",
+      "description": "一定時間內完全免疫所有傷害（王昭君、蚩尤、周瑜、張良、妲己、英布擁有）。",
       "tags": ["免傷", "保命"],
       "counters": ["全體爆發"],
-      "countered_by": ["弱化", "封鎖", "董卓(滅亡的失控體)"],
+      "countered_by": ["弱化", "封鎖", "詛咒", "解除武裝", "董卓(滅亡的失控體)"],
       "source_folder": "2026-07-21-Cleopatra"
     },
     {
@@ -462,6 +462,83 @@
       "counters": ["大招爆發隊"],
       "countered_by": ["元氣減少免疫", "咆哮", "喜悅"],
       "source_folder": "2026-03-31-XiahouYuan"
+    },
+    {
+      "id": "abyss",
+      "name": "深淵",
+      "type": "cc",
+      "dispellability": "免疫霸氣與淨化",
+      "description": "賦予對象沉默、詛咒（持續無效化）或失明，並免疫「霸氣」與「淨化」（周瑜技1與開場技4核心控場）。",
+      "tags": ["進階控場", "克制霸氣", "PvP核心"],
+      "counters": ["霸氣", "淨化", "一般增益"],
+      "countered_by": ["金剛不壞", "鐵塊", "沙漠的保護"],
+      "source_folder": "in-game-verified-2026-12"
+    },
+    {
+      "id": "hegemony",
+      "name": "霸氣",
+      "type": "buff",
+      "dispellability": "不可無效化",
+      "description": "對昏厥、擊倒、混亂、恐懼、失明、沉默賦予解除及免疫效果，不會被無效化效果解除（諸葛亮、孫武、孟獲、劉邦擁有）。",
+      "tags": ["免控", "淨化", "不可無效化"],
+      "counters": ["昏厥", "擊倒", "混亂", "恐懼", "沉默"],
+      "countered_by": ["深淵", "封鎖", "寂靜", "異變"],
+      "source_folder": "in-game-verified-2026-12"
+    },
+    {
+      "id": "stampede",
+      "name": "狂奔",
+      "type": "buff",
+      "dispellability": "不可無效化",
+      "description": "在一定時間內攻擊力增加 50%，1 秒內獲得淨化效果，並免疫暈眩、擊倒、恐懼、恐慌、混亂、混沌，無法被無效化解除（孫武、虞姬擁有）。",
+      "tags": ["增攻", "免控", "淨化", "不可無效化"],
+      "counters": ["昏厥", "擊倒", "恐懼", "恐慌", "混亂", "混沌"],
+      "countered_by": ["封鎖", "口渴", "精疲力竭"],
+      "source_folder": "in-game-verified-2026-12"
+    },
+    {
+      "id": "decay",
+      "name": "衰損",
+      "type": "debuff",
+      "dispellability": "不可淨化",
+      "description": "受到的傷害量增加（如諸葛亮、董卓、劉邦 30%，最多可重疊 2 次共 +60%），無法透過淨化解除。",
+      "tags": ["增傷易傷", "不可淨化", "可疊層"],
+      "counters": ["高血量前排", "鐵塊"],
+      "countered_by": ["金剛不壞"],
+      "source_folder": "in-game-verified-2026-12"
+    },
+    {
+      "id": "exhaustion",
+      "name": "精疲力竭",
+      "type": "debuff",
+      "dispellability": "不可淨化",
+      "description": "目標的攻擊力與攻速降低 30%，無法透過淨化解除（周瑜、張飛、虞姬擁有）。",
+      "tags": ["降攻", "降攻速", "不可淨化"],
+      "counters": ["狂暴化", "狂奔", "連擊100%(不可無效化)"],
+      "countered_by": ["金剛不壞"],
+      "source_folder": "in-game-verified-2026-12"
+    },
+    {
+      "id": "extreme_lightning",
+      "name": "極雷",
+      "type": "debuff",
+      "dispellability": "持續傷害",
+      "description": "對目標持續造成雷屬性穿透傷害（諸葛亮開場技4適用）。",
+      "tags": ["穿透DOT", "持續傷害"],
+      "counters": ["忍耐"],
+      "countered_by": ["穿透傷害減少100%", "金剛不壞"],
+      "source_folder": "in-game-verified-2026-12"
+    },
+    {
+      "id": "suspend",
+      "name": "懸掛",
+      "type": "cc",
+      "dispellability": "可解除",
+      "description": "使目標浮空懸掛並無法行動（孫武技1適用）。2026/12 改版後可被「異變」解除並免疫，亦會被「逆流」反射。",
+      "tags": ["硬控"],
+      "counters": ["無免控目標"],
+      "countered_by": ["異變", "逆流", "金剛不壞", "鐵塊"],
+      "source_folder": "in-game-verified-2026-12"
     }
   ]
 }

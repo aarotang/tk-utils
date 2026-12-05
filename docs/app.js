@@ -74,11 +74,17 @@ const SKILL_COUNTER_RULES = [
   },
   {
     id: "break_shield",
-    reason: "拆防護膜/守護",
-    sourceMatch: (s) => !/防護膜|守護|無敵/.test(s.trigger || "") && /崩壞|粉碎鎧甲/.test(s.description || ""),
+    reason: "拆防護膜/守護（解除武裝含粉碎鎧甲且可穿無敵）",
+    sourceMatch: (s) => !/防護膜|守護|無敵/.test(s.trigger || "") && /崩壞|粉碎鎧甲|解除武裝/.test(s.description || ""),
     targetMatch: (s) =>
       /防護膜|守護/.test(s.description || "") &&
       !/移除防護膜|解除防護膜|可移除防護膜/.test(s.description || ""),
+  },
+  {
+    id: "disarm_through_invincible",
+    reason: "解除武裝可無視無敵施加粉碎武器/鎧甲",
+    sourceMatch: (s) => /解除武裝/.test(s.description || ""),
+    targetMatch: (s) => /無敵/.test(s.description || "") && !/穿無敵|無視無敵/.test(s.description || ""),
   },
   {
     id: "seal_evasion_buffs",
@@ -108,33 +114,39 @@ const SKILL_COUNTER_RULES = [
     targetMatch: (s) => /元氣恢復|獲得元氣|元氣獲取|咆哮|鬥魂|喜悅/.test(s.description || ""),
   },
   {
-    id: "disarm_combo",
-    reason: "解除武裝壓制連擊流",
-    sourceMatch: (s) => /解除武裝/.test(s.description || ""),
-    targetMatch: (s) => /連擊100%/.test(s.description || ""),
+    id: "abyss_break_hegemony",
+    reason: "深淵免疫並壓制霸氣/淨化",
+    sourceMatch: (s) => /深淵/.test(s.description || ""),
+    targetMatch: (s) => /霸氣|淨化/.test(s.description || "") && !/免疫霸氣|無法透過淨化|不可淨化/.test(s.description || ""),
+  },
+  {
+    id: "counter_speed_freeze_trigger",
+    reason: "受改攻速/冰凍反觸發治癒無敵與增氣",
+    sourceMatch: (s) => /我軍受到.*(更改攻速|冰凍)/.test(s.trigger || ""),
+    targetMatch: (s) => /減少攻速|降攻速|口渴|精疲力竭|遲緩|冰玉|冷凍/.test(s.description || ""),
   },
   {
     id: "punish_atk_spd",
     reason: "條件抓攻/速增益上粉碎武器",
     sourceMatch: (s) => /攻擊力\/攻速增加|攻擊力增加/.test(s.trigger || ""),
-    targetMatch: (s) => /狂暴化|咆哮|喜悅|攻擊力提升|攻速/.test(s.description || ""),
+    targetMatch: (s) => /狂暴化|狂奔|咆哮|喜悅|攻擊力提升|攻速/.test(s.description || ""),
   },
   {
     id: "reflect_cc",
     reason: "幻計/逆流反射控場異常",
     sourceMatch: (s) => /幻計|逆流/.test(s.description || ""),
-    targetMatch: (s) => /昏厥|混沌|寂靜|沉默|恐慌|恐怖|麻痺|過載|冰玉|嗜睡|遲緩/.test(s.description || ""),
+    targetMatch: (s) => /昏厥|混沌|寂靜|沉默|恐慌|恐怖|麻痺|過載|冰玉|嗜睡|遲緩|懸掛/.test(s.description || ""),
   },
   {
     id: "mutation_break_backflow",
-    reason: "異變解除並免疫逆流",
+    reason: "異變解除並免疫逆流/懸掛",
     sourceMatch: (s) => /異變/.test(s.description || ""),
-    targetMatch: (s) => /逆流/.test(s.description || ""),
+    targetMatch: (s) => /逆流|懸掛/.test(s.description || ""),
   },
   {
     id: "dot_bypass_endurance",
     reason: "持續傷害無視忍耐分攤",
-    sourceMatch: (s) => /猛毒|聖炎|瓦解|雷擊/.test(s.description || ""),
+    sourceMatch: (s) => /猛毒|聖炎|瓦解|雷擊|極雷/.test(s.description || ""),
     targetMatch: (s) => /忍耐/.test(s.description || ""),
   },
   {
@@ -501,8 +513,8 @@ function isHeroAllowedInMode(hero) {
   if (state.mode === "luanmen" && hero.rarity === "皇帝") {
     return { allowed: false, reason: "亂門模式禁用皇帝級武將" };
   }
-  if (state.mode === "nation" && hero.faction !== state.nation) {
-    return { allowed: false, reason: `國家戰僅限「${state.nation}」陣營` };
+  if (state.mode === "nation" && hero.faction !== state.nation && hero.faction !== "多國籍") {
+    return { allowed: false, reason: `國家戰僅限「${state.nation}」陣營（多國籍武將除外）` };
   }
   return { allowed: true, reason: "" };
 }
@@ -561,7 +573,7 @@ function detectTeamSynergies(team) {
 
   const comboProviders = team.filter((h) => h.capabilities.combo_engine);
   const basicAttackUsers = team.filter((h) =>
-    (h.skills || []).some((s) => /每進行\s*\d+\s*次基本攻擊/.test(s.trigger || ""))
+    (h.skills || []).some((s) => /每進行\s*\d+\s*次基本攻擊|打擊強化/.test(s.trigger || ""))
   );
   if (comboProviders.length > 0 && basicAttackUsers.length >= 2) {
     synergies.push(

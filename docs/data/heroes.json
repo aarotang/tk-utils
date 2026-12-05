@@ -1,6 +1,20 @@
 {
-  "updated_at": "2026-12-03",
+  "updated_at": "2026-12-04",
   "presets": [
+    {
+      "id": "my-roster-chi-you-sun-wu",
+      "name": "🔥 實戰優化隊（雙前排＋連擊無敵流）",
+      "mode": "regular",
+      "description": "無劉備／夏侯淵／姜維／沙后的高效 6 人陣：張飛＋孫堅雙高幸運前排搶先手免控湮滅，杜預開場全隊連擊 100% 加速蚩尤技 3 全隊 6 秒無敵與孫武技 3 寂靜（再觸發杜預技 2 降元氣 100%＋混沌），王昭君補全隊 100% 抗穿透與無敵續航。",
+      "hero_ids": ["zhang_fei", "sun_jian", "du_yu", "chi_you", "sun_wu", "wang_zhaojun"]
+    },
+    {
+      "id": "my-roster-sun-quan",
+      "name": "🔥 孫權成型版（吳炎反射＋連擊聖炎流）",
+      "mode": "regular",
+      "description": "孫權練滿後替換孫武：開場 孫權(逆流+忍耐+回氣)＋孫堅(鐵塊+回氣)＋張飛(咆哮)＋杜預(連擊100%)＋王昭君(守護) 五重開場壓制；杜預連擊同時加速「孫權技3聖炎比例傷」與「蚩尤技3全隊6秒無敵」。",
+      "hero_ids": ["zhang_fei", "sun_jian", "sun_quan", "du_yu", "chi_you", "wang_zhaojun"]
+    },
     {
       "id": "meta-2026-xhy",
       "name": "🏆 2026 頂級正規賽 Meta（夏侯淵版）",
@@ -33,8 +47,8 @@
       "id": "meta-2026-luanmen",
       "name": "🛡️ 亂門無皇帝精銳隊",
       "mode": "luanmen",
-      "description": "完全符合「亂門」禁止皇帝級武將規則：克利奧帕特拉＋王昭君雙保命、孟獲連擊猛毒、拓俊京前排不屈嗜睡、杜預＋蚩尤雙改版弓手輸出控場。",
-      "hero_ids": ["cheok_jun_gyeong", "meng_huo", "cleopatra", "wang_zhaojun", "du_yu", "chi_you"]
+      "description": "嚴格符合「亂門」禁用皇帝的推薦書武將規則：拓俊京（不屈嗜睡）＋武神關羽（抗暴護盾）＋討伐者張遼（元氣減少免疫＋抓攻速）＋超越者項羽（解除武裝＋反近戰）＋屠殺者白起（開場降氣99%）＋曹植（冰凍回氣）。",
+      "hero_ids": ["cheok_jun_gyeong", "guan_yu_god", "zhang_liao_subjugator", "xiang_yu_trans", "bai_qi_slaughter", "cao_zhi"]
     }
   ],
   "heroes": [
@@ -82,7 +96,7 @@
       "role_class": "猛將",
       "pvp_tier": "T0",
       "luck_base": 6,
-      "provides": ["湮滅", "擾亂", "咆哮", "金剛不壞", "解除武裝"],
+      "provides": ["湮滅", "擾亂", "咆哮", "金剛不壞", "解除武裝", "精疲力竭"],
       "triggers_on": [],
       "capabilities": {
         "opener": true,
@@ -109,8 +123,8 @@
     {
       "id": "cleopatra",
       "name": "克利奧帕特拉",
-      "title": "活動物理策士 克利奧帕特拉",
-      "rarity": "活動",
+      "title": "皇帝武將（活動朝） 克利奧帕特拉",
+      "rarity": "皇帝",
       "faction": "活動朝",
       "element": "物理",
       "role_class": "策士",
@@ -131,7 +145,7 @@
         "pierce_dps": true,
         "sustain": true
       },
-      "pvp_notes": "全版本泛用保命與鎖氣天花板（且非皇帝級，連亂門都能上！）：開場全隊沙漠的保護(12次免傷＋免控)＋後排4人法老的近衛隊死後繼續放招，同時用不可淨化「乾旱／口渴」壓死對手元氣與攻速。",
+      "pvp_notes": "全版本泛用保命與鎖氣天花板（遊戲內屬皇帝的推薦書武將）：開場全隊沙漠的保護(12次免傷＋免控)＋後排4人法老的近衛隊死後繼續放招，同時用不可淨化「乾旱／口渴」壓死對手元氣與攻速。",
       "source_folder": "2026-07-21-Cleopatra",
       "skills": [
         { "slot": 1, "name": "哈喲！", "trigger": "主動技能", "description": "全體物理穿透傷害，2.5~5秒乾旱、2.5~5秒口渴、0.05~0.1秒弱化。" },
@@ -143,14 +157,14 @@
     {
       "id": "meng_huo",
       "name": "孟獲",
-      "title": "改版主公 孟獲",
-      "rarity": "改版/一般",
+      "title": "皇帝武將 孟獲（2026/01 主公改版）",
+      "rarity": "皇帝",
       "faction": "異族",
       "element": "木",
       "role_class": "主公",
       "pvp_tier": "T0",
-      "luck_base": 3,
-      "provides": ["連擊100%(不可無效化)", "猛毒"],
+      "luck_base": 4,
+      "provides": ["連擊100%(不可無效化)", "猛毒", "霸氣"],
       "triggers_on": [],
       "capabilities": {
         "opener": true,
@@ -245,15 +259,15 @@
     {
       "id": "zhou_yu",
       "name": "周瑜",
-      "title": "頂級 Meta 核心 周瑜（可再補入最新技能截圖）",
+      "title": "皇帝武將 周瑜",
       "rarity": "皇帝",
       "faction": "吳",
-      "element": "炎",
+      "element": "光",
       "role_class": "策士",
       "pvp_tier": "T0",
       "luck_base": 4,
-      "provides": ["元氣耗盡 / 降元氣"],
-      "triggers_on": [],
+      "provides": ["深淵", "精疲力竭", "無敵", "詛咒", "元氣耗盡 / 降元氣"],
+      "triggers_on": ["淨化", "更改攻速", "冰凍"],
       "capabilities": {
         "opener": true,
         "cc_immunity": false,
@@ -265,12 +279,83 @@
         "anti_shield": false,
         "anti_pierce": false,
         "pierce_dps": true,
+        "sustain": true
+      },
+      "pvp_notes": "吳國光屬性頂級策士（遊戲內圖鑑實測資料）：開場技4與技1皆全體降元氣 30%＋「深淵（沉默/詛咒/失明，免疫霸氣與淨化）」＋對男性武將施加不可淨化「精疲力竭」；技2打後排 4 人吸收 30% 元氣＋擊倒＋增傷 30%（疊 2 層）；技3「永恆的旋律」於我軍受到淨化、更改攻速或冰凍時發動，給 4 名隊友治癒＋無敵＋獲得元氣增加 50%。",
+      "source_folder": "in-game-verified-2026-12",
+      "skills": [
+        { "slot": 1, "name": "幻想的和絃", "trigger": "主動技能", "description": "敵軍全體光屬性穿透傷害 6 次，元氣減少 30%、3 秒深淵（沉默/詛咒/失明，免疫霸氣與淨化）、對男性武將 1.5 秒精疲力竭（攻/攻速-30%，不可淨化）。" },
+        { "slot": 2, "name": "音樂的甜蜜下巴", "trigger": "被動技能", "description": "敵軍從後方最多 4 名光傷害，吸收 30% 元氣、1.5 秒擊倒、3 秒增加傷害 30%（最多重疊 2 次）。" },
+        { "slot": 3, "name": "永恆的旋律", "trigger": "我軍受到淨化/更改攻速/冰凍時", "description": "我軍最多 4 名治癒、無敵（1級 1 秒，滿級可達數秒）、獲得元氣增加 50%。" },
+        { "slot": 4, "name": "狂亂的序曲", "trigger": "戰鬥開始時", "description": "敵軍全體光傷害 5 次，元氣減少 30%、深淵（1級 1.2 秒）、對男性武將精疲力竭（1級 0.6 秒）。" }
+      ]
+    },
+    {
+      "id": "sun_wu",
+      "name": "孫武",
+      "title": "皇帝武將 孫武",
+      "rarity": "皇帝",
+      "faction": "春秋戰國",
+      "element": "光",
+      "role_class": "策士",
+      "pvp_tier": "T1",
+      "luck_base": 4,
+      "provides": ["狂奔", "霸氣", "寂靜", "懸掛"],
+      "triggers_on": [],
+      "capabilities": {
+        "opener": true,
+        "cc_immunity": true,
+        "energy_engine": true,
+        "energy_denial": false,
+        "combo_engine": false,
+        "anti_revive": false,
+        "anti_evasion": false,
+        "anti_shield": false,
+        "anti_pierce": false,
+        "pierce_dps": false,
         "sustain": false
       },
-      "pvp_notes": "目前正規賽前段班固定班底（常與張飛＋克利奧帕特拉＋孟獲＋劉備搭檔）。因 2025/06 後的 15 篇公告未包含周瑜完整技能頁，之後只要貼一張周瑜遊戲內技能截圖即可自動補齊精確數值與連攜標籤。",
-      "source_folder": "meta-preset",
+      "pvp_notes": "春秋戰國光策士（遊戲內滿技實測）：開場全隊元氣恢復 20%＋6 秒不可無效化「霸氣」；技2給 4 名隊友 6 秒不可無效化「狂奔（攻+50%＋1秒淨化＋免疫暈眩/擊倒/恐懼/恐慌/混亂/混沌）」＋6 秒獲得元氣增加 50%；技3打 4 敵上 6 秒不可淨化「寂靜」（可直接觸發杜預技2！）＋降攻速 50%；技1全體 9 段光傷＋無效化＋3.6 秒懸掛＋6 秒增傷 50%。",
+      "source_folder": "in-game-verified-2026-12",
       "skills": [
-        { "slot": 1, "name": "（待補遊戲內技能截圖）", "trigger": "主動技能", "description": "2026 頂級正規賽常駐主力策士；歡迎之後補上截圖以精準計算技能2連鎖配對。" }
+        { "slot": 1, "name": "虛實", "trigger": "主動技能", "description": "敵軍全體光傷害 9 次，0.12 秒無效化、3.6 秒懸掛、6 秒增加傷害 50%。" },
+        { "slot": 2, "name": "九變", "trigger": "被動技能", "description": "我軍最多 4 名獲得 6 秒狂奔（攻+50%、1 秒淨化並免疫暈眩/擊倒/恐懼/恐慌/混亂/混沌，不可無效化）、6 秒獲得元氣增加 50%。" },
+        { "slot": 3, "name": "兵勢", "trigger": "打擊強化", "description": "敵軍最多 4 名光傷害 2 次，6 秒寂靜（不可淨化）、6 秒減少攻速 50%。" },
+        { "slot": 4, "name": "始計", "trigger": "戰鬥開始時", "description": "我軍全體元氣恢復 20%、6 秒霸氣（解除並免疫昏厥/擊倒/混亂/恐懼/失明/沉默，不可無效化）。" }
+      ]
+    },
+    {
+      "id": "zhuge_liang",
+      "name": "諸葛亮",
+      "title": "皇帝武將 諸葛亮",
+      "rarity": "皇帝",
+      "faction": "蜀",
+      "element": "雷",
+      "role_class": "策士",
+      "pvp_tier": "T1",
+      "luck_base": 4,
+      "provides": ["解除武裝", "衰損", "寂靜", "霸氣", "極雷"],
+      "triggers_on": [],
+      "capabilities": {
+        "opener": true,
+        "cc_immunity": true,
+        "energy_engine": true,
+        "energy_denial": false,
+        "combo_engine": false,
+        "anti_revive": false,
+        "anti_evasion": false,
+        "anti_shield": true,
+        "anti_pierce": false,
+        "pierce_dps": true,
+        "sustain": true
+      },
+      "pvp_notes": "蜀國雷策士（遊戲內滿技實測）：開場技4與技1皆全體施加「3.6 秒解除武裝（粉碎武器+粉碎鎧甲，可穿無敵且不可淨化）」＋「6 秒衰損 30%（疊 2 層共 +60% 易傷）」，開場再掛 6 秒極雷穿透 DOT；技2全體無效化＋6 秒不可淨化「寂靜」（可觸發杜預技2！）＋降元素抗性 50%；技3全隊回元氣 20%＋6 秒防護膜＋6 秒不可無效化霸氣。缺點是自身無保命無敵、對張良技3容易觸發反制。",
+      "source_folder": "in-game-verified-2026-12",
+      "skills": [
+        { "slot": 1, "name": "風雷擊天", "trigger": "主動技能", "description": "敵軍全體雷傷害 7 次，3.6 秒解除武裝（粉碎武器+粉碎鎧甲，可穿無敵、不可淨化）、6 秒衰損 30%（最多重疊 2 次）。" },
+        { "slot": 2, "name": "臥龍連弩", "trigger": "被動技能", "description": "敵軍全體雷傷害 6 次，0.12 秒無效化、6 秒寂靜（不可淨化）、6 秒減少元素抵抗 50%。" },
+        { "slot": 3, "name": "鼓舞蜀漢士氣", "trigger": "打擊強化", "description": "我軍全體元氣恢復 20%、6 秒防護膜、6 秒霸氣（不可無效化）。" },
+        { "slot": 4, "name": "武侯雷擊斬", "trigger": "戰鬥開始時", "description": "敵軍全體雷傷害 4 次，6 秒極雷（持續雷穿透傷害）、3.6 秒解除武裝、6 秒衰損 30%（最多重疊 2 次）。" }
       ]
     },
     {
@@ -310,13 +395,13 @@
     {
       "id": "wang_zhaojun",
       "name": "王昭君",
-      "title": "改版冰策士 王昭君",
-      "rarity": "改版/一般",
+      "title": "皇帝武將（多國籍） 王昭君",
+      "rarity": "皇帝",
       "faction": "多國籍",
       "element": "冰",
       "role_class": "策士",
       "pvp_tier": "T0",
-      "luck_base": 3,
+      "luck_base": 4,
       "provides": ["無敵", "穿透傷害減少100%", "冰玉"],
       "triggers_on": [],
       "capabilities": {
@@ -332,7 +417,7 @@
         "pierce_dps": false,
         "sustain": true
       },
-      "pvp_notes": "2026/07 大幅強化後的頂級保命策士（且亂門可用！）：技1全體9秒治療＋2~4秒無敵、技2前兩排治療＋回元氣30%＋淨化＋穿透傷害減少100%、技3不可淨化冰玉控3人、技4開場4名隊友2~10秒守護。",
+      "pvp_notes": "2026/07 大幅強化後的頂級保命策士（遊戲內屬皇帝的推薦書且多國籍，各國國家戰皆可上場）：技1全體9秒治療＋2~4秒無敵、技2前兩排治療＋回元氣30%＋淨化＋穿透傷害減少100%、技3不可淨化冰玉控3人、技4開場4名隊友2~10秒守護。",
       "source_folder": "2026-07-21-Cleopatra",
       "skills": [
         { "slot": 1, "name": "守護龍的加護", "trigger": "主動技能", "description": "我軍全體 9秒治癒、2~4秒無敵。" },
@@ -361,12 +446,12 @@
         "combo_engine": false,
         "anti_revive": false,
         "anti_evasion": false,
-        "anti_shield": false,
+        "anti_shield": true,
         "anti_pierce": false,
         "pierce_dps": true,
         "sustain": false
       },
-      "pvp_notes": "2026/09 頂級坦輔猛將：開場與每受擊5次皆能給全隊「元氣恢復＋鐵塊(減傷80%＋免疫多數控場，不可無效化)」，技1/2全體與單體火穿透＋不可淨化昏厥＋解除武裝（可觸發姜維技2）。",
+      "pvp_notes": "2026/09 頂級坦輔猛將：開場與每受擊5次皆能給全隊「元氣恢復＋鐵塊(減傷80%＋免疫多數控場，不可無效化)」，技1/2全體與單體火穿透＋不可淨化昏厥＋解除武裝（粉碎武器+粉碎鎧甲可穿無敵拆盾，亦可觸發姜維技2）。",
       "source_folder": "2026-09-11-SunJian",
       "skills": [
         { "slot": 1, "name": "江東鐵拳", "trigger": "主動技能", "description": "全體火焰穿透傷害，2~4秒昏厥(不可淨化)、2~4秒解除武裝、0.05~0.1秒弱化。" },
@@ -419,7 +504,7 @@
       "role_class": "主公",
       "pvp_tier": "T1",
       "luck_base": 4,
-      "provides": ["徵收", "崩壞", "粉碎武器", "異變"],
+      "provides": ["徵收", "崩壞", "粉碎武器", "異變", "衰損"],
       "triggers_on": ["防護膜", "守護", "無敵"],
       "capabilities": {
         "opener": true,
@@ -615,13 +700,13 @@
     {
       "id": "du_yu",
       "name": "杜預",
-      "title": "改版魏闇弓手 杜預",
-      "rarity": "改版/一般",
+      "title": "皇帝武將 杜預（2026/02 弓手改版）",
+      "rarity": "皇帝",
       "faction": "魏",
       "element": "闇",
       "role_class": "弓手",
-      "pvp_tier": "T1",
-      "luck_base": 3,
+      "pvp_tier": "T0",
+      "luck_base": 4,
       "provides": ["連擊100%(不可無效化)", "寂靜", "解除武裝", "混沌", "疾風", "元氣耗盡 / 降元氣"],
       "triggers_on": ["沉默", "寂靜", "奸雄"],
       "capabilities": {
@@ -632,12 +717,12 @@
         "combo_engine": true,
         "anti_revive": false,
         "anti_evasion": false,
-        "anti_shield": false,
+        "anti_shield": true,
         "anti_pierce": false,
         "pierce_dps": true,
         "sustain": false
       },
-      "pvp_notes": "2026/02 改版超實用弓手（亂門與魏隊必備）：每波開場給全隊「不可無效化連擊100%＋欲望」，技1全體寂靜＋解除武裝(可觸發姜維與自身技2)，技2闇穿透＋降元氣100%＋混沌。",
+      "pvp_notes": "2026/02 改版超核心皇帝弓手（無孟獲時的最佳連擊發動機）：每波開場給全隊「不可無效化連擊100%＋欲望」，技1全體不可淨化寂靜＋解除武裝(可穿無敵破盾並觸發姜維與自身技2)，技2被孫武/諸葛亮/曹操/自身寂靜觸發時闇穿透＋降元氣100%＋混沌。",
       "source_folder": "2026-02-03-bowmaster-class-rework",
       "skills": [
         { "slot": 1, "name": "勢如破竹", "trigger": "主動技能", "description": "全體闇傷害，弱化、2.5~5秒寂靜、1.5~3秒解除武裝。" },
@@ -649,12 +734,12 @@
     {
       "id": "chi_you",
       "name": "蚩尤",
-      "title": "改版神話炎弓手 蚩尤",
-      "rarity": "神話",
+      "title": "皇帝武將 蚩尤（2026/02 弓手改版）",
+      "rarity": "皇帝",
       "faction": "神話",
       "element": "炎",
       "role_class": "弓手",
-      "pvp_tier": "T1",
+      "pvp_tier": "T0",
       "luck_base": 4,
       "provides": ["弱點", "崩壞", "無敵", "昏厥", "元氣耗盡 / 降元氣"],
       "triggers_on": [],
@@ -671,30 +756,30 @@
         "pierce_dps": true,
         "sustain": true
       },
-      "pvp_notes": "2026/02 改版後的暴力穿透弓手：技1全體火焰穿透＋崩壞拆盾＋降元氣獲得90%、技3每6次普攻掛不可淨化「弱點100%（必暴受擊）」＋全隊1~5秒無敵、開場40次反彈昏厥＋全隊元氣獲取+50%。",
+      "pvp_notes": "2026/02 改版後的頂級神話皇帝弓手（遊戲內滿技實測）：技1全體火焰穿透＋0.12秒無效化＋0.12秒崩壞拆盾＋4.8秒擊倒＋7.2秒元氣獲得降低90%；技3每6次普攻掛12秒不可淨化「弱點100%（必暴受擊）」＋我軍全體 6 秒無敵（配杜預/孟獲連擊覆蓋率極高！）；開場40次反彈昏厥＋全隊6秒元氣獲取+50%。",
       "source_folder": "2026-02-03-bowmaster-class-rework",
       "skills": [
-        { "slot": 1, "name": "破滅的一擊", "trigger": "主動技能", "description": "全體火焰穿透傷害，弱化、崩壞、2~4秒擊倒、3~6秒元氣獲得降低90%。" },
-        { "slot": 2, "name": "惡之開門", "trigger": "條件/主動", "description": "任意一行火焰穿透傷害，吸收50%、2~4秒恐慌。" },
-        { "slot": 3, "name": "惡之箭", "trigger": "每進行6次基本攻擊", "description": "任意6名敵人火傷，2~10秒弱點100%(不可淨化)，我軍全體 1~5秒無敵。" },
-        { "slot": 4, "name": "惡神的咆哮", "trigger": "每波攻勢開始時", "description": "2次反彈共40次火傷、昏厥、弱化；我軍全體 1~5秒元氣獲取+50%。" }
+        { "slot": 1, "name": "破滅的一擊", "trigger": "主動技能", "description": "全體火焰穿透傷害，0.12 秒無效化、0.12 秒崩壞、2~4.8 秒擊倒、3~7.2 秒元氣獲得降低 90%。" },
+        { "slot": 2, "name": "惡之開門", "trigger": "條件/主動", "description": "任意一行火焰穿透傷害，吸收 50%、2~4.8 秒恐慌。" },
+        { "slot": 3, "name": "惡之箭", "trigger": "每進行6次基本攻擊", "description": "任意 6 名敵人火傷，2~12 秒弱點 100%(不可淨化)，我軍全體 1~6 秒無敵。" },
+        { "slot": 4, "name": "惡神的咆哮", "trigger": "每波攻勢開始時", "description": "2 次反彈共 40 次火傷、昏厥、無效化；我軍全體 1~6 秒元氣獲取 +50%。" }
       ]
     },
     {
       "id": "liu_bang",
       "name": "劉邦",
-      "title": "改版楚漢闇主公 劉邦",
-      "rarity": "改版/一般",
+      "title": "皇帝武將 劉邦（2026/01 主公改版）",
+      "rarity": "皇帝",
       "faction": "楚漢爭霸",
       "element": "闇",
       "role_class": "主公",
       "pvp_tier": "T1",
-      "luck_base": 3,
-      "provides": ["連擊100%(不可無效化)", "混沌", "詛咒", "元氣耗盡 / 降元氣"],
+      "luck_base": 4,
+      "provides": ["連擊100%(不可無效化)", "混沌", "詛咒", "霸氣", "衰損", "元氣耗盡 / 降元氣"],
       "triggers_on": [],
       "capabilities": {
         "opener": true,
-        "cc_immunity": false,
+        "cc_immunity": true,
         "energy_engine": false,
         "energy_denial": true,
         "combo_engine": true,
@@ -705,7 +790,7 @@
         "pierce_dps": true,
         "sustain": false
       },
-      "pvp_notes": "2026/01 主公改版：開場給全隊「連擊100%(不可無效化)＋霸氣＋暴擊率100%」，技1/2皆帶5秒元氣耗盡50%與控場，適合當亂門或楚漢隊連擊啟動手。",
+      "pvp_notes": "2026/01 主公改版皇帝武將：開場給全隊「連擊100%(不可無效化)＋霸氣＋暴擊率100%」，技1/2皆帶5秒元氣耗盡50%與控場，技3混沌＋衰損30%，適合當連擊啟動手。",
       "source_folder": "2026-01-19-monarch-class-rework",
       "skills": [
         { "slot": 1, "name": "沛縣霸主", "trigger": "主動技能", "description": "全體闇屬性穿透傷害，5秒元氣耗盡50%、1.5~3秒詛咒、1.5~3秒恐慌。" },
@@ -724,7 +809,7 @@
       "role_class": "弓手",
       "pvp_tier": "T1",
       "luck_base": 4,
-      "provides": ["昏厥", "粉碎鎧甲"],
+      "provides": ["昏厥", "粉碎鎧甲", "狂奔", "精疲力竭"],
       "triggers_on": [],
       "capabilities": {
         "opener": false,
