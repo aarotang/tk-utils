@@ -160,7 +160,7 @@ const SKILL_COUNTER_RULES = [
   {
     id: "dot_bypass_endurance",
     reason: "持續傷害無視忍耐分攤",
-    sourceMatch: (s) => /猛毒|聖炎|瓦解|雷擊|極雷|侵蝕/.test(s.description || ""),
+    sourceMatch: (s) => /猛毒|聖炎|瓦解|雷擊|極雷|侵蝕|魅惑/.test(s.description || ""),
     targetMatch: (s) => /忍耐/.test(s.description || ""),
   },
   {

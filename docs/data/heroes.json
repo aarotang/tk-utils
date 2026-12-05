@@ -23,6 +23,13 @@
       "hero_ids": ["zhang_fei", "sun_jian", "sun_quan", "du_yu", "chi_you", "wang_zhaojun"]
     },
     {
+      "id": "meta-2026-xishi-zhouyu",
+      "name": "👑 2026 全服頂配一隊（西施周瑜永動機）",
+      "mode": "regular",
+      "description": "實戰觀測全服前排頂配陣容：西施每波開場全隊不可無效化「穿透減傷 100%＋霸氣」＋技 2「活力」改變攻速瘋狂觸發周瑜技 3 治癒無敵增氣（單場雙策士可補破 300 萬！），配孟獲連擊、劉備封鎖＋雙抗穿透、張飛湮滅與沙后乾旱鎖氣。",
+      "hero_ids": ["zhang_fei", "meng_huo", "liu_bei", "xi_shi", "zhou_yu", "cleopatra"]
+    },
+    {
       "id": "meta-2026-xhy",
       "name": "🏆 2026 頂級正規賽 Meta（夏侯淵版）",
       "mode": "regular",
@@ -261,6 +268,40 @@
         { "slot": 2, "name": "事前阻擊", "trigger": "對元氣恢復/獲得元氣增加對象", "description": "最多4名敵人雷屬性傷害，8秒雷擊（發動後及每2秒 0.5~1秒過載）。" },
         { "slot": 3, "name": "神速將軍的威嚴", "trigger": "每進行6次基本攻擊", "description": "我軍全體 1~5秒狂暴化、1~5秒提升迴避100%。" },
         { "slot": 4, "name": "速戰速決", "trigger": "戰鬥開始時", "description": "全體閃電穿透傷害，5秒元氣耗盡100%，我軍全體 1~5秒狂暴化。" }
+      ]
+    },
+    {
+      "id": "xi_shi",
+      "name": "西施",
+      "title": "皇帝武將（多國籍） 西施",
+      "rarity": "皇帝",
+      "faction": "多國籍",
+      "element": "光",
+      "role_class": "策士",
+      "pvp_tier": "T0",
+      "luck_base": 4,
+      "provides": ["穿透傷害減少100%", "金剛不壞", "霸氣", "活力", "魅惑"],
+      "triggers_on": [],
+      "capabilities": {
+        "opener": true,
+        "cc_immunity": true,
+        "energy_engine": true,
+        "energy_denial": false,
+        "combo_engine": false,
+        "anti_revive": false,
+        "anti_evasion": false,
+        "anti_shield": false,
+        "anti_pierce": true,
+        "pierce_dps": false,
+        "sustain": true
+      },
+      "pvp_notes": "全服頂配一隊必帶的 T0 多國籍光策士（遊戲內圖鑑實測）：技 3 每波開場直接給全隊「不可無效化穿透傷害減少 100%＋霸氣」，技 1 給 3 隊友 6 段高額治癒＋元氣恢復 50%＋金剛不壞；技 2 給 4 隊友治癒＋不可無效化「活力（攻/攻速+30%）」，還能因為更改攻速不停觸發隊友周瑜技 3（永恆的旋律）形成百萬治療永動機！技 4 每 6 下普攻對 4 敵掛最大體力比例「魅惑」傷。",
+      "source_folder": "in-game-verified-2026-12",
+      "skills": [
+        { "slot": 1, "name": "金髮的活力", "trigger": "主動技能", "description": "我軍最多 3 名（除自己）治癒 6 次、4 秒內元氣恢復 50%、金剛不壞（1級 1.5 秒，隨等級提升）。" },
+        { "slot": 2, "name": "隨風搖擺", "trigger": "被動技能", "description": "我軍最多 4 名治癒、活力（攻/攻速+30%，不可無效化；可觸發周瑜技 3）。" },
+        { "slot": 3, "name": "喜歡溫暖的氛圍", "trigger": "每波攻勢開始時", "description": "我軍全體霸氣、穿透傷害減少 100%（不可無效化；1級 1 秒，滿級可達數秒）。" },
+        { "slot": 4, "name": "美麗的心意", "trigger": "每進行6次基本攻擊", "description": "任意敵軍 4 位光傷害 4 次，8 秒內最大體力 15%+ 魅惑傷害。" }
       ]
     },
     {

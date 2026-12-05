@@ -170,12 +170,12 @@
       "id": "pierce_dmg_reduce",
       "name": "穿透傷害減少100%",
       "type": "buff",
-      "dispellability": "增益類",
-      "description": "大幅降低甚至完全抵擋穿透類傷害（如劉備技2、王昭君技2提供 100% 穿透減傷）。",
-      "tags": ["抗穿透", "減傷", "PvP核心"],
+      "dispellability": "不可無效化",
+      "description": "遊戲內實測定義：大幅降低甚至完全抵擋穿透型傷害，且無法透過無效化解除（西施每波開場全隊、劉備技2、王昭君技2擁有）。是對抗當前全體穿透核彈（伏羲／周瑜／夏侯淵）的最核心防禦增益！",
+      "tags": ["抗穿透", "減傷", "不可無效化", "PvP核心"],
       "counters": ["穿透傷害"],
-      "countered_by": ["封鎖", "弱化", "崩壞"],
-      "source_folder": "2026-06-02-LiuBei"
+      "countered_by": ["封鎖"],
+      "source_folder": "in-game-verified-2026-12"
     },
     {
       "id": "lightning_strike",
@@ -604,6 +604,17 @@
       "tags": ["持續控場", "昏厥", "不可淨化"],
       "counters": ["無免控後排"],
       "countered_by": ["金剛不壞", "鐵塊", "沙漠的保護"],
+      "source_folder": "in-game-verified-2026-12"
+    },
+    {
+      "id": "charm_dot",
+      "name": "魅惑",
+      "type": "debuff",
+      "dispellability": "持續傷害",
+      "description": "目標持續受到基於最大生命值比例的傷害（西施技 4 每 6 次普攻對 4 敵施加，配孟獲連擊覆蓋極高）。",
+      "tags": ["比例傷害", "持續傷害", "打坦"],
+      "counters": ["忍耐", "高血量前排"],
+      "countered_by": ["金剛不壞"],
       "source_folder": "in-game-verified-2026-12"
     }
   ]
