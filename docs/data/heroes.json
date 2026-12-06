@@ -1,6 +1,13 @@
 {
-  "updated_at": "2026-12-04",
+  "updated_at": "2026-12-06",
   "presets": [
+    {
+      "id": "shiguang-0priv-vs-162",
+      "name": "🔥 0特典完封162特典實戰隊（雙紅猛將×西施周瑜雙連擊）",
+      "mode": "regular",
+      "description": "「時光一如继往」帳號實戰驗證：0 特典＋全隊 18 顆 +15 紅符＋6 神獸，0:41 秒 6-0 零陣亡橫掃 162 特典全員 7 紅 +2 大佬（A1a1）！武神關羽開場 15 次武神守護＋霸王呂布開場恐慌/解除武裝與 36% 一擊殺扛住前排，孟獲（開場淨化熊貓）＋杜預雙連擊全場狂刷 90 次連擊，搭配周瑜（開場無敵朱雀，單場 50 萬傷＋132 萬治療＋28 次技能）與西施（開場 100% 抗穿透＋94.5 萬治療）構成 270 萬奶量永動機！",
+      "hero_ids": ["guan_yu_god", "lu_bu_overlord", "meng_huo", "du_yu", "xi_shi", "zhou_yu"]
+    },
     {
       "id": "my-roster-limu-sunquan",
       "name": "⭐ 我的實戰滿分最終隊（孫權＋李牧 幸運29）",
@@ -98,7 +105,7 @@
         "pierce_dps": true,
         "sustain": true
       },
-      "pvp_notes": "2026/12 最新登場皇帝主公：開場全隊元氣恢復20%＋不可無效化「逆流(反射3次異常)」與「忍耐(6秒分4次承傷)」，技1全體炎穿透＋麻痺＋逆流＋傷害反射70%，技3每6下普攻掛不可淨化「聖炎」比例傷＋偏執症；需留意新版「異變」(董卓/張良)會直接解除並免疫逆流。實戰驗證：未升紅星前（如橘星 LV.95）面對 25 特典周瑜／董卓／賈詡仍易於 10~13 秒倒地，核心價值在於 0 秒穩送全隊開局增益，符文務必全穿防禦／體力盾＋補法寶＋配開場減傷/強韌或無敵靈獸。",
+      "pvp_notes": "2026/12 最新登場皇帝主公：開場全隊元氣恢復20%＋不可無效化「逆流(反射3次異常)」與「忍耐(6秒分4次承傷)」，技1全體炎穿透＋麻痺＋逆流＋傷害反射70%，技3每6下普攻掛不可淨化「聖炎」比例傷＋偏執症；需留意新版「異變」(董卓/張良)會直接解除並免疫逆流。實戰驗證：未升紫／紅星開啟突破極限前（橘星滿等 LV.100），面對 25 特典周瑜／董卓／賈詡易於 10~13 秒倒地，核心價值在於 0 秒穩送全隊開局增益，符文務必全穿防禦／體力盾＋配開場減傷/強韌或無敵靈獸。",
       "source_folder": "2026-12-01-SunQuan",
       "skills": [
         { "slot": 1, "name": "受命於天", "trigger": "主動技能", "description": "全體炎屬性穿透傷害，2.5~5秒麻痺；我軍全體 2.5~5秒逆流、2.5~5秒傷害反射70%。" },
@@ -203,10 +210,10 @@
       "pvp_notes": "2026/01 主公改版最大黑馬！開場與技1皆給全隊「不可無效化連擊100%＋6秒恢復」，完美加速全隊「每5~6次普攻觸發技3」循環；技3全體不可淨化猛毒(35~42%最大生命比例傷＋每2秒麻痺)打坦極痛。",
       "source_folder": "2026-01-19-monarch-class-rework",
       "skills": [
-        { "slot": 1, "name": "美食的力量", "trigger": "主動技能", "description": "我軍全體 6秒恢復、6~7.2秒連擊100%(不可無效化)、6~7.2秒活力。" },
+        { "slot": 1, "name": "美食的力量", "trigger": "主動技能", "description": "我軍全體 6秒恢復、6~7.2秒連擊100%(不可無效化)、6~7.2秒活力（改攻速可觸發周瑜技3）。" },
         { "slot": 2, "name": "君主的鼓舞", "trigger": "條件/主動", "description": "我軍全體 4秒內元氣恢復20%、4~4.8秒霸氣。" },
-        { "slot": 3, "name": "南蠻之毒攻", "trigger": "每進行7次基本攻擊", "description": "全體自然穿透傷害，8秒內造成最大生命值 35~42% 猛毒傷害（每2秒麻痺，不可淨化）。" },
-        { "slot": 4, "name": "奇襲的奧妙", "trigger": "戰鬥開始時", "description": "我軍全體 0.8~4秒連擊100%(不可無效化)、6秒恢復；戰鬥期間治癒減少與沒落免疫。" }
+        { "slot": 3, "name": "南蠻之毒攻", "trigger": "每進行6次基本攻擊", "description": "全體木屬性穿透傷害，8秒內造成最大生命值 35~42% 猛毒傷害（發動時及每2秒 1.2秒麻痺，不可淨化；遊戲內滿技實測為每6次普攻）。" },
+        { "slot": 4, "name": "奇襲的奧妙", "trigger": "戰鬥開始時", "description": "我軍全體 0.8~4.8秒連擊100%(不可無效化)、6秒恢復；戰鬥期間治癒減少與沒落免疫。" }
       ]
     },
     {
@@ -899,10 +906,10 @@
       "role_class": "策士",
       "pvp_tier": "T1",
       "luck_base": 4,
-      "provides": ["無敵", "粉碎鎧甲", "元氣耗盡 / 降元氣", "異變"],
+      "provides": ["無敵", "粉碎鎧甲", "元氣耗盡 / 降元氣", "異變", "恐慌", "幻影"],
       "triggers_on": ["解除武裝", "粉碎鎧甲", "粉碎武器"],
       "capabilities": {
-        "opener": false,
+        "opener": true,
         "cc_immunity": false,
         "energy_engine": true,
         "energy_denial": true,
@@ -914,12 +921,13 @@
         "pierce_dps": true,
         "sustain": true
       },
-      "pvp_notes": "2026/10 重做後的強反制策士：只要對面有張飛/孫堅/夏侯淵/姜維/伏羲上「解除武裝、粉碎鎧甲、粉碎武器」，張良技3直接觸發全隊4人治療＋5~6秒無敵＋元氣獲得+50%！",
+      "pvp_notes": "2026/10 重做後的強反制策士（遊戲內滿技實錄補全技4）：只要對面有張飛/孫堅/霸王呂布/諸葛亮/杜預/夏侯淵/姜維/伏羲上「解除武裝、粉碎鎧甲、粉碎武器」，張良技3直接觸發全隊4人治療＋5~6秒無敵＋元氣獲得+50%！技1異變專破孫權逆流，開場技4全體恐慌＋我軍全體攻速+30%（疊2層，可直接觸發隊友周瑜技3！）。",
       "source_folder": "2026-10-12-Emperor-rework-Daji-FuXi-ZhangLiang",
       "skills": [
-        { "slot": 1, "name": "末日浩劫", "trigger": "主動技能", "description": "全體闇傷害，5秒元氣耗盡50%、0.1~0.12秒弱化、3~3.6秒異變。" },
-        { "slot": 2, "name": "流星雨", "trigger": "條件/主動", "description": "對第1排1名敵軍闇穿透傷害，4~4.8秒幻影（波及2、3排）、4~4.8秒粉碎鎧甲。" },
-        { "slot": 3, "name": "星星之歌", "trigger": "我軍受到解除武裝/粉碎鎧甲/粉碎武器時", "description": "我軍最多4名治療、5~6秒無敵、5~6秒內獲得元氣增加50%。" }
+        { "slot": 1, "name": "末日浩劫", "trigger": "主動技能", "description": "全體闇傷害，5秒元氣耗盡50%、0.1~0.12秒無效化、3~3.6秒異變（解除並免疫懸掛與逆流）。" },
+        { "slot": 2, "name": "流星雨", "trigger": "條件/主動", "description": "對第1排1名敵軍闇穿透傷害，4~4.8秒幻影（波及2、3排內鬨，不可淨化）、4~4.8秒粉碎鎧甲。" },
+        { "slot": 3, "name": "星星之歌", "trigger": "我軍受到解除武裝/粉碎鎧甲/粉碎武器時", "description": "我軍最多4名治療、5~6秒無敵、5~6秒內獲得元氣增加50%。" },
+        { "slot": 4, "name": "滾滾輪軸", "trigger": "戰鬥開始時", "description": "敵軍全體闇傷害3次、3.6秒恐慌（解除並免疫淨化）；我軍全體 7.2秒增加攻速30%（最多重疊2次，可觸發周瑜技3）。" }
       ]
     },
     {
@@ -1128,14 +1136,14 @@
     {
       "id": "lu_bu_overlord",
       "name": "霸王呂布",
-      "title": "漢朝闇猛將 霸王呂布（2026/07 強化）",
-      "rarity": "皇帝",
+      "title": "傳承漢朝闇猛將 霸王呂布（2026 實錄滿技）",
+      "rarity": "改版/一般",
       "faction": "漢朝",
       "element": "闇",
       "role_class": "猛將",
       "pvp_tier": "T1",
-      "luck_base": 6,
-      "provides": ["粉碎鎧甲"],
+      "luck_base": 5,
+      "provides": ["解除武裝", "粉碎鎧甲", "恐慌", "遲緩", "一擊殺"],
       "triggers_on": [],
       "capabilities": {
         "opener": true,
@@ -1143,35 +1151,36 @@
         "energy_engine": false,
         "energy_denial": false,
         "combo_engine": false,
-        "anti_revive": false,
+        "anti_revive": true,
         "anti_evasion": true,
         "anti_shield": true,
         "anti_pierce": false,
         "pierce_dps": true,
         "sustain": false
       },
-      "pvp_notes": "2026/02 粉碎鎧甲可拆盾＋2026/07 技1改為全體闇屬性穿透、技3每受5次傷害觸發、開場新增遲緩（可解疾風）。漢朝國家戰核心前排。",
+      "pvp_notes": "遊戲內滿技實錄（傳承武將，漢朝猛將）：開場全體 4.8 秒恐慌（免淨化）＋4.8 秒解除武裝（穿無敵拆守護/防護膜）；技1全體闇穿透 5 次＋無效化＋4.8 秒恐慌＋4.8 秒遲緩（解除並免疫疾風與迴避流！）；技2單體 36% 體力比例傷無視防禦，對象體力 36% 以下直接「一擊殺（不觸發法老近衛隊／降臨等死亡技能！）」；技3每受 5 次傷害自加攻。實戰驗證 0 特典 7 紅即可在 41 秒內轟出 31.9 萬傷害助隊 6-0 完封 162 特典大佬；⚠️ 唯需注意開場解除武裝遇到敵方張良會觸發星星之歌。",
       "source_folder": "2026-07-21-Cleopatra",
       "skills": [
-        { "slot": 1, "name": "日全蝕", "trigger": "主動技能", "description": "全體闇屬性穿透傷害（附帶新版粉碎鎧甲，可移除防護膜與守護）。" },
-        { "slot": 3, "name": "狼影", "trigger": "每受到5次傷害", "description": "觸發門檻由7次降為5次，大幅提升反打頻率。" },
-        { "slot": 4, "name": "破壞者之名", "trigger": "戰鬥開始時", "description": "新增 0.32~4秒遲緩（可解除敵方疾風）。" }
+        { "slot": 1, "name": "日全蝕", "trigger": "主動技能", "description": "敵軍全體闇穿透傷害 5 次、0.12 秒無效化、4.8 秒恐慌（解除並免疫淨化）、4.8 秒遲緩（無法迴避且解除／免疫疾風與迴避提升）。" },
+        { "slot": 2, "name": "破碎的一擊", "trigger": "被動技能", "description": "敵軍 1 位闇穿透傷害、4.8 秒解除武裝、體力比率 36% 無視防禦傷害；對象體力 36% 以下時觸發「一擊殺」（當場死亡且不發動死亡技能）。" },
+        { "slot": 3, "name": "狼影", "trigger": "每受到5次傷害", "description": "每受到 5 次傷害時發動，給予自身攻擊力 +3.60%。" },
+        { "slot": 4, "name": "破壞者之名", "trigger": "戰鬥開始時", "description": "敵軍全體闇傷害、4.8 秒恐慌（免淨化）、4.8 秒解除武裝（粉碎武器＋粉碎鎧甲，可穿無敵拆盾）。" }
       ]
     },
     {
       "id": "gan_ning_dom",
       "name": "支配者甘寧",
-      "title": "吳物理猛將 支配者甘寧（2026/07 強化）",
+      "title": "吳物理猛將 支配者甘寧（2026 實錄滿技）",
       "rarity": "改版/一般",
       "faction": "吳",
       "element": "物理",
       "role_class": "猛將",
       "pvp_tier": "T1",
       "luck_base": 5,
-      "provides": ["粉碎鎧甲", "昏厥"],
+      "provides": ["粉碎鎧甲", "昏厥", "無敵"],
       "triggers_on": [],
       "capabilities": {
-        "opener": false,
+        "opener": true,
         "cc_immunity": false,
         "energy_engine": false,
         "energy_denial": false,
@@ -1181,14 +1190,15 @@
         "anti_shield": true,
         "anti_pierce": false,
         "pierce_dps": false,
-        "sustain": false
+        "sustain": true
       },
-      "pvp_notes": "2026/07 調整：技1新增全體動亂、技2改上粉碎鎧甲拆盾、技3吸收50%＋昏厥，吳國國家戰與亂門可用前排。",
+      "pvp_notes": "遊戲內滿技實錄：開場技4全體動亂＋自身鐵壁／強韌，技1全體動亂＋3.6秒擊倒＋自身6秒鼓舞，技2打前排無效化＋6秒粉碎鎧甲拆盾＋自身4.8秒無敵，技3每7普攻吸收元氣＋2.4秒昏厥；吳國國家戰與亂門強力前排。",
       "source_folder": "2026-07-21-Cleopatra",
       "skills": [
-        { "slot": 1, "name": "海神的怒濤", "trigger": "主動技能", "description": "自身 1~5秒鼓舞，對全體敵軍 1~5秒動亂。" },
-        { "slot": 2, "name": "水神之爪", "trigger": "條件/主動", "description": "0.02~0.1秒弱化、1~5秒粉碎鎧甲。" },
-        { "slot": 3, "name": "支配者的寬恕", "trigger": "普攻觸發/主動", "description": "吸收50%、0.16~2秒昏厥。" }
+        { "slot": 1, "name": "海神的怒濤", "trigger": "主動技能", "description": "任意指定敵軍 5 位物理傷害 4 次、3.6 秒擊倒；自身 6 秒鼓舞；敵軍全體 6 秒動亂（吸火並結束回血，不可無效化）。" },
+        { "slot": 2, "name": "水神之爪", "trigger": "被動技能", "description": "敵軍第 1 排物理傷害 2 次、0.12 秒無效化、6 秒粉碎鎧甲；自身 4.8 秒無敵。" },
+        { "slot": 3, "name": "支配者的寬恕", "trigger": "每進行7次基本攻擊", "description": "敵軍 1 位物理傷害、吸收元氣、2.4 秒昏厥。" },
+        { "slot": 4, "name": "甘興霸出面了!", "trigger": "戰鬥開始時", "description": "敵軍全體動亂（不可無效化）；自身獲得鐵壁與強韌效果。" }
       ]
     },
     {
@@ -1228,14 +1238,14 @@
     {
       "id": "guan_yu_god",
       "name": "武神關羽",
-      "title": "改版蜀雷猛將 武神關羽",
+      "title": "改版蜀雷猛將 武神關羽（2026 實錄滿技）",
       "rarity": "改版/一般",
       "faction": "蜀",
       "element": "雷",
       "role_class": "猛將",
       "pvp_tier": "T1",
       "luck_base": 5,
-      "provides": ["元氣耗盡 / 降元氣"],
+      "provides": ["武神的守護", "元氣耗盡 / 降元氣"],
       "triggers_on": [],
       "capabilities": {
         "opener": true,
@@ -1250,13 +1260,13 @@
         "pierce_dps": true,
         "sustain": true
       },
-      "pvp_notes": "蜀國國家戰與亂門優質前排：開場全隊武神守護＋降受暴擊率50%，技2給1、2列異常抵抗100%，技3每5次普攻電穿透＋必暴100%。",
+      "pvp_notes": "遊戲內滿技實錄＆實戰驗證：開場全隊 12 秒不可無效化「武神的守護（免疫 15 次傷害＋解除並免疫昏厥/擊倒/混亂/恐怖/失明/沉默/麻痺/懸掛/異變/動亂/石化）」＋降受暴擊率 50%，0 特典搭配西施周瑜雙連擊可 6-0 完封 162 特典無連擊隊！⚠️ 實戰教訓：武神的守護不免疫「寂靜、混沌、鴆名與降元氣 100%」，面對高特典皇帝張飛＋孫武＋杜預鎖氣隊時仍有前排時代代差。",
       "source_folder": "2025-06-warrior-class-rework",
       "skills": [
-        { "slot": 1, "name": "一騎當千", "trigger": "主動技能", "description": "全體雷傷、擊倒、弱化；我軍全體武神覺醒與武神的守護。" },
-        { "slot": 2, "name": "青龍之雷", "trigger": "條件/主動", "description": "敵第1列雷傷＋250%吸血＋降攻速45%/降攻50%；我軍1、2列異常抵抗100%。" },
-        { "slot": 3, "name": "萬夫莫敵", "trigger": "每進行5次基本攻擊", "description": "單體電穿透、元氣耗盡30%、自身單挑＋2~4秒100%暴擊。" },
-        { "slot": 4, "name": "青龍的權能", "trigger": "戰鬥開始時", "description": "我軍全體 0.8~10秒武神的守護＋受暴擊機率減少50%。" }
+        { "slot": 1, "name": "一騎當千", "trigger": "主動技能", "description": "敵軍全體雷傷 6 次、3.6 秒擊倒、0.12 秒無效化；我軍全體 7.2 秒武神的守護與武神覺醒（攻擊與元素抗性提升，不可弱化）。" },
+        { "slot": 2, "name": "青龍之雷", "trigger": "被動技能", "description": "敵第 1 排雷傷 2 次、吸收 200%、9.6 秒降攻速 45% 與降攻 50%；我軍 1、2 排 9.6 秒強健 100%。" },
+        { "slot": 3, "name": "萬夫莫敵", "trigger": "每進行5次基本攻擊", "description": "單體雷穿透、元氣枯竭；自身 9.6 秒單挑、4.8 秒暴擊 100%。" },
+        { "slot": 4, "name": "青龍的權能", "trigger": "戰鬥開始時", "description": "我軍全體 12 秒武神的守護（15 次免傷＋免疫 11 種異常含異變/懸掛，不可無效化）＋12 秒受暴擊機率減少 50%。" }
       ]
     },
     {
@@ -1490,19 +1500,189 @@
     {
       "id": "yang_guifei",
       "name": "楊貴妃",
-      "title": "木策士奶媽 楊貴妃",
+      "title": "皇帝木策士 楊貴妃（2026 實錄滿技）",
       "rarity": "皇帝",
       "faction": "異族",
       "element": "木",
       "role_class": "策士",
       "pvp_tier": "T1",
       "luck_base": 4,
-      "provides": ["無敵"],
+      "provides": ["霸氣", "元氣耗盡 / 降元氣"],
+      "triggers_on": [],
+      "capabilities": {
+        "opener": true,
+        "cc_immunity": true,
+        "energy_engine": true,
+        "energy_denial": true,
+        "combo_engine": false,
+        "anti_revive": false,
+        "anti_evasion": false,
+        "anti_shield": false,
+        "anti_pierce": false,
+        "pierce_dps": true,
+        "sustain": true
+      },
+      "pvp_notes": "遊戲內滿技實錄：極度契合周瑜技 3 的雙觸發木策士！開場技 4 給全隊回氣 20%＋2.4 秒淨化（第 0 秒直接觸發周瑜技 3 全隊無敵！）＋攻 +50%；技 3 每 6 普攻全隊治療＋6 秒霸氣＋6 秒攻速 +30%（疊 2 層，再次觸發周瑜技 3！）；技 1 全體劇毒穿透 DOT＋3.6 秒麻痺＋7.2 秒獲得元氣減少 90%。缺點是自身無無敵且極懼「不朽（李牧／姜維／西王母）」反治療。",
+      "source_folder": "in-game-verified-2026-12",
+      "skills": [
+        { "slot": 1, "name": "盛開的楊貴妃", "trigger": "主動技能", "description": "敵軍全體木傷害 8 次、6 秒劇毒（持續中毒穿透傷害）、3.6 秒麻痺、7.2 秒獲得元氣減少 90%。" },
+        { "slot": 2, "name": "慰藉之花語", "trigger": "被動技能", "description": "對敵軍施加無效化與擊倒效果。" },
+        { "slot": 3, "name": "照料花園", "trigger": "每進行6次基本攻擊", "description": "我軍全體治癒、6 秒霸氣、6 秒增加攻速 30%（最多重疊 2 次，更改攻速可觸發周瑜技 3）。" },
+        { "slot": 4, "name": "熠熠生輝的彩虹", "trigger": "戰鬥開始時", "description": "我軍全體 4 秒內元氣恢復 20%、2.4 秒淨化（可開場觸發周瑜技 3）、7.2 秒增加攻擊力 50%。" }
+      ]
+    },
+    {
+      "id": "sun_ce",
+      "name": "孫策",
+      "title": "皇帝吳光勇將 孫策（2026 實錄滿技）",
+      "rarity": "皇帝",
+      "faction": "吳",
+      "element": "光",
+      "role_class": "勇將",
+      "pvp_tier": "T1",
+      "luck_base": 5,
+      "provides": ["疾風", "昏厥", "元氣耗盡 / 降元氣"],
+      "triggers_on": ["昏厥", "混亂", "恐怖", "失明", "沉默"],
+      "capabilities": {
+        "opener": true,
+        "cc_immunity": false,
+        "energy_engine": false,
+        "energy_denial": true,
+        "combo_engine": false,
+        "anti_revive": false,
+        "anti_evasion": false,
+        "anti_shield": false,
+        "anti_pierce": false,
+        "pierce_dps": true,
+        "sustain": false
+      },
+      "pvp_notes": "遊戲內滿技實錄（吳國光屬性皇帝勇將，基礎幸運 5）：開場打敵 1~2 排上 5 秒元氣枯竭 30%＋自身 4.8 秒疾風；中異常觸發技 2 自淨化＋攻 +50%＋迴避 100%＋累積 1；技 3 每 5 普攻切後排 4 人 3.6 秒昏厥＋無效化＋自身連擊 100%；技 1 充能疾風＋15 段光傷（累積 250%）。偏個人切後自保，缺乏全隊保護。",
+      "source_folder": "in-game-verified-2026-12",
+      "skills": [
+        { "slot": 1, "name": "小霸王的快攻", "trigger": "主動技能", "description": "充能進行中自身 1.5 秒疾風；敵軍全體光傷害 15 次（累積 1 次 250% 傷害）、無效化、擊倒。" },
+        { "slot": 2, "name": "猛虎的本能", "trigger": "連鎖技能（昏厥/混亂/恐怖/失明/沉默）", "description": "自身 2.4 秒淨化、6 秒增加攻擊力 50%、6 秒提升迴避 100%、72 秒累積 1。" },
+        { "slot": 3, "name": "全力拿下", "trigger": "每進行5次基本攻擊", "description": "敵軍從後方最多 4 名光傷害 6 次、3.6 秒昏厥、0.12 秒無效化；自身 4.8 秒連擊 100%、72 秒累積 1。" },
+        { "slot": 4, "name": "成為猛虎!", "trigger": "戰鬥開始時", "description": "敵軍 1、2 排光傷害 8 次、5 秒元氣枯竭 30%；自身 4.8 秒疾風。" }
+      ]
+    },
+    {
+      "id": "sima_yi",
+      "name": "司馬懿",
+      "title": "皇帝魏闇策士 司馬懿（2026 實錄滿技）",
+      "rarity": "皇帝",
+      "faction": "魏",
+      "element": "闇",
+      "role_class": "策士",
+      "pvp_tier": "T1",
+      "luck_base": 4,
+      "provides": ["妄想", "恐慌", "元氣耗盡 / 降元氣"],
+      "triggers_on": [],
+      "capabilities": {
+        "opener": true,
+        "cc_immunity": false,
+        "energy_engine": false,
+        "energy_denial": true,
+        "combo_engine": false,
+        "anti_revive": false,
+        "anti_evasion": false,
+        "anti_shield": false,
+        "anti_pierce": false,
+        "pierce_dps": true,
+        "sustain": true
+      },
+      "pvp_notes": "遊戲內滿技實錄（魏國闇屬性皇帝策士，反回氣黑科技）：開場技 4 與技 1 皆對敵軍全體施加 4.8 秒不可淨化「妄想（將目標受到的元氣恢復大幅轉為元氣減少！）」，極度剋制劉備／孫堅／孫權／王昭君／楊貴妃等高回氣隊！技 2 恐慌＋疊 2 層 +60% 易傷，技 3 每 7 普攻全隊治療＋防護膜＋強健 50%。",
+      "source_folder": "in-game-verified-2026-12",
+      "skills": [
+        { "slot": 1, "name": "時空分裂", "trigger": "主動技能", "description": "敵軍全體闇傷害 5 次、0.12 秒無效化、4.8 秒妄想（將元氣恢復大幅轉為元氣減少，不可淨化）、1.2 秒擊倒。" },
+        { "slot": 2, "name": "幻光迷蹤", "trigger": "被動技能", "description": "闇傷害、3.6 秒恐慌（解除並免疫淨化）、7.2 秒增加傷害 30%（最多重疊 2 次）。" },
+        { "slot": 3, "name": "大軍師指揮", "trigger": "每進行7次基本攻擊", "description": "我軍全體治癒、6 秒防護膜、6 秒強健 50%。" },
+        { "slot": 4, "name": "滅世手勢", "trigger": "戰鬥開始時", "description": "敵軍全體闇穿透傷害、4.8 秒妄想（不可淨化）、7.2 秒減少防禦 50%、1.2 秒擊倒。" }
+      ]
+    },
+    {
+      "id": "wen_yang",
+      "name": "文鴦",
+      "title": "皇帝魏雷勇將 文鴦（2026 實錄滿技）",
+      "rarity": "皇帝",
+      "faction": "魏",
+      "element": "雷",
+      "role_class": "勇將",
+      "pvp_tier": "T2",
+      "luck_base": 5,
+      "provides": [],
+      "triggers_on": ["昏厥", "混亂", "恐怖", "失明", "沉默"],
+      "capabilities": {
+        "opener": true,
+        "cc_immunity": false,
+        "energy_engine": false,
+        "energy_denial": false,
+        "combo_engine": false,
+        "anti_revive": false,
+        "anti_evasion": false,
+        "anti_shield": false,
+        "anti_pierce": false,
+        "pierce_dps": true,
+        "sustain": false
+      },
+      "pvp_notes": "遊戲內滿技實錄（魏國雷屬性皇帝勇將，基礎幸運 5）：每波開場自身 7.2 秒迴避 +200%；中控觸發技 2 自回氣 30%＋淨化＋欲望；技 3 每 6 普攻打後排 4 人雷穿透＋6 秒沉默（可觸發杜預技 2）＋降防 50%＋我軍 1~2 排攻 +50%。因缺全隊輔助與核心反制，順位略遜李牧／趙雲。",
+      "source_folder": "in-game-verified-2026-12",
+      "skills": [
+        { "slot": 1, "name": "雷之憤怒", "trigger": "主動技能", "description": "敵軍全體雷穿透傷害、4.8 秒擊倒、0.12 秒無效化。" },
+        { "slot": 2, "name": "天才領域", "trigger": "連鎖技能（昏厥/混亂/恐怖/失明/沉默）", "description": "自身元氣恢復 30%、2.4 秒淨化、6 秒欲望。" },
+        { "slot": 3, "name": "雷鳴般的氣勢", "trigger": "每進行6次基本攻擊", "description": "敵軍從後方最多 4 名雷穿透傷害 7 次、6 秒沉默（可觸發杜預技 2）、6 秒減少防禦 50%；我軍 1、2 排攻擊力 +50%。" },
+        { "slot": 4, "name": "風之守護", "trigger": "每波攻勢開始時", "description": "自身 7.2 秒提升迴避 200%。" }
+      ]
+    },
+    {
+      "id": "jiang_ziya_kunlun",
+      "name": "崑崙的太公望",
+      "title": "改版神話光猛將 崑崙的太公望（2026 實錄滿技）",
+      "rarity": "改版/一般",
+      "faction": "神話",
+      "element": "光",
+      "role_class": "猛將",
+      "pvp_tier": "T1",
+      "luck_base": 5,
+      "provides": ["偏執症", "幻影", "元氣耗盡 / 降元氣"],
+      "triggers_on": [],
+      "capabilities": {
+        "opener": true,
+        "cc_immunity": false,
+        "energy_engine": false,
+        "energy_denial": true,
+        "combo_engine": false,
+        "anti_revive": false,
+        "anti_evasion": false,
+        "anti_shield": false,
+        "anti_pierce": false,
+        "pierce_dps": false,
+        "sustain": true
+      },
+      "pvp_notes": "遊戲內滿技實錄（神話光屬性猛將，亂門與反回氣奇兵）：開場技 4 與技 1 皆施加不可淨化「偏執症（將敵方元氣恢復轉為元氣減少）」，技 2 打前排掛 4.8 秒不可淨化「幻影（波及 2、3 排內鬨）」，技 3 突襲強化給自身 4.8 秒傷害反射 40%＋疊 2 層減傷 40%。",
+      "source_folder": "in-game-verified-2026-12",
+      "skills": [
+        { "slot": 1, "name": "封神之計", "trigger": "主動技能", "description": "敵軍光傷害、元氣減少、4.8 秒失明、4.8 秒偏執症（將元氣恢復轉為元氣減少，不可淨化）。" },
+        { "slot": 2, "name": "幻影障眼法", "trigger": "被動技能", "description": "敵軍第 1 排 1 位光傷害、4.8 秒幻影（波及 2、3 排內鬨，不可淨化）、幻影時 4.8 秒增加傷害 20%。" },
+        { "slot": 3, "name": "光輝之斬", "trigger": "突襲強化", "description": "自身 4.8 秒傷害反射 40%、7.2 秒減少傷害 20%（最多重疊 2 次）。" },
+        { "slot": 4, "name": "光之軌跡", "trigger": "戰鬥開始時", "description": "敵軍最多 4 名光傷害 4 次、3.6 秒偏執症（不可淨化）、4.8 秒增加傷害 20%。" }
+      ]
+    },
+    {
+      "id": "jeanne_darc",
+      "name": "貞德",
+      "title": "活動朝物理勇將 貞德（實戰觀測）",
+      "rarity": "皇帝",
+      "faction": "活動朝",
+      "element": "物理",
+      "role_class": "勇將",
+      "pvp_tier": "T1",
+      "luck_base": 5,
+      "provides": [],
       "triggers_on": [],
       "capabilities": {
         "opener": false,
-        "cc_immunity": true,
-        "energy_engine": true,
+        "cc_immunity": false,
+        "energy_engine": false,
         "energy_denial": false,
         "combo_engine": false,
         "anti_revive": false,
@@ -1512,10 +1692,10 @@
         "pierce_dps": false,
         "sustain": true
       },
-      "pvp_notes": "高治療續航型木策士（實戰多次觀察：PopoDoo 114特典、Jozilla 131特典皆使用）：擅長團隊補血（照料花園）與淨化拖長戰局，但極度懼怕「不朽（李牧／姜維／西王母）」反治療與「不可淨化寂靜（諸葛亮）」。",
+      "pvp_notes": "活動朝物理勇將（實戰觀察：出現於 A1a1 162 特典 30 特典 7 紅+2 女人天下隊前排）：高練度時具前排承傷能力（單場承傷 16.2 萬），但在缺乏連擊與抗穿透體系下仍不敵現代永動機陣容（待補遊戲內完整圖鑑文字）。",
       "source_folder": "real-battle-observed-2026-12",
       "skills": [
-        { "slot": 1, "name": "照料花園（實戰觀察）", "trigger": "主動技能", "description": "我軍全體高額治療與淨化輔助（待補遊戲內完整圖鑑文字）。" }
+        { "slot": 1, "name": "聖女突擊（實戰觀察）", "trigger": "主動技能", "description": "物理近戰傷害與前排承傷輔助（待補遊戲內完整圖鑑文字）。" }
       ]
     }
   ]

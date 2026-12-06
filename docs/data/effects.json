@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-04",
+  "updated_at": "2026-12-06",
   "effects": [
     {
       "id": "endurance",
@@ -615,6 +615,83 @@
       "tags": ["比例傷害", "持續傷害", "打坦"],
       "counters": ["忍耐", "高血量前排"],
       "countered_by": ["金剛不壞"],
+      "source_folder": "in-game-verified-2026-12"
+    },
+    {
+      "id": "delusion",
+      "name": "妄想",
+      "type": "debuff",
+      "dispellability": "不可淨化",
+      "description": "遊戲內實錄定義（司馬懿技 1、開場技 4）：將目標受到的元氣恢復大幅轉換為元氣減少，並免疫淨化，無法透過淨化來解決。極度剋制回氣隊（劉備／孫堅／孫權／王昭君／楊貴妃）。",
+      "tags": ["反回氣", "元氣轉換", "不可淨化"],
+      "counters": ["元氣恢復", "回氣引擎"],
+      "countered_by": ["金剛不壞"],
+      "source_folder": "in-game-verified-2026-12"
+    },
+    {
+      "id": "paranoia",
+      "name": "偏執症",
+      "type": "debuff",
+      "dispellability": "不可淨化",
+      "description": "遊戲內實錄定義（孫權聖炎、崑崙的太公望技 1／開場技 4）：將目標受到的元氣恢復依一定比率轉換為元氣減少，並免疫淨化，無法透過淨化來解決。",
+      "tags": ["反回氣", "元氣轉換", "不可淨化"],
+      "counters": ["元氣恢復", "回氣引擎"],
+      "countered_by": ["金剛不壞"],
+      "source_folder": "in-game-verified-2026-12"
+    },
+    {
+      "id": "god_of_war_guard",
+      "name": "武神的守護",
+      "type": "buff",
+      "dispellability": "不可無效化",
+      "description": "遊戲內實錄定義（武神關羽技 1、開場技 4）：無視傷害量，可免疫 15 次之傷害，並對昏厥、擊倒、混亂、恐怖、失明、沉默、麻痺、懸掛、異變、動亂、石化賦予解除及免疫效果，無法透過無效化解決。實戰驗證：不免疫寂靜、混沌、鴆名、乾旱與降元氣 100%。",
+      "tags": ["次數免傷", "免控", "不可無效化", "前排護盤"],
+      "counters": ["昏厥", "異變", "懸掛", "沉默", "麻痺"],
+      "countered_by": ["連擊100%(不可無效化)", "寂靜", "混沌", "元氣耗盡 / 降元氣", "封鎖"],
+      "source_folder": "in-game-verified-2026-12"
+    },
+    {
+      "id": "one_hit_kill",
+      "name": "一擊殺",
+      "type": "special",
+      "dispellability": "穿透/處決類",
+      "description": "遊戲內實錄定義（霸王呂布技 2 破碎的一擊，對象體力 36% 以下時發動）：對象達到一定的體力以下時將使其當場死亡；因立即死亡而陣亡的武將，並不會發動死亡技能（可繞過法老的近衛隊、降臨等復活／亡靈效果）。",
+      "tags": ["斬殺處決", "反復活", "PvP核心"],
+      "counters": ["法老的近衛隊", "降臨", "克服", "不死"],
+      "countered_by": ["無敵", "金剛不壞", "高頻治療維持血線"],
+      "source_folder": "in-game-verified-2026-12"
+    },
+    {
+      "id": "slow_debuff",
+      "name": "遲緩",
+      "type": "debuff",
+      "dispellability": "可解除",
+      "description": "遊戲內實錄定義（霸王呂布技 1 日全蝕、伏羲技 1）：無法使用需要移動的技能且移動速度降低；包含遲緩的攻擊無法迴避且期間無法迴避，並對疾風、迴避提升等增益效果施加解除與免疫。",
+      "tags": ["破迴避", "解疾風", "清增益"],
+      "counters": ["疾風", "提升迴避", "鬥魂"],
+      "countered_by": ["金剛不壞", "淨化", "逆流"],
+      "source_folder": "in-game-verified-2026-12"
+    },
+    {
+      "id": "panic_cc",
+      "name": "恐慌",
+      "type": "cc",
+      "dispellability": "免疫淨化",
+      "description": "遊戲內實錄定義（霸王呂布、司馬懿、張良、蚩尤、劉邦、超越者項羽、屠殺者白起擁有）：賦予對象恐懼效果，並對淨化賦予解除及免疫效果。",
+      "tags": ["硬控", "免淨化"],
+      "counters": ["淨化"],
+      "countered_by": ["金剛不壞", "狂奔", "鐵塊", "沙漠的保護"],
+      "source_folder": "in-game-verified-2026-12"
+    },
+    {
+      "id": "illusion_cc",
+      "name": "幻影",
+      "type": "cc",
+      "dispellability": "不可淨化",
+      "description": "遊戲內實錄定義（張良技 2 流星雨、崑崙的太公望技 2 幻影障眼法）：目標會變異為施展者的模樣，狀態持續期間內，受到幻影目標會被同陣營的武將認為敵軍（內鬨），無法透過淨化來解決。",
+      "tags": ["內鬨", "不可淨化"],
+      "counters": ["高爆發隊友互毆"],
+      "countered_by": ["金剛不壞", "鐵塊"],
       "source_folder": "in-game-verified-2026-12"
     }
   ]
