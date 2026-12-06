@@ -241,6 +241,21 @@ const ENEMY_PRESETS = [
     name: "⚡ 魏闇曹操控場隊",
     hero_ids: ["zhang_fei", "sun_jian", "cao_cao", "xiahou_yuan", "du_yu", "cleopatra"],
   },
+  {
+    id: "enemy-real-mmxj",
+    name: "🔥 實戰 146特典雙詛咒（萌萌小錦）",
+    hero_ids: ["zhang_liao_subjugator", "du_yu", "da_qiao", "jiang_wei", "zhou_yu", "daji"],
+  },
+  {
+    id: "enemy-real-ygql",
+    name: "🔥 實戰 148特典無敵核爆（一股清流）",
+    hero_ids: ["lu_bu_overlord", "jia_xu", "zhuge_liang", "chi_you", "huang_zhong", "da_qiao"],
+  },
+  {
+    id: "enemy-real-jozilla",
+    name: "🛡️ 實戰 131特典純坦磨血（Jozilla）",
+    hero_ids: ["zhang_liao_subjugator", "guan_yu_god", "zhou_yu", "yang_guifei", "cleopatra", "dong_zhuo"],
+  },
 ];
 
 const state = {
@@ -1618,6 +1633,62 @@ function evaluateTeamVsTeam(myTeam, enemyTeam) {
       level: "warn",
       text: `⚠️ 敵方有 ${enemyDeniers.length} 位斷氣角（${enemyDeniers.slice(0, 4).map((h) => h.name).join("、")}），建議至少配 2 位回氣／增氣核心防大招卡死。`,
     });
+  }
+
+  // 9. Enemy Zhou Yu (+ Daji) Curse stripping opening dmg-reduction & buffs (Real-battle verified 2026-12-05)
+  if (enemyHas((h) => h.id === "zhou_yu")) {
+    const doubleCurse = enemyHas((h) => h.id === "daji");
+    if (doubleCurse) {
+      threatPenalty += 12;
+      alerts.push({
+        level: "danger",
+        text: "🚨 敵方「周瑜＋妲己」雙詛咒持續無效化＋多重抽氣！極易 10 秒完封（萌萌小錦實戰驗證），前排／核心務必優先配「開場無敵」靈獸（可被無效化的開場減傷 30% 會被秒扒）。",
+      });
+    } else {
+      alerts.push({
+        level: "warn",
+        text: "⚠️ 敵方周瑜自帶「深淵／詛咒（持續無效化）」，前排靈獸優先帶「開場無敵」避首波傷害；單靠可被無效化的「開場減傷 30%」在實戰中極易被提前清掉。",
+      });
+    }
+  }
+
+  // 10. Enemy Chi You full-team 6s Invincibility vs Continuous Dispel (Real-battle A/B verified vs 一股清流)
+  if (enemyHas((h) => h.id === "chi_you")) {
+    const continuousDispellers = myTeam.filter((h) =>
+      (h.provides || []).some((p) => ["詛咒", "破裂", "封鎖"].includes(p))
+    );
+    if (continuousDispellers.length === 0) {
+      threatPenalty += 12;
+      alerts.push({
+        level: "danger",
+        text: "🚨 敵方蚩尤提供全隊 6 秒無敵！我方缺少持續無效化（李牧詛咒／貂蟬破裂／劉備封鎖），實戰極易打不穿無敵被 11 秒反殺（一股清流實戰 A/B 驗證：上李牧 90.9 萬逆轉勝 vs 換諸葛亮 11 秒 0 殺敗北）。",
+      });
+    } else {
+      alerts.push({
+        level: "ok",
+        text: `✅ 面對敵方蚩尤全隊無敵，我方已有 ${continuousDispellers.map((h) => h.name).join("、")} 可持續扒除無敵！`,
+      });
+    }
+  }
+
+  // 11. Enemy slow high-heal tank wall (Yang Guifei + Cleopatra/Dong Zhuo) -> Zhuge Liang / Li Mu counter tip
+  if (
+    enemyHas((h) => h.id === "yang_guifei") &&
+    (enemyHas((h) => h.id === "cleopatra") || enemyHas((h) => h.id === "dong_zhuo"))
+  ) {
+    const hasLiMuOrZGL = myHas((h) => h.id === "li_mu" || h.id === "zhuge_liang");
+    if (hasLiMuOrZGL) {
+      alerts.push({
+        level: "ok",
+        text: "✅ 敵方屬高補血持久坦隊（楊貴妃＋豔后／董卓），我方已有李牧（不朽反治療）或諸葛亮（不可淨化寂靜控場），即使對方特典較高、只要缺現代紅攻爆發角，仍可下剋上磨贏（Jozilla 131 特典實戰驗證）！",
+      });
+    } else {
+      threatPenalty += 8;
+      alerts.push({
+        level: "warn",
+        text: "⚠️ 敵方有楊貴妃高補血坦陣，建議上李牧（不朽反治療）或諸葛亮（不可淨化寂靜）壓制對面回血循環。",
+      });
+    }
   }
 
   // Weighted composite 6v6 matchup score (used for verdict & swap simulation)

@@ -98,7 +98,7 @@
         "pierce_dps": true,
         "sustain": true
       },
-      "pvp_notes": "2026/12 最新登場皇帝主公：開場全隊元氣恢復20%＋不可無效化「逆流(反射3次異常)」與「忍耐(6秒分4次承傷)」，技1全體炎穿透＋麻痺＋逆流＋傷害反射70%，技3每6下普攻掛不可淨化「聖炎」比例傷＋偏執症；需留意新版「異變」(董卓/張良)會直接解除並免疫逆流。",
+      "pvp_notes": "2026/12 最新登場皇帝主公：開場全隊元氣恢復20%＋不可無效化「逆流(反射3次異常)」與「忍耐(6秒分4次承傷)」，技1全體炎穿透＋麻痺＋逆流＋傷害反射70%，技3每6下普攻掛不可淨化「聖炎」比例傷＋偏執症；需留意新版「異變」(董卓/張良)會直接解除並免疫逆流。實戰驗證：未升紅星前（如橘星 LV.95）面對 25 特典周瑜／董卓／賈詡仍易於 10~13 秒倒地，核心價值在於 0 秒穩送全隊開局增益，符文務必全穿防禦／體力盾＋補法寶＋配開場減傷/強韌或無敵靈獸。",
       "source_folder": "2026-12-01-SunQuan",
       "skills": [
         { "slot": 1, "name": "受命於天", "trigger": "主動技能", "description": "全體炎屬性穿透傷害，2.5~5秒麻痺；我軍全體 2.5~5秒逆流、2.5~5秒傷害反射70%。" },
@@ -404,7 +404,7 @@
         "pierce_dps": true,
         "sustain": true
       },
-      "pvp_notes": "蜀國雷策士（遊戲內滿技實測）：開場技4與技1皆全體施加「3.6 秒解除武裝（粉碎武器+粉碎鎧甲，可穿無敵且不可淨化）」＋「6 秒衰損 30%（疊 2 層共 +60% 易傷）」，開場再掛 6 秒極雷穿透 DOT；技2全體無效化＋6 秒不可淨化「寂靜」（可觸發杜預技2！）＋降元素抗性 50%；技3全隊回元氣 20%＋6 秒防護膜＋6 秒不可無效化霸氣。缺點是自身無保命無敵、對張良技3容易觸發反制。",
+      "pvp_notes": "蜀國雷策士（遊戲內滿技實測）：開場技4與技1皆全體施加「3.6 秒解除武裝（粉碎武器+粉碎鎧甲，可穿無敵且不可淨化）」＋「6 秒衰損 30%（疊 2 層共 +60% 易傷）」，開場再掛 6 秒極雷穿透 DOT；技2全體無效化＋6 秒不可淨化「寂靜」（可觸發杜預技2！）＋降元素抗性 50%；技3全隊回元氣 20%＋6 秒防護膜＋6 秒不可無效化霸氣。實戰對照：打低爆發高補血純坦隊（如 131 特典 Jozilla）時不可淨化寂靜壓制力極強（曾 4 打 6 轟 29.8 萬逆轉）；但打高爆發無敵隊（如 148 特典一股清流）因缺「詛咒」持續扒無敵，無法取代李牧。",
       "source_folder": "in-game-verified-2026-12",
       "skills": [
         { "slot": 1, "name": "風雷擊天", "trigger": "主動技能", "description": "敵軍全體雷傷害 7 次，3.6 秒解除武裝（粉碎武器+粉碎鎧甲，可穿無敵、不可淨化）、6 秒衰損 30%（最多重疊 2 次）。" },
@@ -472,7 +472,7 @@
         "pierce_dps": true,
         "sustain": true
       },
-      "pvp_notes": "春秋戰國闇勇將（基礎幸運 5，高壓切後＋持續無效化＋反治療）：開場技 4 對 4 敵施加 3.6 秒「詛咒（持續無效化清增益）」＋6 秒「獲得元氣減少 90%」＋4 秒 12% 最大體力「侵蝕（不可淨化比例傷）」；技 1 專打後排 4 人闇穿透＋14.4% 侵蝕＋6 秒「不朽（治療轉傷害，疊 2 層）」；技 2 闇穿透＋3.6 秒詛咒＋自身疾風。",
+      "pvp_notes": "春秋戰國闇勇將（基礎幸運 5，高壓切後＋持續無效化＋反治療）：開場技 4 對 4 敵施加 3.6 秒「詛咒（持續無效化清增益）」＋6 秒「獲得元氣減少 90%」＋4 秒 12% 最大體力「侵蝕（不可淨化比例傷）」；技 1 專打後排 4 人闇穿透＋14.4% 侵蝕＋6 秒「不朽（治療轉傷害，疊 2 層）」；技 2 闇穿透＋3.6 秒詛咒＋自身疾風。實戰 A/B 鐵證：穿 3 紅攻／暴傷符文＋LV.30 開場 1.5s 無敵闇黑玄武，面對 148 特典一股清流以「詛咒」扒除蚩尤無敵，單人轟出 909,825（佔全隊 88.4%，單擊 12.3 萬）1 打 6 殘局逆轉斬殺霸王呂布！",
       "source_folder": "in-game-verified-2026-12",
       "skills": [
         { "slot": 1, "name": "戰場的藝術家", "trigger": "主動技能", "description": "敵軍從後方最多 4 名闇穿透傷害，4 秒內最大體力 14.4% 侵蝕傷害（不可淨化）、6 秒不朽（治療轉傷害，最多疊 2 次）。" },
@@ -1423,6 +1423,99 @@
       "source_folder": "2026-01-19-monarch-class-rework",
       "skills": [
         { "slot": 4, "name": "熟成的釀造酒", "trigger": "敵人陷入中毒效果時", "description": "我軍全體氣力 +1.20~6.00%。" }
+      ]
+    },
+    {
+      "id": "da_qiao",
+      "name": "大喬",
+      "title": "吳國光弓手 大喬",
+      "rarity": "皇帝",
+      "faction": "吳",
+      "element": "光",
+      "role_class": "弓箭手",
+      "pvp_tier": "T0",
+      "luck_base": 5,
+      "provides": ["無敵"],
+      "triggers_on": [],
+      "capabilities": {
+        "opener": true,
+        "cc_immunity": false,
+        "energy_engine": true,
+        "energy_denial": false,
+        "combo_engine": false,
+        "anti_revive": false,
+        "anti_evasion": false,
+        "anti_shield": false,
+        "anti_pierce": false,
+        "pierce_dps": true,
+        "sustain": true
+      },
+      "pvp_notes": "吳國光弓箭手（實戰多次觀察：出現於 146 特典萌萌小錦與 148 特典一股清流隊伍）：高頻光屬性全體音律爆發（10~27 秒可打出 8.3 萬~14.7 萬傷害）並具護盾／輔助功能，常與周瑜、妲己、黃忠、賈詡搭配形成開局高壓爆發。",
+      "source_folder": "real-battle-observed-2026-12",
+      "skills": [
+        { "slot": 1, "name": "音律光矢（實戰觀察）", "trigger": "主動技能", "description": "高頻全體光屬性範圍爆發傷害並附帶團隊輔助效果（待補遊戲內完整圖鑑文字）。" }
+      ]
+    },
+    {
+      "id": "jia_xu",
+      "name": "賈詡",
+      "title": "魏國闇策士 貫徹的賈詡",
+      "rarity": "改版/一般",
+      "faction": "魏",
+      "element": "闇",
+      "role_class": "策士",
+      "pvp_tier": "T0",
+      "luck_base": 4,
+      "provides": ["混沌"],
+      "triggers_on": [],
+      "capabilities": {
+        "opener": true,
+        "cc_immunity": false,
+        "energy_engine": false,
+        "energy_denial": true,
+        "combo_engine": false,
+        "anti_revive": false,
+        "anti_evasion": false,
+        "anti_shield": false,
+        "anti_pierce": false,
+        "pierce_dps": true,
+        "sustain": false
+      },
+      "pvp_notes": "魏國高爆闇策士（實戰觀察：148 特典一股清流核心主C）：即使僅藍星+5 穿 3 紫攻符，實戰 11 秒即可轟出 512,893（4.66 萬 DPS）並附帶混沌控場，開局爆發極為致命，必須靠開場無敵或李牧後排切殺壓制。",
+      "source_folder": "real-battle-observed-2026-12",
+      "skills": [
+        { "slot": 1, "name": "闇策核爆／混沌（實戰觀察）", "trigger": "主動／被動技能", "description": "高倍率闇屬性範圍傷害並施加混沌異常（待補遊戲內完整圖鑑文字）。" }
+      ]
+    },
+    {
+      "id": "yang_guifei",
+      "name": "楊貴妃",
+      "title": "木策士奶媽 楊貴妃",
+      "rarity": "皇帝",
+      "faction": "異族",
+      "element": "木",
+      "role_class": "策士",
+      "pvp_tier": "T1",
+      "luck_base": 4,
+      "provides": ["無敵"],
+      "triggers_on": [],
+      "capabilities": {
+        "opener": false,
+        "cc_immunity": true,
+        "energy_engine": true,
+        "energy_denial": false,
+        "combo_engine": false,
+        "anti_revive": false,
+        "anti_evasion": false,
+        "anti_shield": false,
+        "anti_pierce": false,
+        "pierce_dps": false,
+        "sustain": true
+      },
+      "pvp_notes": "高治療續航型木策士（實戰多次觀察：PopoDoo 114特典、Jozilla 131特典皆使用）：擅長團隊補血（照料花園）與淨化拖長戰局，但極度懼怕「不朽（李牧／姜維／西王母）」反治療與「不可淨化寂靜（諸葛亮）」。",
+      "source_folder": "real-battle-observed-2026-12",
+      "skills": [
+        { "slot": 1, "name": "照料花園（實戰觀察）", "trigger": "主動技能", "description": "我軍全體高額治療與淨化輔助（待補遊戲內完整圖鑑文字）。" }
       ]
     }
   ]
