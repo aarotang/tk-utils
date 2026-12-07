@@ -446,11 +446,11 @@
       "name": "疾風",
       "type": "buff",
       "dispellability": "可被遲緩/封鎖解除",
-      "description": "大幅提升行動／攻速節奏（杜預、伏羲、孫尚香、祝融夫人、呂玲綺等擁有）。2026/10 修正後可正常被遲緩與封鎖解除。",
-      "tags": ["攻速增益", "加速"],
-      "counters": [],
-      "countered_by": ["遲緩", "封鎖"],
-      "source_folder": "2026-10-12-Emperor-rework-Daji-FuXi-ZhangLiang"
+      "description": "遊戲內實錄定義（貞德、杜預、伏羲、孫尚香、李牧、靈獸固有/覺醒擁有）：大幅提升武將迴避率，完全閃避所有攻擊。2026/10 修正後可正常被遲緩與封鎖解除。",
+      "tags": ["完全閃避", "迴避增益", "PvP核心"],
+      "counters": ["一般攻擊與無必中技能"],
+      "countered_by": ["遲緩", "封鎖", "詛咒", "破裂"],
+      "source_folder": "in-game-verified-2026-12"
     },
     {
       "id": "energy_drain",
@@ -692,6 +692,39 @@
       "tags": ["內鬨", "不可淨化"],
       "counters": ["高爆發隊友互毆"],
       "countered_by": ["金剛不壞", "鐵塊"],
+      "source_folder": "in-game-verified-2026-12"
+    },
+    {
+      "id": "grace",
+      "name": "恩寵",
+      "type": "buff",
+      "dispellability": "不可無效化",
+      "description": "遊戲內實錄定義（貞德技 4 天上守護、3★ 靈獸頓悟覺醒初始固有能力 2~3 秒）：元氣減少、耗盡、吸收賦予解除及免疫效果。無法透過無效化來解決。極度剋制周瑜、杜預、劉備、夏侯淵、克利奧帕特拉、武神關羽與董卓的降氣／抽氣鏈！",
+      "tags": ["免疫降氣", "免抽氣", "不可無效化", "PvP核心"],
+      "counters": ["元氣耗盡 / 降元氣", "徵收", "周瑜吸氣", "杜預降氣100%", "劉備降氣100%"],
+      "countered_by": ["封鎖"],
+      "source_folder": "in-game-verified-2026-12"
+    },
+    {
+      "id": "sanctify",
+      "name": "聖域化",
+      "type": "cc",
+      "dispellability": "不可淨化",
+      "description": "遊戲內實錄定義（貞德技 1、技 2）：對目標造成麻痺效果，無法透過淨化來解決。",
+      "tags": ["麻痺", "不可淨化"],
+      "counters": ["淨化"],
+      "countered_by": ["金剛不壞", "鐵塊", "沙漠的保護"],
+      "source_folder": "in-game-verified-2026-12"
+    },
+    {
+      "id": "excessive_bleeding",
+      "name": "失血過多",
+      "type": "debuff",
+      "dispellability": "不可淨化",
+      "description": "遊戲內實錄定義（貞德技 1）：持續向對手造成物理穿透傷害，無法透過淨化解除。",
+      "tags": ["穿透DOT", "不可淨化"],
+      "counters": ["無敵", "忍耐"],
+      "countered_by": ["穿透傷害減少100%", "金剛不壞"],
       "source_folder": "in-game-verified-2026-12"
     }
   ]

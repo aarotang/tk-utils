@@ -256,6 +256,11 @@ const ENEMY_PRESETS = [
     name: "🛡️ 實戰 131特典純坦磨血（Jozilla）",
     hero_ids: ["zhang_liao_subjugator", "guan_yu_god", "zhou_yu", "yang_guifei", "cleopatra", "dong_zhuo"],
   },
+  {
+    id: "enemy-real-bb",
+    name: "⚠️ 實戰 80特典周瑜董卓控殺陷阱（-BB-）",
+    hero_ids: ["guan_yu_god", "du_yu", "dong_zhuo", "meng_huo", "zhou_yu", "zhuge_liang"],
+  },
 ];
 
 const state = {
@@ -1689,6 +1694,16 @@ function evaluateTeamVsTeam(myTeam, enemyTeam) {
         text: "⚠️ 敵方有楊貴妃高補血坦陣，建議上李牧（不朽反治療）或諸葛亮（不可淨化寂靜）壓制對面回血循環。",
       });
     }
+  }
+
+  // 12. Enemy Zhou Yu (Abyss) + Dong Zhuo (Mutation) trap counter vs Sun Quan / Invincible teams (Real-battle verified vs -BB- 80 perks)
+  if (enemyHas((h) => h.id === "zhou_yu") && enemyHas((h) => h.id === "dong_zhuo")) {
+    const hasSunQuan = myHas((h) => h.id === "sun_quan");
+    threatPenalty += hasSunQuan ? 12 : 7;
+    alerts.push({
+      level: "danger",
+      text: "🚨 敵方「周瑜（深淵）＋董卓（異變）」是孫權逆流與開場減傷／無敵隊的頭號越級天敵！實戰驗證（vs -BB-）即使對手僅 80 特典且杜預 0 符文裸奔，只要搶走 0 秒先手就能 12 秒 6-0 鎖死全場；務必靠高幸運／靈獸頓悟『開場恩寵（不可無效化免疫降氣/吸氣）』或『開場疾風』搶回先手！",
+    });
   }
 
   // Weighted composite 6v6 matchup score (used for verdict & swap simulation)
