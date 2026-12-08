@@ -187,6 +187,7 @@ const TIER_RANK = { T0: 0, T1: 1, T2: 2 };
 const ROSTER_STORAGE_KEY = "tk_utils_roster_v1";
 const VS_MY_STORAGE_KEY = "tk_utils_vs_my_v1";
 const ACTIVE_ACCOUNT_STORAGE_KEY = "tk_utils_active_account_v1";
+const VS_QW_MODE_STORAGE_KEY = "tk_utils_qw_mode_v1";
 
 const ACCOUNT_PROFILES = [
   {
@@ -225,20 +226,51 @@ const PERK_TIERS = [
 const BLITZ_QUICK_GROUPS = [
   {
     key: "danger",
-    label: "🔴 紅燈天敵（看到優先點！）",
+    label: "🔴 紅燈天敵（優先點！）",
     ids: ["zhou_yu", "dong_zhuo", "sima_yi", "cleopatra", "xi_shi", "liu_bei", "daji", "jiang_wei", "xiahou_yuan"],
   },
   {
     key: "burst",
     label: "🟠 核心威脅／爆發",
-    ids: ["du_yu", "chi_you", "huang_zhong", "fu_xi", "da_qiao", "jia_xu", "sun_quan", "zhang_liang", "cao_cao"],
+    ids: ["du_yu", "chi_you", "huang_zhong", "fu_xi", "da_qiao", "jia_xu", "sun_quan", "zhang_liang", "cao_cao", "li_mu"],
   },
   {
     key: "common",
-    label: "🟢 常見前排／好打舊將／奶媽",
-    ids: ["guan_yu_god", "zhang_liao_subjugator", "lu_bu_overlord", "yang_guifei", "meng_huo", "zhuge_liang", "zhang_fei", "sun_jian"],
+    label: "🟢 常見前排／輔助／奶媽",
+    ids: ["guan_yu_god", "zhang_liao_subjugator", "lu_bu_overlord", "yang_guifei", "meng_huo", "zhuge_liang", "zhang_fei", "sun_jian", "wang_zhaojun", "diao_chan"],
   },
 ];
+
+const QW_CLASS_ORDER = [
+  { key: "猛將", label: "🛡️ 猛將" },
+  { key: "勇將", label: "⚔️ 勇將" },
+  { key: "主公", label: "👑 主公" },
+  { key: "弓手", label: "🏹 弓手" },
+  { key: "策士", label: "📜 策士" },
+];
+
+const QW_FACTION_ORDER = [
+  { key: "魏", label: "🔵 魏國", match: (f) => f === "魏" },
+  { key: "吳", label: "🔴 吳國", match: (f) => f === "吳" },
+  { key: "蜀", label: "🟢 蜀國", match: (f) => f === "蜀" },
+  { key: "漢朝", label: "🏛️ 漢朝", match: (f) => f === "漢朝" },
+  { key: "楚漢爭霸", label: "⚔️ 楚漢爭霸", match: (f) => f === "楚漢爭霸" },
+  { key: "春秋戰國", label: "📜 春秋戰國", match: (f) => f === "春秋戰國" },
+  { key: "神話", label: "✨ 神話", match: (f) => f === "神話" },
+  { key: "異族", label: "🐾 異族", match: (f) => f === "異族" },
+  { key: "活動＆多國籍", label: "🌍 活動＆多國籍", match: (f) => f === "活動朝" || f === "多國籍" },
+];
+
+function normalizeHeroClass(cls) {
+  return cls === "弓箭手" ? "弓手" : cls || "其他";
+}
+
+function getHeroThreatKey(heroId) {
+  for (const grp of BLITZ_QUICK_GROUPS) {
+    if (grp.ids.includes(heroId)) return grp.key;
+  }
+  return "other";
+}
 
 const DEFAULT_OWNED_IDS = [
   "sun_jian",
@@ -357,6 +389,7 @@ const state = {
   vsTimerHandle: null,
   vsTarget: "enemy",
   vsRosterOnly: true,
+  vsQuickWallMode: "class",
 };
 
 const AVATAR_IDS = new Set([
@@ -2553,32 +2586,112 @@ function renderBlitzQuickWall() {
   const activeIds = isMy ? state.vsMyIds : getActiveEnemySlot().ids;
   const activeSet = new Set(activeIds);
   const full = activeIds.length >= TEAM_SIZE;
+  const mode = state.vsQuickWallMode || "class";
+  const query = (document.getElementById("vs-qw-search")?.value || "").trim().toLowerCase();
+
+  document.querySelectorAll("#vs-qw-group-modes [data-qw-mode]").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.qwMode === mode);
+  });
 
   if (titleEl) {
     titleEl.textContent = isMy
-      ? `🎯 一鍵連點牆（目前編輯：🛡️ 我方 6 人 ${activeIds.length}/6）`
-      : `🎯 豪傑常見敵將一鍵連點牆（目前輸入：🔥 對手 ${state.vsActiveEnemyIdx + 1}・${activeIds.length}/6）`;
+      ? `🎯 全 ${state.heroes.length} 武將一鍵連點牆（目前編輯：🛡️ 我方 6 人・${activeIds.length}/6）`
+      : `🎯 全 ${state.heroes.length} 武將一鍵連點牆（目前輸入：🔥 對手 ${state.vsActiveEnemyIdx + 1}・${activeIds.length}/6）`;
   }
 
-  wall.innerHTML = BLITZ_QUICK_GROUPS.map((grp) => {
-    const btns = grp.ids
-      .map((id) => state.heroMap.get(id))
-      .filter(Boolean)
-      .map((h) => {
-        const sel = activeSet.has(h.id);
-        return `<button class="qw-btn qw-${grp.key} ${sel ? "selected" : ""}" data-qw-id="${h.id}" ${!sel && full ? "disabled" : ""}>${renderHeroAvatarHtml(h, "xs")}<span>${sel ? "✓ " : ""}${escapeHtml(h.name)}</span></button>`;
-      })
-      .join("");
-    return `
-      <div class="qw-row">
-        <span class="qw-label">${grp.label}</span>
-        <div class="qw-btns">${btns}</div>
-      </div>
-    `;
-  }).join("");
+  const threatRank = { danger: 0, burst: 1, common: 2, other: 3 };
+  const sortHeroes = (list) =>
+    [...list].sort((a, b) => {
+      if (isMy) {
+        const sa = state.starredIds.has(a.id) ? 0 : state.ownedIds.has(a.id) ? 1 : 2;
+        const sb = state.starredIds.has(b.id) ? 0 : state.ownedIds.has(b.id) ? 1 : 2;
+        if (sa !== sb) return sa - sb;
+      }
+      const ta = threatRank[getHeroThreatKey(a.id)] ?? 9;
+      const tb = threatRank[getHeroThreatKey(b.id)] ?? 9;
+      if (ta !== tb) return ta - tb;
+      return (TIER_RANK[a.pvp_tier] ?? 9) - (TIER_RANK[b.pvp_tier] ?? 9);
+    });
+
+  const matchesQuery = (h) => {
+    if (!query) return true;
+    const hay = `${h.name} ${h.faction} ${h.role_class} ${h.element} ${(h.provides || []).join(" ")}`.toLowerCase();
+    return hay.includes(query);
+  };
+
+  let rows = [];
+  if (mode === "threat") {
+    const groupedIds = new Set();
+    for (const grp of BLITZ_QUICK_GROUPS) {
+      grp.ids.forEach((id) => groupedIds.add(id));
+      const heroes = grp.ids
+        .map((id) => state.heroMap.get(id))
+        .filter((h) => h && matchesQuery(h));
+      rows.push({ label: `${grp.label} (${heroes.length})`, heroes });
+    }
+    const others = sortHeroes(state.heroes.filter((h) => !groupedIds.has(h.id) && matchesQuery(h)));
+    rows.push({ label: `⚪ 其他武將 (${others.length})`, heroes: others });
+  } else if (mode === "faction") {
+    const matchedIds = new Set();
+    for (const fg of QW_FACTION_ORDER) {
+      const heroes = sortHeroes(
+        state.heroes.filter((h) => {
+          if (!fg.match(h.faction)) return false;
+          matchedIds.add(h.id);
+          return matchesQuery(h);
+        })
+      );
+      rows.push({ label: `${fg.label} (${heroes.length})`, heroes });
+    }
+    const rest = sortHeroes(state.heroes.filter((h) => !matchedIds.has(h.id) && matchesQuery(h)));
+    if (rest.length > 0) {
+      rows.push({ label: `⚪ 其他 (${rest.length})`, heroes: rest });
+    }
+  } else {
+    // Default: "class" — 5 crisp rows matching battle formation (猛將 / 勇將 / 主公 / 弓手 / 策士)
+    for (const cg of QW_CLASS_ORDER) {
+      const heroes = sortHeroes(
+        state.heroes.filter((h) => normalizeHeroClass(h.role_class) === cg.key && matchesQuery(h))
+      );
+      rows.push({ label: `${cg.label} (${heroes.length})`, heroes });
+    }
+  }
+
+  rows = rows.filter((r) => r.heroes.length > 0);
+  wall.className = `quick-wall mode-${mode}`;
+
+  if (rows.length === 0) {
+    wall.innerHTML = `<div class="hint">找不到符合「${escapeHtml(query)}」的武將。</div>`;
+    return;
+  }
+
+  wall.innerHTML = rows
+    .map((row) => {
+      const btns = row.heroes
+        .map((h) => {
+          const sel = activeSet.has(h.id);
+          const threatKey = getHeroThreatKey(h.id);
+          const starPrefix = !sel && isMy && state.starredIds.has(h.id) ? "⭐" : "";
+          return `<button class="qw-btn qw-${threatKey} ${sel ? "selected" : ""}" data-qw-id="${h.id}" title="${escapeHtml(`${h.name}｜${h.faction}·${h.role_class}·${h.pvp_tier}·🍀${h.luck_base}`)}" ${!sel && full ? "disabled" : ""}>${renderHeroAvatarHtml(h, "xs")}<span>${sel ? "✓ " : starPrefix}${escapeHtml(h.name)}</span></button>`;
+        })
+        .join("");
+      return `
+        <div class="qw-row">
+          <span class="qw-label">${escapeHtml(row.label)}</span>
+          <div class="qw-btns">${btns}</div>
+        </div>
+      `;
+    })
+    .join("");
 
   wall.querySelectorAll("[data-qw-id]").forEach((btn) => {
-    btn.addEventListener("click", () => toggleVersusHero(btn.dataset.qwId));
+    btn.addEventListener("click", () => {
+      const searchEl = document.getElementById("vs-qw-search");
+      if (searchEl && searchEl.value) {
+        searchEl.value = "";
+      }
+      toggleVersusHero(btn.dataset.qwId);
+    });
   });
 }
 
@@ -2669,81 +2782,7 @@ function setVersusTarget(side) {
   document.querySelectorAll("[data-vs-target]").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.vsTarget === side);
   });
-  const heading = document.getElementById("vs-picker-heading");
-  if (heading) {
-    heading.textContent =
-      side === "my"
-        ? "完整 48 武將搜尋加入：🛡️ 我方 6 人"
-        : `完整 48 武將搜尋加入：🔥 敵方（對手 ${state.vsActiveEnemyIdx + 1}）`;
-  }
   renderBlitzQuickWall();
-  renderVersusPicker();
-}
-
-function renderVersusPicker() {
-  const container = document.getElementById("vs-picker-list");
-  if (!container) return;
-
-  const query = (document.getElementById("vs-picker-search")?.value || "").trim().toLowerCase();
-  const faction = document.getElementById("vs-picker-faction")?.value || "";
-  const roleClass = document.getElementById("vs-picker-class")?.value || "";
-  const isMy = state.vsTarget === "my";
-  const activeIds = isMy ? state.vsMyIds : state.vsEnemyIds;
-  const activeSet = new Set(activeIds);
-  const full = activeIds.length >= TEAM_SIZE;
-
-  const filtered = state.heroes
-    .filter((h) => {
-      if (isMy && state.vsRosterOnly && state.ownedIds.size > 0 && !state.ownedIds.has(h.id)) {
-        return false;
-      }
-      if (faction && h.faction !== faction) return false;
-      if (roleClass && h.role_class !== roleClass) return false;
-      if (query) {
-        const hay = `${h.name} ${h.faction} ${h.element} ${h.role_class} ${(h.provides || []).join(" ")}`.toLowerCase();
-        if (!hay.includes(query)) return false;
-      }
-      return true;
-    })
-    .sort((a, b) => {
-      if (isMy) {
-        const sa = state.starredIds.has(a.id) ? 0 : state.ownedIds.has(a.id) ? 1 : 2;
-        const sb = state.starredIds.has(b.id) ? 0 : state.ownedIds.has(b.id) ? 1 : 2;
-        if (sa !== sb) return sa - sb;
-      }
-      return (TIER_RANK[a.pvp_tier] ?? 9) - (TIER_RANK[b.pvp_tier] ?? 9);
-    });
-
-  container.innerHTML = "";
-  if (filtered.length === 0) {
-    container.innerHTML = `<div class="hint">找不到符合條件的武將。</div>`;
-    return;
-  }
-
-  for (const hero of filtered) {
-    const inSide = activeSet.has(hero.id);
-    const item = document.createElement("div");
-    item.className = `picker-item ${inSide ? "selected" : ""}`;
-    item.innerHTML = `
-      <div class="picker-info picker-info-row">
-        ${renderHeroAvatarHtml(hero, "sm")}
-        <div class="picker-text">
-          <div class="picker-name">
-            <span>${isMy && state.starredIds.has(hero.id) ? "⭐ " : ""}${escapeHtml(hero.name)}</span>
-            <span class="tag tier-${hero.pvp_tier}">${hero.pvp_tier}</span>
-            <span class="tag">🍀${hero.luck_base}</span>
-          </div>
-          <div class="picker-sub">${escapeHtml(hero.faction)} · ${escapeHtml(hero.role_class)}${hero.provides?.length ? " ｜ " + escapeHtml(hero.provides.slice(0, 2).join("、")) : ""}</div>
-        </div>
-      </div>
-      <button class="action-btn" ${!inSide && full ? "disabled" : ""}>${inSide ? "移出" : isMy ? "＋我方" : "＋敵方"}</button>
-    `;
-    item.querySelector(".picker-info").addEventListener("click", () => openHeroModal(hero.id));
-    item.querySelector(".action-btn").addEventListener("click", () => {
-      toggleVersusHero(hero.id);
-    });
-    container.appendChild(item);
-  }
 }
 
 function renderVersusReport() {
@@ -2932,18 +2971,10 @@ function renderVersus() {
   if (activeEnemyLabel) {
     activeEnemyLabel.textContent = `對手 ${state.vsActiveEnemyIdx + 1}`;
   }
-  const heading = document.getElementById("vs-picker-heading");
-  if (heading) {
-    heading.textContent =
-      state.vsTarget === "my"
-        ? "完整 48 武將搜尋加入：🛡️ 我方 6 人"
-        : `完整 48 武將搜尋加入：🔥 敵方（對手 ${state.vsActiveEnemyIdx + 1}）`;
-  }
   renderBlitzBoard();
   renderBlitzQuickWall();
   renderVersusSlots("my");
   renderVersusSlots("enemy");
-  renderVersusPicker();
   renderVersusReport();
 }
 
@@ -2963,7 +2994,7 @@ function switchTab(tabName) {
 
 function populateFactionSelects() {
   const factions = [...new Set(state.heroes.map((h) => h.faction))];
-  for (const id of ["picker-faction", "hero-faction-filter", "vs-picker-faction"]) {
+  for (const id of ["picker-faction", "hero-faction-filter"]) {
     const sel = document.getElementById(id);
     if (!sel) continue;
     for (const f of factions) {
@@ -3093,10 +3124,18 @@ function bindEvents() {
     syncActiveEnemyIds();
     renderVersus();
   });
-  for (const id of ["vs-picker-search", "vs-picker-faction", "vs-picker-class"]) {
-    document.getElementById(id).addEventListener("input", renderVersusPicker);
-    document.getElementById(id).addEventListener("change", renderVersusPicker);
-  }
+  document.querySelectorAll("#vs-qw-group-modes [data-qw-mode]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.vsQuickWallMode = btn.dataset.qwMode;
+      try {
+        localStorage.setItem(VS_QW_MODE_STORAGE_KEY, state.vsQuickWallMode);
+      } catch (_) {
+        // ignore
+      }
+      renderBlitzQuickWall();
+    });
+  });
+  document.getElementById("vs-qw-search").addEventListener("input", renderBlitzQuickWall);
 
   for (const id of ["picker-search", "picker-faction", "picker-class"]) {
     document.getElementById(id).addEventListener("input", renderPicker);
@@ -3203,6 +3242,10 @@ async function init() {
       const savedAcct = localStorage.getItem(ACTIVE_ACCOUNT_STORAGE_KEY);
       if (savedAcct && ACCOUNT_PROFILES.some((p) => p.id === savedAcct)) {
         state.activeAccountId = savedAcct;
+      }
+      const savedQwMode = localStorage.getItem(VS_QW_MODE_STORAGE_KEY);
+      if (savedQwMode && ["class", "threat", "faction"].includes(savedQwMode)) {
+        state.vsQuickWallMode = savedQwMode;
       }
     } catch (_) {
       // ignore
