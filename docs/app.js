@@ -186,6 +186,34 @@ const SKILL_COUNTER_RULES = [
 const TIER_RANK = { T0: 0, T1: 1, T2: 2 };
 const ROSTER_STORAGE_KEY = "tk_utils_roster_v1";
 const VS_MY_STORAGE_KEY = "tk_utils_vs_my_v1";
+const ACTIVE_ACCOUNT_STORAGE_KEY = "tk_utils_active_account_v1";
+
+const ACCOUNT_PROFILES = [
+  {
+    id: "long_zhi_qi",
+    label: "🐉 龍之旗",
+    title: "本尊：龍之旗（預設主力陣容與武將庫）",
+    defaultMyIds: ["sun_jian", "zhang_fei", "li_mu", "du_yu", "sun_quan", "wang_zhaojun"],
+    defaultOwnedIds: null, // uses DEFAULT_OWNED_IDS
+    defaultStarredIds: null, // uses DEFAULT_STARRED_IDS
+  },
+  {
+    id: "shi_guang",
+    label: "⏳ 時光一如继往",
+    title: "小號：時光一如继往（獨立我方 6 人與武將庫存檔）",
+    defaultMyIds: ["guan_yu_god", "lu_bu_overlord", "du_yu", "meng_huo", "xi_shi", "zhou_yu"],
+    defaultOwnedIds: ["guan_yu_god", "lu_bu_overlord", "du_yu", "meng_huo", "xi_shi", "zhou_yu"],
+    defaultStarredIds: ["xi_shi", "zhou_yu", "du_yu", "meng_huo"],
+  },
+  {
+    id: "account_3",
+    label: "🎮 帳號 3",
+    title: "自訂第三組帳號（獨立我方 6 人與武將庫存檔）",
+    defaultMyIds: [],
+    defaultOwnedIds: [],
+    defaultStarredIds: [],
+  },
+];
 
 const PERK_TIERS = [
   { key: "low", label: "🟢低<50", title: "低特典(<50) 或多紫符/藍星", delta: 18 },
@@ -310,6 +338,7 @@ const state = {
   onlyOwned: false,
   heroOwnedOnly: false,
   // 6v6 Versus Analyzer & 60s Blitz 3-Opponent state
+  activeAccountId: "long_zhi_qi",
   vsMyIds: [],
   vsEnemyIds: [],
   vsEnemies: [
@@ -744,22 +773,91 @@ function detectTeamSynergies(team) {
   return synergies;
 }
 
+const OLD_GEN_FRONTLINER_IDS = new Set([
+  "guan_yu_god",
+  "lu_bu_overlord",
+  "zhang_liao_subjugator",
+  "gan_ning_dom",
+  "bai_qi_slaughter",
+]);
+
+const INSTANT_ENERGY_OPENER_IDS = new Set(["sun_quan", "liu_bei", "sun_jian", "sun_wu"]);
+
 function analyzeTeam(team) {
   const coverage = {};
-  let score = 0;
+  let rawCapPts = 0;
 
   for (const cap of CAPABILITIES) {
     const holders = team.filter((h) => Boolean(h.capabilities?.[cap.key]));
     coverage[cap.key] = holders;
-    if (holders.length > 0) score += cap.weight;
+    if (holders.length > 0) rawCapPts += cap.weight;
   }
-
-  const antiPierceHolders = team.filter((h) => h.capabilities?.anti_pierce);
-  if (antiPierceHolders.length > 0) score = Math.min(100, score + 4);
-  if (team.length < TEAM_SIZE) score = Math.round((score * team.length) / TEAM_SIZE);
 
   const totalLuck = team.reduce((sum, h) => sum + (h.luck_base || 0), 0);
   const synergies = detectTeamSynergies(team);
+  const antiPierceHolders = team.filter((h) => h.capabilities?.anti_pierce);
+  const oldGenFrontliners = team.filter((h) => OLD_GEN_FRONTLINER_IDS.has(h.id));
+  const comboHolders = team.filter((h) => h.capabilities?.combo_engine);
+  const instantOpeners = team.filter((h) => INSTANT_ENERGY_OPENER_IDS.has(h.id));
+
+  // 1. Tactical Coverage (max 42 pts)
+  const capScore = Math.round(rawCapPts * 0.42);
+
+  // 2. Hero Generation & Tier Quality (max 30 pts -> 5.0 per modern T0 Emperor)
+  let qualityRaw = 0;
+  for (const h of team) {
+    const isOldGen = OLD_GEN_FRONTLINER_IDS.has(h.id);
+    const isModernRarity = ["皇帝", "活動", "神話"].includes(h.rarity);
+    if (isOldGen) qualityRaw += 2.3;
+    else if (h.pvp_tier === "T0" && isModernRarity) qualityRaw += 5.0;
+    else if (h.pvp_tier === "T0") qualityRaw += 4.2;
+    else if (h.pvp_tier === "T1" && isModernRarity) qualityRaw += 3.8;
+    else if (h.pvp_tier === "T1") qualityRaw += 2.6;
+    else qualityRaw += 1.2;
+  }
+  const qualityScore = Math.min(30, Math.round(qualityRaw));
+
+  // 3. Base Luck / First-Strike Advantage (max 12 pts)
+  const luckScore = team.length > 0 ? Math.max(0, Math.min(12, Math.round((totalLuck - 19) * 1.15))) : 0;
+
+  // 4. Core Meta Depth Bonus (max 16 pts: Anti-Pierce + 0s Energy Opener + Synergies)
+  let bonusScore = 0;
+  if (antiPierceHolders.length >= 2) bonusScore += 8;
+  else if (antiPierceHolders.length === 1) bonusScore += 4;
+  if (instantOpeners.length >= 2) bonusScore += 5;
+  else if (instantOpeners.length === 1) bonusScore += 3;
+  bonusScore += Math.min(4, Math.round(synergies.length * 1.2));
+  bonusScore = Math.min(16, bonusScore);
+
+  // 5. Real-Battle Structural Penalties (keeps early-gen / overlapping teams clearly separated!)
+  let penalty = 0;
+  if (oldGenFrontliners.length > 0) {
+    penalty += oldGenFrontliners.length * 4;
+  }
+  if (comboHolders.length >= 2 && team.length >= 5) {
+    penalty += 4;
+  }
+  if (instantOpeners.length === 0 && team.length >= 5) {
+    penalty += 4;
+  }
+  // True anti-revive check: Lu Bu's 36% execute is far weaker than Zhang Fei's AoE Annihilate
+  const hasTrueAnnihilate = team.some((h) => (h.provides || []).includes("湮滅"));
+  if (coverage.anti_revive.length > 0 && !hasTrueAnnihilate && team.length >= 5) {
+    penalty += 2;
+  }
+
+  let score = Math.max(0, Math.min(100, capScore + qualityScore + luckScore + bonusScore - penalty));
+  if (team.length < TEAM_SIZE) {
+    score = Math.round((score * team.length) / TEAM_SIZE);
+  }
+
+  const scoreBreakdown = {
+    capScore,
+    qualityScore,
+    luckScore,
+    bonusScore,
+    penalty,
+  };
 
   const warnings = [];
   if (team.length === 0) {
@@ -767,6 +865,21 @@ function analyzeTeam(team) {
   } else {
     if (team.length < TEAM_SIZE) {
       warnings.push(`隊伍還差 ${TEAM_SIZE - team.length} 位武將（一隊需 6 人），可參考下方「智慧補位推薦」。`);
+    }
+    if (oldGenFrontliners.length > 0) {
+      warnings.push(
+        `前排包含 ${oldGenFrontliners.length} 位早期世代皇帝前排（${oldGenFrontliners.map((h) => h.name).join("、")}），雖為皇帝級但機制年代較舊，面對新世代 T0 皇帝前排（如張飛、孫堅）實戰易被速穿（世代扣分 -${oldGenFrontliners.length * 4}）。`
+      );
+    }
+    if (comboHolders.length >= 2 && team.length >= 5) {
+      warnings.push(
+        `雙連擊引擎重疊（${comboHolders.map((h) => h.name).join("＋")} 都提供不可無效化連擊 100%），佔用一個珍貴席位，建議將其中 1 位換成 0 秒回氣或保隊核心（重疊扣分 -4）。`
+      );
+    }
+    if (instantOpeners.length === 0 && team.length >= 5) {
+      warnings.push(
+        "缺少「0 秒全隊立刻回氣 20%」點火引擎（如孫權、劉備、孫堅、孫武），搶開第一輪大招的節奏會明顯慢半拍（扣分 -4）。"
+      );
     }
     if (coverage.cc_immunity.length === 0) {
       warnings.push("缺少全隊免控／保護（如張飛金剛不壞、孫堅鐵塊、克利奧帕特拉沙漠的保護、夏侯淵狂暴化），遇到先手控場容易被控到死。");
@@ -781,14 +894,14 @@ function analyzeTeam(team) {
       warnings.push("缺少反迴避／清增益手段（如劉備封鎖、貂蟬破裂、李牧詛咒、伏羲遲緩），面對夏侯淵／姜維高迴避隊命中率會大幅下降。");
     }
     if (antiPierceHolders.length === 0 && team.length >= 4) {
-      warnings.push("隊伍沒有「穿透傷害減少 100%」（劉備或王昭君），當前版本穿透技能極多，中後期承傷壓力會較大。");
+      warnings.push("隊伍沒有「穿透傷害減少 100%」（劉備、西施或王昭君），當前版本穿透技能極多，中後期承傷壓力會較大。");
     }
     if (!team.some((h) => h.role_class === "猛將") && team.length >= 4) {
       warnings.push("隊伍中沒有「猛將」前排（猛將額外提供 +2 幸運先手且負責吃傷／控場）。");
     }
   }
 
-  return { score, totalLuck, coverage, synergies, warnings, antiPierceHolders };
+  return { score, scoreBreakdown, totalLuck, coverage, synergies, warnings, antiPierceHolders };
 }
 
 function getRecommendations(team, analysis) {
@@ -978,10 +1091,17 @@ function renderAnalysis(team, analysis) {
     .map(([k, v]) => `${k}×${v}`)
     .join(" / ") || "尚無";
 
+  const bd = analysis.scoreBreakdown;
+  const bdChip =
+    team.length > 0 && bd
+      ? `<span class="stat-chip" title="滿分100＝戰術覆蓋42＋世代品質30＋先手幸運12＋核心深度16－結構扣分">📊 評分拆解：覆蓋${bd.capScore} · 世代${bd.qualityScore} · 幸運${bd.luckScore} · 深度+${bd.bonusScore}${bd.penalty > 0 ? ` · <strong style="color:var(--red);">扣分-${bd.penalty}</strong>` : ""}</span>`
+      : "";
+
   document.getElementById("team-meta-stats").innerHTML = `
     <span class="stat-chip" title="依官方幸運公式加總（稀有度+突破極限+職業）">🍀 基礎幸運總和：<strong>${analysis.totalLuck}</strong></span>
     <span class="stat-chip">👥 職業配置：${escapeHtml(roleSummary)}</span>
     <span class="stat-chip">🛡️ 抗穿透 100%：${analysis.antiPierceHolders.length ? escapeHtml(analysis.antiPierceHolders.map((h) => h.name).join("、")) : "無"}</span>
+    ${bdChip}
   `;
 
   const capGrid = document.getElementById("capability-grid");
@@ -1326,12 +1446,25 @@ function closeModal() {
   document.getElementById("hero-modal").classList.add("hidden");
 }
 
-/* ===== MY ROSTER (localStorage Persistence & Manager Modal) ===== */
+/* ===== MY ROSTER & MULTI-ACCOUNT PROFILES (localStorage Persistence) ===== */
+
+function getAccountProfile(accountId = state.activeAccountId) {
+  return ACCOUNT_PROFILES.find((p) => p.id === accountId) || ACCOUNT_PROFILES[0];
+}
+
+function getRosterStorageKey(accountId = state.activeAccountId) {
+  return accountId === "long_zhi_qi" ? ROSTER_STORAGE_KEY : `tk_utils_roster_${accountId}_v1`;
+}
+
+function getVsMyStorageKey(accountId = state.activeAccountId) {
+  return accountId === "long_zhi_qi" ? VS_MY_STORAGE_KEY : `tk_utils_vs_my_${accountId}_v1`;
+}
 
 function loadRoster() {
+  const profile = getAccountProfile();
   let loaded = false;
   try {
-    const raw = localStorage.getItem(ROSTER_STORAGE_KEY);
+    const raw = localStorage.getItem(getRosterStorageKey(profile.id));
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed.owned)) {
@@ -1351,8 +1484,10 @@ function loadRoster() {
   }
 
   if (!loaded) {
-    state.ownedIds = new Set(DEFAULT_OWNED_IDS.filter((id) => state.heroMap.has(id)));
-    state.starredIds = new Set(DEFAULT_STARRED_IDS.filter((id) => state.heroMap.has(id)));
+    const defOwned = profile.defaultOwnedIds ?? DEFAULT_OWNED_IDS;
+    const defStarred = profile.defaultStarredIds ?? DEFAULT_STARRED_IDS;
+    state.ownedIds = new Set(defOwned.filter((id) => state.heroMap.has(id)));
+    state.starredIds = new Set(defStarred.filter((id) => state.heroMap.has(id)));
     state.onlyOwned = false;
     state.vsRosterOnly = true;
   }
@@ -1362,7 +1497,7 @@ function loadRoster() {
 function saveRoster() {
   try {
     localStorage.setItem(
-      ROSTER_STORAGE_KEY,
+      getRosterStorageKey(),
       JSON.stringify({
         owned: [...state.ownedIds],
         starred: [...state.starredIds],
@@ -1374,6 +1509,37 @@ function saveRoster() {
     // Ignore quota/storage errors
   }
   syncRosterButtons();
+}
+
+function renderAccountSwitcher() {
+  const el = document.getElementById("vs-account-switcher");
+  if (!el) return;
+  el.innerHTML = ACCOUNT_PROFILES.map(
+    (p) =>
+      `<button class="acct-btn ${p.id === state.activeAccountId ? "active" : ""}" data-acct-id="${p.id}" title="${escapeHtml(p.title)}">${p.label}</button>`
+  ).join("");
+  el.querySelectorAll("[data-acct-id]").forEach((btn) => {
+    btn.addEventListener("click", () => switchAccountProfile(btn.dataset.acctId));
+  });
+}
+
+function switchAccountProfile(accountId) {
+  const target = getAccountProfile(accountId);
+  if (target.id === state.activeAccountId) return;
+  saveRoster();
+  saveVsMyTeam();
+  state.activeAccountId = target.id;
+  try {
+    localStorage.setItem(ACTIVE_ACCOUNT_STORAGE_KEY, target.id);
+  } catch (_) {
+    // ignore
+  }
+  loadRoster();
+  state.vsMyIds = loadVsMyTeam(target.defaultMyIds);
+  renderAccountSwitcher();
+  renderBuilder();
+  renderVersus();
+  renderHeroesDirectory();
 }
 
 function syncRosterButtons() {
@@ -1841,29 +2007,28 @@ function computeSwapSuggestions(myTeam, enemyTeam) {
 
 function saveVsMyTeam() {
   try {
-    localStorage.setItem(VS_MY_STORAGE_KEY, JSON.stringify(state.vsMyIds));
+    localStorage.setItem(getVsMyStorageKey(), JSON.stringify(state.vsMyIds));
   } catch (_) {
     // ignore storage errors
   }
 }
 
 function loadVsMyTeam(fallbackIds) {
+  const profile = getAccountProfile();
   try {
-    const raw = localStorage.getItem(VS_MY_STORAGE_KEY);
+    const raw = localStorage.getItem(getVsMyStorageKey(profile.id));
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.length > 0) {
+      if (Array.isArray(parsed)) {
         const valid = parsed.filter((id) => state.heroMap.has(id)).slice(0, TEAM_SIZE);
-        if (valid.length > 0) return valid;
+        if (valid.length > 0 || profile.id === "account_3") return valid;
       }
     }
   } catch (_) {
     // fallback
   }
-  const core6 = ["sun_jian", "zhang_fei", "li_mu", "du_yu", "sun_quan", "wang_zhaojun"].filter((id) =>
-    state.heroMap.has(id)
-  );
-  return core6.length === TEAM_SIZE ? core6 : [...(fallbackIds || [])].slice(0, TEAM_SIZE);
+  const def = (profile.defaultMyIds || []).filter((id) => state.heroMap.has(id)).slice(0, TEAM_SIZE);
+  return def.length > 0 ? def : [...(fallbackIds || [])].slice(0, TEAM_SIZE);
 }
 
 function getActiveEnemySlot() {
@@ -1998,15 +2163,40 @@ function estimateBlitzWinRate(myTeam, enemyTeam, perkTierKey = "mid") {
     }
   }
 
-  // Old-gen T1 frontliners / zero-burst stallers bonus
-  const oldFrontliners = enemyTeam.filter((h) =>
-    ["guan_yu_god", "zhang_liao_subjugator", "lu_bu_overlord"].includes(h.id)
-  );
-  if (oldFrontliners.length >= 2) {
-    pct += 12;
-    reasons.push(`✅ 舊世代前排（${oldFrontliners.map((h) => h.name).join("、")}）好突破`);
-  } else if (oldFrontliners.length === 1) {
-    pct += 5;
+  // Old-gen early-Emperor frontliners & overall team quality differential (works dynamically for ANY account!)
+  const enemyOldFront = enemyTeam.filter((h) => OLD_GEN_FRONTLINER_IDS.has(h.id));
+  const myOldFront = myTeam.filter((h) => OLD_GEN_FRONTLINER_IDS.has(h.id));
+  if (enemyOldFront.length >= 2 && myOldFront.length === 0) {
+    pct += 10;
+    reasons.push(`✅ 敵方早期皇帝前排（${enemyOldFront.map((h) => h.name).join("、")}）好突破`);
+  } else if (enemyOldFront.length === 1 && myOldFront.length === 0) {
+    pct += 4;
+  }
+  if (myOldFront.length > enemyOldFront.length && enemyTeam.length >= 4) {
+    const gap = myOldFront.length - enemyOldFront.length;
+    pct -= gap * 8;
+    reasons.unshift(`⚠️ 我方前排偏早期皇帝（${myOldFront.map((h) => h.name).join("、")}），對新世代 T0 較吃力`);
+  }
+
+  // Dynamic enemy Li Mu threat when our team relies on healing/invincibility (e.g. Xi Shi / Zhou Yu / Yang Guifei)
+  if (enemyHas("li_mu") && (myHas("xi_shi") || myHas("yang_guifei") || myHas("wang_zhaojun")) && myOldFront.length >= 1) {
+    pct -= 12;
+    reasons.unshift("🚨 敵方李牧（不朽反治療＋詛咒）專剋我方回血與早期前排！");
+  }
+
+  // Dynamic synergy boost when playing alt accounts with Xi Shi + Zhou Yu
+  if (myHas("xi_shi") && myHas("zhou_yu")) {
+    pct += 6;
+    reasons.push("✅ 我方西施＋周瑜永動機加成");
+  }
+  if (myHas("zhou_yu") && enemyHas("sun_quan") && !enemyHas("zhou_yu")) {
+    pct += 4;
+  }
+
+  // Overall 100-pt structural quality gap (when enemy has 4+ heroes)
+  if (enemyTeam.length >= 4 && myTeam.length >= 4) {
+    const scoreDiff = ev.myAnalysis.score - ev.enemyAnalysis.score;
+    pct += Math.max(-14, Math.min(14, Math.round(scoreDiff * 0.35)));
   }
 
   // Luck diff adjustment (only full weight when enemy has 4+ heroes)
@@ -2872,11 +3062,21 @@ async function init() {
     state.effectNamesSorted = state.effects.map((e) => e.name).sort((a, b) => b.length - a.length);
     state.heroes.forEach((h) => state.heroMap.set(h.id, h));
 
+    try {
+      const savedAcct = localStorage.getItem(ACTIVE_ACCOUNT_STORAGE_KEY);
+      if (savedAcct && ACCOUNT_PROFILES.some((p) => p.id === savedAcct)) {
+        state.activeAccountId = savedAcct;
+      }
+    } catch (_) {
+      // ignore
+    }
+
     loadRoster();
     buildAllSkillMatchups();
     populateFactionSelects();
     renderPresets();
     renderEnemyPresets();
+    renderAccountSwitcher();
     bindEvents();
 
     if (state.presets.length > 0) {

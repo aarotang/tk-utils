@@ -1054,7 +1054,44 @@ h3 {
 .blitz-title-group {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 5px;
+}
+
+.blitz-account-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.account-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.acct-btn {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+
+.acct-btn:hover {
+  border-color: var(--gold);
+  color: #fff;
+}
+
+.acct-btn.active {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #121722;
 }
 
 .blitz-controls {
