@@ -251,14 +251,15 @@ const QW_CLASS_ORDER = [
 
 const QW_FACTION_ORDER = [
   { key: "魏", label: "🔵 魏國", match: (f) => f === "魏" },
-  { key: "吳", label: "🔴 吳國", match: (f) => f === "吳" },
   { key: "蜀", label: "🟢 蜀國", match: (f) => f === "蜀" },
+  { key: "吳", label: "🔴 吳國", match: (f) => f === "吳" },
   { key: "漢朝", label: "🏛️ 漢朝", match: (f) => f === "漢朝" },
+  { key: "活動", label: "🎯 活動", match: (f) => f === "活動" || f === "活動朝" },
+  { key: "神話", label: "✨ 神話", match: (f) => f === "神話" },
   { key: "楚漢爭霸", label: "⚔️ 楚漢爭霸", match: (f) => f === "楚漢爭霸" },
   { key: "春秋戰國", label: "📜 春秋戰國", match: (f) => f === "春秋戰國" },
-  { key: "神話", label: "✨ 神話", match: (f) => f === "神話" },
   { key: "異族", label: "🐾 異族", match: (f) => f === "異族" },
-  { key: "活動＆多國籍", label: "🌍 活動＆多國籍", match: (f) => f === "活動朝" || f === "多國籍" },
+  { key: "多國籍", label: "🌍 多國籍", match: (f) => f === "多國籍" },
 ];
 
 function normalizeHeroClass(cls) {
@@ -787,8 +788,11 @@ function isHeroAllowedInMode(hero) {
   if (state.mode === "luanmen" && hero.rarity === "皇帝") {
     return { allowed: false, reason: "亂門模式禁用皇帝級武將" };
   }
-  if (state.mode === "nation" && hero.faction !== state.nation && hero.faction !== "多國籍") {
-    return { allowed: false, reason: `國家戰僅限「${state.nation}」陣營（多國籍武將除外）` };
+  if (state.mode === "nation") {
+    const allowedMulti = Array.isArray(hero.multi_factions) && hero.multi_factions.includes(state.nation);
+    if (hero.faction !== state.nation && !allowedMulti) {
+      return { allowed: false, reason: `國家戰僅限「${state.nation}」陣營（及對應多國籍武將）` };
+    }
   }
   return { allowed: true, reason: "" };
 }

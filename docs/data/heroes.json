@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-06",
+  "updated_at": "2026-12-08",
   "presets": [
     {
       "id": "shiguang-0priv-vs-162",
@@ -140,20 +140,6 @@
         "du_yu",
         "cleopatra"
       ]
-    },
-    {
-      "id": "meta-2026-luanmen",
-      "name": "🛡️ 亂門無皇帝精銳隊",
-      "mode": "luanmen",
-      "description": "嚴格符合「亂門」禁用皇帝的推薦書武將規則：拓俊京（不屈嗜睡）＋武神關羽（抗暴護盾）＋討伐者張遼（元氣減少免疫＋抓攻速）＋超越者項羽（解除武裝＋反近戰）＋屠殺者白起（開場降氣99%）＋曹植（冰凍回氣）。",
-      "hero_ids": [
-        "cheok_jun_gyeong",
-        "guan_yu_god",
-        "zhang_liao_subjugator",
-        "xiang_yu_trans",
-        "bai_qi_slaughter",
-        "cao_zhi"
-      ]
     }
   ],
   "heroes": [
@@ -279,9 +265,9 @@
     {
       "id": "cleopatra",
       "name": "克利奧帕特拉",
-      "title": "皇帝武將（活動朝） 克利奧帕特拉",
+      "title": "皇帝武將（活動） 克利奧帕特拉",
       "rarity": "皇帝",
-      "faction": "活動朝",
+      "faction": "活動",
       "element": "物理",
       "role_class": "策士",
       "pvp_tier": "T0",
@@ -577,6 +563,10 @@
           "trigger": "每進行6次基本攻擊",
           "description": "任意敵軍 4 位光傷害 4 次，8 秒內最大體力 15%+ 魅惑傷害。"
         }
+      ],
+      "multi_factions": [
+        "楚漢爭霸",
+        "春秋戰國"
       ]
     },
     {
@@ -1250,6 +1240,13 @@
           "trigger": "戰鬥開始時",
           "description": "我軍最多4名(除自身) 2~10秒守護、1.2~6秒攻擊力提升20%。"
         }
+      ],
+      "multi_factions": [
+        "魏",
+        "蜀",
+        "吳",
+        "漢朝",
+        "異族"
       ]
     },
     {
@@ -1706,7 +1703,7 @@
       "name": "拓俊京",
       "title": "活動闇猛將 拓俊京",
       "rarity": "活動",
-      "faction": "活動朝",
+      "faction": "活動",
       "element": "闇",
       "role_class": "猛將",
       "pvp_tier": "T1",
@@ -2434,7 +2431,7 @@
         "pierce_dps": false,
         "sustain": true
       },
-      "pvp_notes": "異族反傷坦：開場1、2列傷害反射60%＋霸氣，技2全體降元氣30%＋第1列反彈近戰傷害100%，適合搭孟獲與於夫羅打異族隊。",
+      "pvp_notes": "異族反傷坦：開場1、2列傷害反射60%＋霸氣，技2全體降元氣30%＋第1列反彈近戰傷害100%，適合搭孟獲、楊貴妃打異族隊。",
       "source_folder": "2025-06-warrior-class-rework",
       "skills": [
         {
@@ -2464,105 +2461,13 @@
       ]
     },
     {
-      "id": "cao_zhi",
-      "name": "曹植",
-      "title": "改版魏冰主公 曹植",
-      "rarity": "改版/一般",
-      "faction": "魏",
-      "element": "冰",
-      "role_class": "主公",
-      "pvp_tier": "T2",
-      "luck_base": 3,
-      "provides": [
-        "寂靜"
-      ],
-      "triggers_on": [
-        "寒顫",
-        "寒霜"
-      ],
-      "capabilities": {
-        "opener": false,
-        "cc_immunity": false,
-        "energy_engine": true,
-        "energy_denial": false,
-        "combo_engine": false,
-        "anti_revive": false,
-        "anti_evasion": false,
-        "anti_shield": false,
-        "anti_pierce": false,
-        "pierce_dps": false,
-        "sustain": false
-      },
-      "pvp_notes": "2026/01 主公改版：敵人中寒顫／寒霜時給全隊回氣力 +1.2~6%，技4每受3次傷害施放寒顫與冷凍並降冰抗50%＋自身淨化Ⅱ，適合魏國或冰隊搭配。",
-      "source_folder": "2026-01-19-monarch-class-rework",
-      "skills": [
-        {
-          "slot": 2,
-          "name": "七步詩",
-          "trigger": "對寒顫對象",
-          "description": "血最少1敵 1.5~3秒沉默。"
-        },
-        {
-          "slot": 3,
-          "name": "冰霜之力",
-          "trigger": "敵人陷入寒顫或寒霜時",
-          "description": "我軍全體氣力 +1.20~6.00%。"
-        },
-        {
-          "slot": 4,
-          "name": "洛神賦",
-          "trigger": "每受到3次傷害",
-          "description": "任意2敵寒顫傷害＋每2秒2~4秒冷凍（冰凍時降冰抗50%）；自身淨化Ⅱ。"
-        }
-      ]
-    },
-    {
-      "id": "yufuluo",
-      "name": "於夫羅",
-      "title": "改版異族木主公 於夫羅",
-      "rarity": "改版/一般",
-      "faction": "異族",
-      "element": "木",
-      "role_class": "主公",
-      "pvp_tier": "T2",
-      "luck_base": 3,
-      "provides": [],
-      "triggers_on": [
-        "中毒",
-        "猛毒"
-      ],
-      "capabilities": {
-        "opener": false,
-        "cc_immunity": false,
-        "energy_engine": true,
-        "energy_denial": false,
-        "combo_engine": false,
-        "anti_revive": false,
-        "anti_evasion": false,
-        "anti_shield": false,
-        "anti_pierce": false,
-        "pierce_dps": false,
-        "sustain": false
-      },
-      "pvp_notes": "2026/01 改版：敵人陷入中毒時即給全隊氣力 +1.2~6%，可搭配異族毒體系或孟獲使用。",
-      "source_folder": "2026-01-19-monarch-class-rework",
-      "skills": [
-        {
-          "slot": 4,
-          "name": "熟成的釀造酒",
-          "trigger": "敵人陷入中毒效果時",
-          "description": "我軍全體氣力 +1.20~6.00%。"
-        }
-      ]
-    },
-    {
       "id": "da_qiao",
       "name": "大喬",
       "title": "吳國光弓手 大喬",
       "rarity": "皇帝",
       "faction": "吳",
       "element": "光",
-      "role_class": "弓箭手",
+      "role_class": "弓手",
       "pvp_tier": "T0",
       "luck_base": 5,
       "provides": [
@@ -2596,9 +2501,9 @@
     {
       "id": "jia_xu",
       "name": "賈詡",
-      "title": "魏國闇策士 貫徹的賈詡",
+      "title": "漢朝闇策士 貫徹的賈詡",
       "rarity": "改版/一般",
-      "faction": "魏",
+      "faction": "漢朝",
       "element": "闇",
       "role_class": "策士",
       "pvp_tier": "T0",
@@ -2620,7 +2525,7 @@
         "pierce_dps": true,
         "sustain": false
       },
-      "pvp_notes": "魏國高爆闇策士（實戰觀察：148 特典一股清流核心主C）：即使僅藍星+5 穿 3 紫攻符，實戰 11 秒即可轟出 512,893（4.66 萬 DPS）並附帶混沌控場，開局爆發極為致命，必須靠開場無敵或李牧後排切殺壓制。",
+      "pvp_notes": "漢朝高爆闇策士（實戰觀察：148 特典一股清流核心主C）：即使僅藍星+5 穿 3 紫攻符，實戰 11 秒即可轟出 512,893（4.66 萬 DPS）並附帶混沌控場，開局爆發極為致命，必須靠開場無敵或李牧後排切殺壓制。",
       "source_folder": "real-battle-observed-2026-12",
       "skills": [
         {
@@ -2931,9 +2836,9 @@
     {
       "id": "jeanne_darc",
       "name": "貞德",
-      "title": "活動朝物理勇將 貞德（實戰觀測）",
+      "title": "活動物理勇將 貞德（實戰觀測）",
       "rarity": "皇帝",
-      "faction": "活動朝",
+      "faction": "活動",
       "element": "物理",
       "role_class": "勇將",
       "pvp_tier": "T1",
