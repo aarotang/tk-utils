@@ -216,22 +216,22 @@ const ACCOUNT_PROFILES = [
 ];
 
 const PERK_TIERS = [
-  { key: "low", label: "🟢低<50", title: "低特典(<50) 或多紫符/藍星", delta: 18 },
-  { key: "mid", label: "🟡中50~100", title: "中特典(50~100) 一般紅紫混裝", delta: 0 },
-  { key: "high", label: "🟠高100~130", title: "高特典(100~130) 紅星為主", delta: -12 },
-  { key: "whale", label: "🔴課長130+", title: "頂級課長(130+全紅+2)", delta: -24 },
+  { key: "low", label: "🟢低<50", title: "低特典(<50)｜多藍/紫星或紫符為主", delta: 18 },
+  { key: "mid", label: "🟡中50~100", title: "中特典(50~100)｜橘/紅星混裝", delta: 0 },
+  { key: "high", label: "🟠高100~130", title: "高特典(100~130)｜全紅星為主", delta: -12 },
+  { key: "whale", label: "🔴課長130+", title: "頂級課長(130+｜全紅+1/+2 全15紅符)", delta: -24 },
 ];
 
 const BLITZ_QUICK_GROUPS = [
   {
     key: "danger",
     label: "🔴 紅燈天敵（看到優先點！）",
-    ids: ["zhou_yu", "dong_zhuo", "cleopatra", "xi_shi", "liu_bei", "daji", "jiang_wei", "xiahou_yuan"],
+    ids: ["zhou_yu", "dong_zhuo", "sima_yi", "cleopatra", "xi_shi", "liu_bei", "daji", "jiang_wei", "xiahou_yuan"],
   },
   {
     key: "burst",
     label: "🟠 核心威脅／爆發",
-    ids: ["du_yu", "chi_you", "fu_xi", "da_qiao", "jia_xu", "sun_quan", "zhang_liang", "cao_cao"],
+    ids: ["du_yu", "chi_you", "huang_zhong", "fu_xi", "da_qiao", "jia_xu", "sun_quan", "zhang_liang", "cao_cao"],
   },
   {
     key: "common",
@@ -315,6 +315,11 @@ const ENEMY_PRESETS = [
     name: "⚠️ 實戰 80特典周瑜董卓控殺陷阱（-BB-）",
     hero_ids: ["guan_yu_god", "du_yu", "dong_zhuo", "meng_huo", "zhou_yu", "zhuge_liang"],
   },
+  {
+    id: "enemy-real-sambal",
+    name: "🚨 實戰 154特典司馬懿蜀核（SambalStingray）",
+    hero_ids: ["lu_bu_overlord", "huang_zhong", "jiang_wei", "liu_bei", "zhuge_liang", "sima_yi"],
+  },
 ];
 
 const state = {
@@ -356,29 +361,48 @@ const state = {
 
 const AVATAR_IDS = new Set([
   "bai_qi_slaughter",
+  "cao_cao",
   "cheok_jun_gyeong",
   "chi_you",
   "cleopatra",
   "da_qiao",
+  "daji",
   "diao_chan",
   "dong_zhuo",
+  "dongcheon_king",
   "du_yu",
+  "fu_xi",
+  "gan_ning_dom",
   "guan_yu_god",
   "huang_zhong",
   "jeanne_darc",
   "jia_xu",
   "jiang_wei",
+  "jiang_ziya_kunlun",
   "li_mu",
+  "liu_bang",
   "liu_bei",
   "lu_bu_overlord",
   "meng_huo",
+  "sima_yi",
+  "sun_ce",
   "sun_jian",
   "sun_quan",
+  "sun_shang_xiang",
+  "sun_wu",
   "wang_zhaojun",
+  "wen_chou",
+  "wen_yang",
   "xi_shi",
   "xi_wang_mu",
+  "xiahou_yuan",
+  "xiang_yu_trans",
   "yang_guifei",
+  "yang_you_ji",
+  "yu_ji",
   "zhang_fei",
+  "zhang_liang",
+  "zhang_liao_subjugator",
   "zhao_yun",
   "zhou_yu",
   "zhuge_liang",
@@ -400,7 +424,7 @@ function renderHeroAvatarHtml(hero, size = "md") {
   const elKey = ELEMENT_CLASS_MAP[hero.element] || "phys";
   const initial = escapeHtml((hero.name || "?").slice(0, 1));
   if (AVATAR_IDS.has(hero.id)) {
-    return `<img class="hero-avatar hero-avatar--${size} el-border-${elKey}" src="./assets/avatars/${hero.id}.jpg" alt="${escapeHtml(hero.name)}" loading="lazy" onerror="this.outerHTML='<span class=\\'hero-avatar hero-avatar--${size} hero-avatar--fallback el-${elKey}\\'>${initial}</span>'" />`;
+    return `<img class="hero-avatar hero-avatar--${size} el-border-${elKey}" src="./assets/avatars/${hero.id}.jpg?v=2" alt="${escapeHtml(hero.name)}" loading="lazy" onerror="this.outerHTML='<span class=\\'hero-avatar hero-avatar--${size} hero-avatar--fallback el-${elKey}\\'>${initial}</span>'" />`;
   }
   return `<span class="hero-avatar hero-avatar--${size} hero-avatar--fallback el-${elKey}" aria-hidden="true">${initial}</span>`;
 }
@@ -1972,6 +1996,26 @@ function evaluateTeamVsTeam(myTeam, enemyTeam) {
     });
   }
 
+  // 13. Enemy Sima Yi (Delusion + Panic, Undispellable) reversing our opening energy recovery (Real-battle verified vs SambalStingray 154 perks)
+  if (enemyHas((h) => h.id === "sima_yi")) {
+    const myEnergyRecs = myTeam.filter((h) =>
+      ["sun_quan", "sun_jian", "wang_zhaojun", "liu_bei", "xi_shi", "sun_wu"].includes(h.id)
+    );
+    if (myEnergyRecs.length >= 2) {
+      threatPenalty += 12;
+      alerts.push({
+        level: "danger",
+        text: `🚨 敵方司馬懿（不可淨化「妄想」＋「恐慌」）：會將我方 ${myEnergyRecs.map((h) => h.name).join("／")} 的開場回氣直接反轉為扣氣並降防！實戰驗證（vs SambalStingray 154 特典全紅+2）會在 4 秒內 0 招蒸發；若敵方全紅+1/+2 強烈建議避戰，硬打需靠先手金剛不壞或靈獸『開場恩寵』防扣氣。`,
+      });
+    } else {
+      threatPenalty += 6;
+      alerts.push({
+        level: "warn",
+        text: "⚠️ 敵方司馬懿自帶不可淨化「妄想（反轉回氣）」與「恐慌」，開場容易壓制我方元氣循環與防禦。",
+      });
+    }
+  }
+
   // Weighted composite 6v6 matchup score (used for verdict & swap simulation)
   const myCounterPts = myCounters.reduce((s, c) => s + Math.min(3, c.targets.length) * 3.5, 0);
   const enemyCounterPts = enemyCounters.reduce((s, c) => s + Math.min(3, c.targets.length) * 3.0, 0);
@@ -2150,7 +2194,7 @@ function estimateBlitzWinRate(myTeam, enemyTeam, perkTierKey = "mid") {
   const myHas = (id) => myTeam.some((h) => h.id === id);
   const perkMeta = PERK_TIERS.find((p) => p.key === perkTierKey) || PERK_TIERS[1];
 
-  // Calibrated against 9 real PvP battles (8/9 = 88.9% blind test accuracy)
+  // Calibrated against 10 real PvP battles (incl. SambalStingray 154-perk Sima Yi upset post-mortem)
   let pct = 58;
 
   // 1. Perk / Rune hardware gap
@@ -2166,10 +2210,14 @@ function estimateBlitzWinRate(myTeam, enemyTeam, perkTierKey = "mid") {
   const hasChiYou = enemyHas("chi_you");
   const hasJiangWei = enemyHas("jiang_wei");
   const hasXHY = enemyHas("xiahou_yuan");
+  const hasSimaYi = enemyHas("sima_yi");
   const myHasLiMu = myHas("li_mu");
   const myHasSunQuan = myHas("sun_quan");
   const myHasDispeller = myTeam.some((h) =>
     (h.provides || []).some((p) => ["詛咒", "破裂", "封鎖"].includes(p))
+  );
+  const myEnergyRecoverers = myTeam.filter((h) =>
+    ["sun_quan", "sun_jian", "wang_zhaojun", "liu_bei", "xi_shi", "sun_wu"].includes(h.id)
   );
 
   const reasons = [];
@@ -2188,6 +2236,16 @@ function estimateBlitzWinRate(myTeam, enemyTeam, perkTierKey = "mid") {
     reasons.push("⚠️ 敵有周瑜深淵扒減傷");
   }
 
+  if (hasSimaYi) {
+    if (myEnergyRecoverers.length >= 2) {
+      pct -= 16;
+      reasons.unshift("🚨 敵有司馬懿（不可淨化妄想）：反轉我方回氣成扣氣！");
+    } else {
+      pct -= 9;
+      reasons.push("⚠️ 敵有司馬懿（妄想＋恐慌不可淨化）");
+    }
+  }
+
   if (hasXiShi && hasLiuBei) {
     pct -= 15;
     reasons.push("🚨 西施＋劉備雙 100% 抗穿透");
@@ -2204,12 +2262,15 @@ function estimateBlitzWinRate(myTeam, enemyTeam, perkTierKey = "mid") {
     reasons.push("✅ 李牧詛咒直破蚩尤無敵");
   }
 
-  if (hasJiangWei && hasLiuBei && !hasZhouYu && !hasDaji) {
+  if (hasJiangWei && hasLiuBei && !hasZhouYu && !hasDaji && !hasSimaYi) {
     pct += 4;
-    reasons.push("⚡ 雙30怪但無周瑜，李牧不朽可壓");
-  } else if (hasJiangWei && (hasZhouYu || hasDaji)) {
+    reasons.push("⚡ 雙30怪但無周瑜/司馬懿，李牧不朽可壓");
+  } else if (hasJiangWei && hasLiuBei && hasSimaYi) {
     pct -= 8;
-    reasons.push("⚠️ 姜維不朽＋詛咒高壓");
+    reasons.push("🚨 劉備＋姜維＋司馬懿現代高壓鐵三角！");
+  } else if (hasJiangWei && (hasZhouYu || hasDaji || hasSimaYi)) {
+    pct -= 8;
+    reasons.push("⚠️ 姜維不朽＋高壓控氣");
   }
 
   if (hasXHY && !myTeam.some((h) => (h.provides || []).includes("金剛不壞") || (h.provides || []).includes("鐵塊"))) {
@@ -2217,24 +2278,29 @@ function estimateBlitzWinRate(myTeam, enemyTeam, perkTierKey = "mid") {
     reasons.push("⚠️ 夏侯淵開場過載斷氣");
   }
 
-  // Huge real-battle insight: NO Curse/Mutation/Drought = Li Mu playground!
-  if (!hasZhouYu && !hasDaji && !hasDongZhuo && !hasCleo && enemyTeam.length >= 2) {
+  // Huge real-battle insight: NO Curse/Mutation/Drought/Delusion = Li Mu playground!
+  if (!hasZhouYu && !hasDaji && !hasDongZhuo && !hasCleo && !hasSimaYi && enemyTeam.length >= 2) {
     if (myHasLiMu) {
       pct += 14;
-      reasons.unshift("✅ 無周瑜/董卓/豔后，李牧主場好切！");
+      reasons.unshift("✅ 無周瑜/董卓/豔后/司馬懿，李牧主場好切！");
     } else {
       pct += 8;
-      reasons.unshift("✅ 無周瑜/董卓/豔后，我方開局穩！");
+      reasons.unshift("✅ 無周瑜/董卓/豔后/司馬懿，我方開局穩！");
     }
   }
 
   // Old-gen early-Emperor frontliners & overall team quality differential (works dynamically for ANY account!)
+  const HIGH_THREAT_MODERN_IDS = new Set([
+    "liu_bei", "jiang_wei", "sima_yi", "zhou_yu", "xi_shi", "cleopatra",
+    "daji", "xiahou_yuan", "du_yu", "zhuge_liang", "dong_zhuo",
+  ]);
+  const enemyModernCoreCount = enemyTeam.filter((h) => HIGH_THREAT_MODERN_IDS.has(h.id)).length;
   const enemyOldFront = enemyTeam.filter((h) => OLD_GEN_FRONTLINER_IDS.has(h.id));
   const myOldFront = myTeam.filter((h) => OLD_GEN_FRONTLINER_IDS.has(h.id));
   if (enemyOldFront.length >= 2 && myOldFront.length === 0) {
     pct += 10;
     reasons.push(`✅ 敵方早期皇帝前排（${enemyOldFront.map((h) => h.name).join("、")}）好突破`);
-  } else if (enemyOldFront.length === 1 && myOldFront.length === 0) {
+  } else if (enemyOldFront.length === 1 && myOldFront.length === 0 && enemyModernCoreCount < 3) {
     pct += 4;
   }
   if (myOldFront.length > enemyOldFront.length && enemyTeam.length >= 4) {
