@@ -618,6 +618,34 @@ h3 {
   gap: 10px;
 }
 
+/* Elemental accent bar + subtle top radial aura on Hero Directory cards */
+.hero-card.el-card-fire    { border-top: 3px solid rgba(248, 113, 113, 0.85); background: radial-gradient(ellipse 85% 130px at 14% 0%, rgba(220, 68, 42, 0.14), transparent 72%), var(--surface); }
+.hero-card.el-card-ice     { border-top: 3px solid rgba(96, 165, 250, 0.85);  background: radial-gradient(ellipse 85% 130px at 14% 0%, rgba(38, 132, 218, 0.14), transparent 72%), var(--surface); }
+.hero-card.el-card-wood    { border-top: 3px solid rgba(74, 222, 128, 0.85);  background: radial-gradient(ellipse 85% 130px at 14% 0%, rgba(34, 152, 88, 0.14), transparent 72%), var(--surface); }
+.hero-card.el-card-thunder { border-top: 3px solid rgba(250, 204, 21, 0.9);   background: radial-gradient(ellipse 85% 130px at 14% 0%, rgba(218, 158, 18, 0.14), transparent 72%), var(--surface); }
+.hero-card.el-card-light   { border-top: 3px solid rgba(253, 236, 166, 0.9);  background: radial-gradient(ellipse 85% 130px at 14% 0%, rgba(242, 224, 156, 0.13), transparent 72%), var(--surface); }
+.hero-card.el-card-dark    { border-top: 3px solid rgba(192, 132, 252, 0.88); background: radial-gradient(ellipse 85% 130px at 14% 0%, rgba(138, 68, 212, 0.15), transparent 72%), var(--surface); }
+.hero-card.el-card-phys    { border-top: 3px solid rgba(148, 163, 184, 0.85); background: radial-gradient(ellipse 85% 130px at 14% 0%, rgba(120, 140, 166, 0.14), transparent 72%), var(--surface); }
+
+.el-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  vertical-align: middle;
+}
+.el-pill-fire    { background: rgba(239, 68, 68, 0.18);  border-color: rgba(248, 113, 113, 0.55); color: #fca5a5; }
+.el-pill-ice     { background: rgba(59, 130, 246, 0.18); border-color: rgba(96, 165, 250, 0.55);  color: #93c5fd; }
+.el-pill-wood    { background: rgba(34, 197, 94, 0.18);  border-color: rgba(74, 222, 128, 0.55);  color: #86efac; }
+.el-pill-thunder { background: rgba(234, 179, 8, 0.2);   border-color: rgba(250, 204, 21, 0.6);   color: #fde047; }
+.el-pill-light   { background: rgba(250, 232, 160, 0.18);border-color: rgba(253, 236, 166, 0.6);  color: #fef3c7; }
+.el-pill-dark    { background: rgba(168, 85, 247, 0.2);  border-color: rgba(192, 132, 252, 0.55); color: #d8b4fe; }
+.el-pill-phys    { background: rgba(148, 163, 184, 0.18);border-color: rgba(148, 163, 184, 0.5);  color: #cbd5e1; }
+
 .effect-head,
 .hero-card-head {
   display: flex;
@@ -1423,7 +1451,7 @@ h3 {
 .hero-avatar--xs { width: 24px; height: 24px; border-radius: 6px; border-width: 1.5px; font-size: 0.72rem; }
 .hero-avatar--sm { width: 34px; height: 34px; border-radius: 8px; font-size: 0.85rem; }
 .hero-avatar--md { width: 42px; height: 42px; border-radius: 10px; font-size: 1rem; }
-.hero-avatar--lg { width: 52px; height: 52px; border-radius: 12px; font-size: 1.2rem; }
+.hero-avatar--lg { width: 56px; height: 56px; border-radius: 12px; font-size: 1.25rem; }
 .hero-avatar--xl { width: 62px; height: 62px; border-radius: 14px; font-size: 1.4rem; }
 
 .hero-avatar--fallback {

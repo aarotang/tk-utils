@@ -453,12 +453,23 @@ const ELEMENT_CLASS_MAP = {
   物理: "phys",
 };
 
+const ELEMENT_EMOJI_MAP = {
+  炎: "🔥",
+  火: "🔥",
+  冰: "❄️",
+  木: "🌿",
+  雷: "⚡",
+  光: "☀️",
+  闇: "🟣",
+  物理: "⚔️",
+};
+
 function renderHeroAvatarHtml(hero, size = "md") {
   if (!hero) return "";
   const elKey = ELEMENT_CLASS_MAP[hero.element] || "phys";
   const initial = escapeHtml((hero.name || "?").slice(0, 1));
   if (AVATAR_IDS.has(hero.id)) {
-    return `<img class="hero-avatar hero-avatar--${size} el-border-${elKey}" src="./assets/avatars/${hero.id}.jpg?v=3" alt="${escapeHtml(hero.name)}" loading="lazy" onerror="this.outerHTML='<span class=\\'hero-avatar hero-avatar--${size} hero-avatar--fallback el-${elKey}\\'>${initial}</span>'" />`;
+    return `<img class="hero-avatar hero-avatar--${size} el-border-${elKey}" src="./assets/avatars/${hero.id}.jpg?v=4" alt="${escapeHtml(hero.name)}" loading="lazy" onerror="this.outerHTML='<span class=\\'hero-avatar hero-avatar--${size} hero-avatar--fallback el-${elKey}\\'>${initial}</span>'" />`;
   }
   return `<span class="hero-avatar hero-avatar--${size} hero-avatar--fallback el-${elKey}" aria-hidden="true">${initial}</span>`;
 }
@@ -1430,8 +1441,10 @@ function renderHeroesDirectory() {
     const inTeam = teamSet.has(hero.id);
     const isOwned = state.ownedIds.has(hero.id);
     const isStarred = state.starredIds.has(hero.id);
+    const elKey = ELEMENT_CLASS_MAP[hero.element] || "phys";
+    const elEmoji = ELEMENT_EMOJI_MAP[hero.element] || "⚔️";
     const card = document.createElement("div");
-    card.className = "hero-card";
+    card.className = `hero-card el-card-${elKey}`;
     card.innerHTML = `
       <div class="hero-card-head">
         <div class="hero-card-identity" data-hero-id="${hero.id}" style="cursor:pointer;">
@@ -1439,10 +1452,11 @@ function renderHeroesDirectory() {
           <div>
             <div class="hero-card-name">
               ${isStarred ? "⭐ " : ""}${escapeHtml(hero.name)} <span class="tag tier-${hero.pvp_tier}">${hero.pvp_tier}</span>
+              <span class="el-pill el-pill-${elKey}">${elEmoji} ${escapeHtml(hero.element)}</span>
               ${isOwned ? `<span class="tag owned-tag">已持有</span>` : ""}
             </div>
             <div class="slot-meta">
-              ${escapeHtml(hero.faction)} · ${escapeHtml(hero.element)} · ${escapeHtml(hero.role_class)} ｜ ${escapeHtml(hero.rarity)} ｜
+              ${escapeHtml(hero.faction)} · ${escapeHtml(hero.role_class)} ｜ ${escapeHtml(hero.rarity)} ｜
               <span class="luck-trigger" data-luck-hero="${hero.id}">🍀 基礎幸運 ${hero.luck_base}</span>
             </div>
           </div>
