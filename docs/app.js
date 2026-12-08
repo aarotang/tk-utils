@@ -354,6 +354,57 @@ const state = {
   vsRosterOnly: true,
 };
 
+const AVATAR_IDS = new Set([
+  "bai_qi_slaughter",
+  "cheok_jun_gyeong",
+  "chi_you",
+  "cleopatra",
+  "da_qiao",
+  "diao_chan",
+  "dong_zhuo",
+  "du_yu",
+  "guan_yu_god",
+  "huang_zhong",
+  "jeanne_darc",
+  "jia_xu",
+  "jiang_wei",
+  "li_mu",
+  "liu_bei",
+  "lu_bu_overlord",
+  "meng_huo",
+  "sun_jian",
+  "sun_quan",
+  "wang_zhaojun",
+  "xi_shi",
+  "xi_wang_mu",
+  "yang_guifei",
+  "zhang_fei",
+  "zhao_yun",
+  "zhou_yu",
+  "zhuge_liang",
+]);
+
+const ELEMENT_CLASS_MAP = {
+  炎: "fire",
+  火: "fire",
+  冰: "ice",
+  木: "wood",
+  雷: "thunder",
+  光: "light",
+  闇: "dark",
+  物理: "phys",
+};
+
+function renderHeroAvatarHtml(hero, size = "md") {
+  if (!hero) return "";
+  const elKey = ELEMENT_CLASS_MAP[hero.element] || "phys";
+  const initial = escapeHtml((hero.name || "?").slice(0, 1));
+  if (AVATAR_IDS.has(hero.id)) {
+    return `<img class="hero-avatar hero-avatar--${size} el-border-${elKey}" src="./assets/avatars/${hero.id}.jpg" alt="${escapeHtml(hero.name)}" loading="lazy" onerror="this.outerHTML='<span class=\\'hero-avatar hero-avatar--${size} hero-avatar--fallback el-${elKey}\\'>${initial}</span>'" />`;
+  }
+  return `<span class="hero-avatar hero-avatar--${size} hero-avatar--fallback el-${elKey}" aria-hidden="true">${initial}</span>`;
+}
+
 function escapeHtml(str) {
   return String(str ?? "")
     .replaceAll("&", "&amp;")
@@ -994,9 +1045,12 @@ function renderTeamSlots(team) {
     card.className = "slot-card";
     card.innerHTML = `
       <button class="slot-remove" title="移出隊伍">✕</button>
-      <div>
-        <div class="slot-name">${escapeHtml(hero.name)}</div>
-        <div class="slot-meta">${escapeHtml(hero.faction)} · ${escapeHtml(hero.element)} · ${escapeHtml(hero.role_class)}</div>
+      <div class="slot-head-with-avatar">
+        ${renderHeroAvatarHtml(hero, "sm")}
+        <div class="slot-head-text">
+          <div class="slot-name">${escapeHtml(hero.name)}</div>
+          <div class="slot-meta">${escapeHtml(hero.faction)} · ${escapeHtml(hero.element)} · ${escapeHtml(hero.role_class)}</div>
+        </div>
       </div>
       <div class="mini-tags">
         <span class="tag tier-${hero.pvp_tier}">${hero.pvp_tier}</span>
@@ -1060,14 +1114,17 @@ function renderPicker() {
     const item = document.createElement("div");
     item.className = `picker-item ${inTeam ? "selected" : ""} ${!check.allowed ? "disabled-mode" : ""}`;
     item.innerHTML = `
-      <div class="picker-info">
-        <div class="picker-name">
-          <span>${isStarred ? "⭐ " : ""}${escapeHtml(hero.name)}</span>
-          <span class="tag tier-${hero.pvp_tier}">${hero.pvp_tier}</span>
-          <span class="tag">${escapeHtml(hero.rarity)}</span>
-          ${isOwned && !state.onlyOwned ? `<span class="tag owned-tag">持有</span>` : ""}
+      <div class="picker-info picker-info-row">
+        ${renderHeroAvatarHtml(hero, "sm")}
+        <div class="picker-text">
+          <div class="picker-name">
+            <span>${isStarred ? "⭐ " : ""}${escapeHtml(hero.name)}</span>
+            <span class="tag tier-${hero.pvp_tier}">${hero.pvp_tier}</span>
+            <span class="tag">${escapeHtml(hero.rarity)}</span>
+            ${isOwned && !state.onlyOwned ? `<span class="tag owned-tag">持有</span>` : ""}
+          </div>
+          <div class="picker-sub">${escapeHtml(hero.faction)} · ${escapeHtml(hero.element)} · ${escapeHtml(hero.role_class)}${hero.provides?.length ? " ｜ " + escapeHtml(hero.provides.slice(0, 3).join("、")) : ""}</div>
         </div>
-        <div class="picker-sub">${escapeHtml(hero.faction)} · ${escapeHtml(hero.element)} · ${escapeHtml(hero.role_class)}${hero.provides?.length ? " ｜ " + escapeHtml(hero.provides.slice(0, 3).join("、")) : ""}</div>
       </div>
       <button class="action-btn" ${!inTeam && (full || !check.allowed) ? "disabled" : ""} title="${escapeHtml(check.reason)}">
         ${inTeam ? "移出" : check.allowed ? "＋ 加入" : "不可用"}
@@ -1316,14 +1373,17 @@ function renderHeroesDirectory() {
     card.className = "hero-card";
     card.innerHTML = `
       <div class="hero-card-head">
-        <div>
-          <div class="hero-card-name" style="cursor:pointer;" data-hero-id="${hero.id}">
-            ${isStarred ? "⭐ " : ""}${escapeHtml(hero.name)} <span class="tag tier-${hero.pvp_tier}">${hero.pvp_tier}</span>
-            ${isOwned ? `<span class="tag owned-tag">已持有</span>` : ""}
-          </div>
-          <div class="slot-meta">
-            ${escapeHtml(hero.faction)} · ${escapeHtml(hero.element)} · ${escapeHtml(hero.role_class)} ｜ ${escapeHtml(hero.rarity)} ｜
-            <span class="luck-trigger" data-luck-hero="${hero.id}">🍀 基礎幸運 ${hero.luck_base}</span>
+        <div class="hero-card-identity" data-hero-id="${hero.id}" style="cursor:pointer;">
+          ${renderHeroAvatarHtml(hero, "lg")}
+          <div>
+            <div class="hero-card-name">
+              ${isStarred ? "⭐ " : ""}${escapeHtml(hero.name)} <span class="tag tier-${hero.pvp_tier}">${hero.pvp_tier}</span>
+              ${isOwned ? `<span class="tag owned-tag">已持有</span>` : ""}
+            </div>
+            <div class="slot-meta">
+              ${escapeHtml(hero.faction)} · ${escapeHtml(hero.element)} · ${escapeHtml(hero.role_class)} ｜ ${escapeHtml(hero.rarity)} ｜
+              <span class="luck-trigger" data-luck-hero="${hero.id}">🍀 基礎幸運 ${hero.luck_base}</span>
+            </div>
           </div>
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -1383,14 +1443,19 @@ function openHeroModal(heroId) {
       : `<span class="hint">Meta 預置核心（待補遊戲截圖）</span>`;
 
   body.innerHTML = `
-    <h2 style="margin-bottom: 6px;">${escapeHtml(hero.title || hero.name)}</h2>
-    <div class="mini-tags" style="margin-bottom: 10px;">
-      <span class="tag tier-${hero.pvp_tier}">${hero.pvp_tier}</span>
-      <span class="tag">${escapeHtml(hero.rarity)}</span>
-      <span class="tag">${escapeHtml(hero.faction)}</span>
-      <span class="tag">${escapeHtml(hero.element)}</span>
-      <span class="tag">${escapeHtml(hero.role_class)}</span>
-      <span class="tag luck-trigger" data-luck-hero="${hero.id}">🍀 基礎幸運 ${hero.luck_base}</span>
+    <div class="modal-hero-head">
+      ${renderHeroAvatarHtml(hero, "xl")}
+      <div>
+        <h2 style="margin-bottom: 6px;">${escapeHtml(hero.title || hero.name)}</h2>
+        <div class="mini-tags" style="margin-bottom: 0;">
+          <span class="tag tier-${hero.pvp_tier}">${hero.pvp_tier}</span>
+          <span class="tag">${escapeHtml(hero.rarity)}</span>
+          <span class="tag">${escapeHtml(hero.faction)}</span>
+          <span class="tag">${escapeHtml(hero.element)}</span>
+          <span class="tag">${escapeHtml(hero.role_class)}</span>
+          <span class="tag luck-trigger" data-luck-hero="${hero.id}">🍀 基礎幸運 ${hero.luck_base}</span>
+        </div>
+      </div>
     </div>
     <div class="hint" style="margin-bottom: 12px;">🍀 幸運算式：${escapeHtml(luckInfo.formula)}</div>
     <div class="hero-notes" style="margin-bottom: 12px;">${escapeHtml(hero.pvp_notes || "")}</div>
@@ -2435,7 +2500,7 @@ function renderBlitzQuickWall() {
       .filter(Boolean)
       .map((h) => {
         const sel = activeSet.has(h.id);
-        return `<button class="qw-btn qw-${grp.key} ${sel ? "selected" : ""}" data-qw-id="${h.id}" ${!sel && full ? "disabled" : ""}>${sel ? "✓ " : ""}${escapeHtml(h.name)}</button>`;
+        return `<button class="qw-btn qw-${grp.key} ${sel ? "selected" : ""}" data-qw-id="${h.id}" ${!sel && full ? "disabled" : ""}>${renderHeroAvatarHtml(h, "xs")}<span>${sel ? "✓ " : ""}${escapeHtml(h.name)}</span></button>`;
       })
       .join("");
     return `
@@ -2498,9 +2563,12 @@ function renderVersusSlots(side) {
     card.className = "slot-card";
     card.innerHTML = `
       <button class="slot-remove" title="移出">✕</button>
-      <div>
-        <div class="slot-name">${side === "my" && state.starredIds.has(hero.id) ? "⭐ " : ""}${escapeHtml(hero.name)}</div>
-        <div class="slot-meta">${escapeHtml(hero.faction)} · ${escapeHtml(hero.role_class)} · 🍀${hero.luck_base}</div>
+      <div class="slot-head-with-avatar">
+        ${renderHeroAvatarHtml(hero, "sm")}
+        <div class="slot-head-text">
+          <div class="slot-name">${side === "my" && state.starredIds.has(hero.id) ? "⭐ " : ""}${escapeHtml(hero.name)}</div>
+          <div class="slot-meta">${escapeHtml(hero.faction)} · ${escapeHtml(hero.role_class)} · 🍀${hero.luck_base}</div>
+        </div>
       </div>
       <div class="mini-tags">
         <span class="tag tier-${hero.pvp_tier}">${hero.pvp_tier}</span>
@@ -2591,13 +2659,16 @@ function renderVersusPicker() {
     const item = document.createElement("div");
     item.className = `picker-item ${inSide ? "selected" : ""}`;
     item.innerHTML = `
-      <div class="picker-info">
-        <div class="picker-name">
-          <span>${isMy && state.starredIds.has(hero.id) ? "⭐ " : ""}${escapeHtml(hero.name)}</span>
-          <span class="tag tier-${hero.pvp_tier}">${hero.pvp_tier}</span>
-          <span class="tag">🍀${hero.luck_base}</span>
+      <div class="picker-info picker-info-row">
+        ${renderHeroAvatarHtml(hero, "sm")}
+        <div class="picker-text">
+          <div class="picker-name">
+            <span>${isMy && state.starredIds.has(hero.id) ? "⭐ " : ""}${escapeHtml(hero.name)}</span>
+            <span class="tag tier-${hero.pvp_tier}">${hero.pvp_tier}</span>
+            <span class="tag">🍀${hero.luck_base}</span>
+          </div>
+          <div class="picker-sub">${escapeHtml(hero.faction)} · ${escapeHtml(hero.role_class)}${hero.provides?.length ? " ｜ " + escapeHtml(hero.provides.slice(0, 2).join("、")) : ""}</div>
         </div>
-        <div class="picker-sub">${escapeHtml(hero.faction)} · ${escapeHtml(hero.role_class)}${hero.provides?.length ? " ｜ " + escapeHtml(hero.provides.slice(0, 2).join("、")) : ""}</div>
       </div>
       <button class="action-btn" ${!inSide && full ? "disabled" : ""}>${inSide ? "移出" : isMy ? "＋我方" : "＋敵方"}</button>
     `;
