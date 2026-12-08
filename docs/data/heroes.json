@@ -2868,6 +2868,250 @@
           "description": "物理近戰傷害與前排承傷輔助（待補遊戲內完整圖鑑文字）。"
         }
       ]
+    },
+    {
+      "id": "han_xin",
+      "name": "韓信",
+      "title": "皇帝武將（楚漢爭霸）韓信",
+      "rarity": "皇帝",
+      "faction": "楚漢爭霸",
+      "element": "雷",
+      "role_class": "勇將",
+      "luck_base": 5,
+      "pvp_tier": "T1",
+      "source_folder": "in-game-codex-2026-12-08",
+      "provides": [
+        "深淵",
+        "詛咒",
+        "精疲力竭",
+        "元氣耗盡 / 降元氣",
+        "反計",
+        "昏厥",
+        "無效化"
+      ],
+      "triggers_on": [
+        "昏厥",
+        "恐怖",
+        "混亂",
+        "失明",
+        "沉默"
+      ],
+      "capabilities": {
+        "opener": true,
+        "cc_immunity": false,
+        "energy_engine": false,
+        "combo_engine": false,
+        "energy_denial": true,
+        "anti_shield": false,
+        "anti_revive": false,
+        "anti_evasion": true,
+        "anti_pierce": false
+      },
+      "pvp_notes": "楚漢爭霸雷勇將（圖鑑實錄）：每波開場技4即對4敵造成雷穿透＋5秒元氣枯竭30%＋「詛咒（持續無效化）」；大招專切後排4人打雷穿透＋「深淵（沉默/詛咒/失明且免疫霸氣淨化）」＋「精疲力竭（男）」／「詛咒（女）」；技2受控即淨化並反計3敵；配連擊引擎普攻技3高頻打後排昏厥＋無效化，是非常強悍的後排壓制與破無敵對策角。",
+      "skills": [
+        {
+          "slot": 1,
+          "name": "國士無雙的資格",
+          "trigger": "主動技能",
+          "description": "敵軍從後方最多4名雷穿透傷害4次；施加2.5秒深淵（沉默/詛咒/失明且免疫霸氣淨化）、1.5秒精疲力竭（對男性武將，攻/攻速-30%不可淨化）、1.5秒詛咒（對女性武將，持續無效化）。"
+        },
+        {
+          "slot": 2,
+          "name": "背水陣",
+          "trigger": "以昏厥、恐怖、混亂、失明、沉默為目標發動",
+          "description": "自己1位0.75秒淨化、2秒增加暴擊率100%，並對最多3名敵軍施加反計（持續期間42%）。"
+        },
+        {
+          "slot": 3,
+          "name": "杯杯~~將軍!!",
+          "trigger": "每進行6次基本攻擊時",
+          "description": "敵軍從後方最多4名雷穿透傷害、無效化、0.8秒昏厥。"
+        },
+        {
+          "slot": 4,
+          "name": "先手中的先手",
+          "trigger": "每波攻勢開始時",
+          "description": "敵軍最多4名雷穿透傷害、5秒內元氣枯竭30%、0.6秒以上詛咒（持續對目標造成無效化）。"
+        }
+      ]
+    },
+    {
+      "id": "qin_shi_huang",
+      "name": "秦始皇",
+      "title": "皇帝武將（春秋戰國）秦始皇",
+      "rarity": "皇帝",
+      "faction": "春秋戰國",
+      "element": "闇",
+      "role_class": "主公",
+      "luck_base": 4,
+      "pvp_tier": "T1",
+      "source_folder": "in-game-codex-2026-12-08",
+      "provides": [
+        "欲望",
+        "無敵",
+        "強韌",
+        "恐慌",
+        "混亂",
+        "無效化"
+      ],
+      "triggers_on": [],
+      "capabilities": {
+        "opener": true,
+        "cc_immunity": true,
+        "energy_engine": false,
+        "combo_engine": false,
+        "energy_denial": false,
+        "anti_shield": false,
+        "anti_revive": false,
+        "anti_evasion": false,
+        "anti_pierce": false
+      },
+      "pvp_notes": "春秋戰國闇主公（圖鑑實錄）：開場全體闇傷＋石化像並賦予我軍全體「欲望（攻/攻速+30%＋免疫多種控場）」；被動技2保4名隊友「無敵＋強韌」；大招全體7段闇穿透＋全隊100%吸血＋混亂＋減防30%，普攻技3同樣全隊100%吸血＋無效化＋「恐慌（免疫淨化）」。續航與免控優秀，唯缺0秒回氣與抗穿透100%。",
+      "skills": [
+        {
+          "slot": 1,
+          "name": "龍之君主",
+          "trigger": "主動技能",
+          "description": "敵軍全體闇穿透傷害7次、傷害量100%吸血（我軍全體）、1.5秒混亂、2.5秒減少防禦30%。"
+        },
+        {
+          "slot": 2,
+          "name": "焚書坑儒",
+          "trigger": "被動技能",
+          "description": "我軍最多4名2.5秒無敵、2.5秒強韌（免疫昏厥、擊倒、混亂、恐懼、出血、灼傷、中毒、沉默）。"
+        },
+        {
+          "slot": 3,
+          "name": "低空突襲",
+          "trigger": "每進行6次基本攻擊時",
+          "description": "敵軍最多4名闇傷害2次、傷害量100%吸血（我軍全體）、無效化、0.6秒恐慌（賦予恐懼並免疫淨化）。"
+        },
+        {
+          "slot": 4,
+          "name": "臣服之視",
+          "trigger": "戰鬥開始時",
+          "description": "敵軍全體闇傷害、0.6秒石化像（防禦大幅下降）；我軍全體1.2秒欲望（攻/攻速+30%並免疫昏厥/擊倒/恐懼/沉默/恐慌/寂靜）。"
+        }
+      ]
+    },
+    {
+      "id": "zhu_rong",
+      "name": "祝融夫人",
+      "title": "皇帝武將（異族）祝融夫人",
+      "rarity": "皇帝",
+      "faction": "異族",
+      "element": "物理",
+      "role_class": "勇將",
+      "luck_base": 5,
+      "pvp_tier": "T1",
+      "source_folder": "in-game-codex-2026-12-08",
+      "provides": [
+        "破裂",
+        "失血過多",
+        "疾風",
+        "元氣耗盡 / 降元氣",
+        "擊倒",
+        "昏厥"
+      ],
+      "triggers_on": [],
+      "capabilities": {
+        "opener": true,
+        "cc_immunity": false,
+        "energy_engine": false,
+        "combo_engine": false,
+        "energy_denial": true,
+        "anti_shield": false,
+        "anti_revive": false,
+        "anti_evasion": true,
+        "anti_pierce": false
+      },
+      "pvp_notes": "異族物理勇將（圖鑑實錄）：開場對4敵物理3段＋5秒元氣枯竭30%＋擊倒，同時自身獲得不可無效化「提升迴避125%」；大招全體7段物理穿透＋8秒不可淨化「破裂（每1秒自動無效化，持續扒除無敵與迴避）」＋2秒擊倒；被動自帶「疾風（完全閃避）」＋回氣20%＋攻+50%，技3切後排2名掛不可淨化「失血過多」＋增傷50%＋昏厥。",
+      "skills": [
+        {
+          "slot": 1,
+          "name": "密林的逆襲",
+          "trigger": "主動技能",
+          "description": "敵軍全體物理穿透傷害7次（高舉敵人）、8秒破裂傷害（每1秒0.05秒無效化，不可淨化）、2秒擊倒。"
+        },
+        {
+          "slot": 2,
+          "name": "志同道合",
+          "trigger": "被動技能",
+          "description": "自己1位4秒內元氣恢復20%、2秒疾風（大幅提升迴避、完全閃避所有攻擊）、2秒增加攻擊力50%。"
+        },
+        {
+          "slot": 3,
+          "name": "女王的審判",
+          "trigger": "每進行6次基本攻擊時",
+          "description": "敵軍從後方最多2名物理傷害、6秒失血過多（物理穿透持續傷，不可淨化）、1秒增加傷害50%、1秒昏厥。"
+        },
+        {
+          "slot": 4,
+          "name": "召喚象群",
+          "trigger": "戰鬥開始時",
+          "description": "敵軍最多4名物理傷害3次、5秒內元氣枯竭30%、0.8秒擊倒；自己1秒提升迴避125%（不可無效化）。"
+        }
+      ]
+    },
+    {
+      "id": "temujin",
+      "name": "鐵木真",
+      "title": "皇帝武將（異族）鐵木真",
+      "rarity": "皇帝",
+      "faction": "異族",
+      "element": "物理",
+      "role_class": "弓手",
+      "luck_base": 4,
+      "pvp_tier": "T1",
+      "source_folder": "in-game-codex-2026-12-08",
+      "provides": [
+        "詛咒",
+        "粉碎鎧甲",
+        "欲望",
+        "元氣耗盡 / 降元氣",
+        "擊倒"
+      ],
+      "triggers_on": [
+        "擊倒"
+      ],
+      "capabilities": {
+        "opener": true,
+        "cc_immunity": true,
+        "energy_engine": true,
+        "combo_engine": false,
+        "energy_denial": true,
+        "anti_shield": true,
+        "anti_revive": false,
+        "anti_evasion": true,
+        "anti_pierce": false
+      },
+      "pvp_notes": "異族物理全能弓手（圖鑑實錄）：開場全體賦予「欲望（攻/攻速+30%＋免多種控場）」＋「獲得元氣增加50%」加速開大；大招全體9段＋「詛咒（持續無效化）」＋擊倒＋增傷50%；敵方一被擊倒就連鎖技2狙殺殘血物理穿透＋降元氣50%＋詛咒；普攻技3對前方4人拆防護膜／守護並施加可穿無敵不可淨化「粉碎鎧甲」，是非常優秀的異族／破盾核心弓手！",
+      "skills": [
+        {
+          "slot": 1,
+          "name": "討伐之帝",
+          "trigger": "主動技能",
+          "description": "敵軍全體物理傷害9次、1.5秒詛咒（持續無效化）、1.5秒擊倒、3秒增加傷害50%。"
+        },
+        {
+          "slot": 2,
+          "name": "征服之弓弦",
+          "trigger": "以擊倒為目標發動",
+          "description": "體力最低敵軍1位物理穿透傷害、元氣減少50%、1.5秒詛咒。"
+        },
+        {
+          "slot": 3,
+          "name": "雙劍亂舞",
+          "trigger": "每進行6次基本攻擊時",
+          "description": "敵軍從前方最多4名物理傷害3次、移除防護膜與解除守護、1秒粉碎鎧甲（穿無敵且不可淨化）。"
+        },
+        {
+          "slot": 4,
+          "name": "天命之可汗",
+          "trigger": "戰鬥開始時",
+          "description": "我軍全體1.2秒欲望（攻/攻速+30%＋免疫昏厥/擊倒/恐懼/沉默/恐慌/寂靜）、1.2秒獲得元氣增加50%。"
+        }
+      ]
     }
   ]
 }

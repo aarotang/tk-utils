@@ -449,6 +449,7 @@ const state = {
   vsTarget: "enemy",
   vsRosterOnly: true,
   vsQuickWallMode: "class",
+  lastAutoFillSnapshot: null,
 };
 
 const AVATAR_IDS = new Set([
@@ -466,6 +467,7 @@ const AVATAR_IDS = new Set([
   "fu_xi",
   "gan_ning_dom",
   "guan_yu_god",
+  "han_xin",
   "huang_zhong",
   "jeanne_darc",
   "jia_xu",
@@ -476,12 +478,14 @@ const AVATAR_IDS = new Set([
   "liu_bei",
   "lu_bu_overlord",
   "meng_huo",
+  "qin_shi_huang",
   "sima_yi",
   "sun_ce",
   "sun_jian",
   "sun_quan",
   "sun_shang_xiang",
   "sun_wu",
+  "temujin",
   "wang_zhaojun",
   "wen_chou",
   "wen_yang",
@@ -497,6 +501,7 @@ const AVATAR_IDS = new Set([
   "zhang_liao_subjugator",
   "zhao_yun",
   "zhou_yu",
+  "zhu_rong",
   "zhuge_liang",
 ]);
 
@@ -883,6 +888,136 @@ function addHeroToTeam(heroId) {
 
 function removeHeroFromTeam(heroId) {
   state.teamIds = state.teamIds.filter((id) => id !== heroId);
+  renderBuilder();
+}
+
+function showAutoFillBanner(html, isWarn = false, showUndo = false) {
+  const banner = document.getElementById("auto-fill-banner");
+  const undoBtn = document.getElementById("auto-fill-undo-btn");
+  if (banner) {
+    banner.innerHTML = html;
+    banner.classList.remove("hidden", "warn");
+    if (isWarn) banner.classList.add("warn");
+  }
+  if (undoBtn) {
+    undoBtn.classList.toggle("hidden", !showUndo);
+  }
+}
+
+function hideAutoFillBanner() {
+  const banner = document.getElementById("auto-fill-banner");
+  const undoBtn = document.getElementById("auto-fill-undo-btn");
+  if (banner) banner.classList.add("hidden");
+  if (undoBtn) undoBtn.classList.add("hidden");
+  state.lastAutoFillSnapshot = null;
+}
+
+function scoreAutoTeamCandidate(team, poolType) {
+  const an = analyzeTeam(team);
+  const t0Cnt = team.filter((h) => h.pvp_tier === "T0").length;
+  let val = an.score * 10 + t0Cnt * 12 + an.synergies.length * 3 + an.totalLuck * 0.6 - an.warnings.length * 2.5;
+  // Reward anti-pierce & instant 0s energy opener early during partial search
+  if (an.antiPierceHolders.length > 0) val += 14;
+  if (team.some((h) => h.role_class === "猛將")) val += 8;
+  if (team.some((h) => ["sun_quan", "liu_bei", "sun_jian", "sun_wu"].includes(h.id))) val += 10;
+  // Strong soft preference for owned starred mains when building from My Roster
+  if (poolType === "owned") {
+    const starredCnt = team.filter((h) => state.starredIds.has(h.id)).length;
+    val += starredCnt * 5;
+  }
+  // Penalize stacking 2+ duplicate undispellable combo engines
+  const comboCnt = team.filter((h) => (h.provides || []).includes("連擊100%(不可無效化)")).length;
+  if (comboCnt >= 2) val -= 30;
+  return { val, an };
+}
+
+function autoRecommendTeam(poolType = "owned") {
+  const locked = getTeamHeroes();
+  const poolLabel = poolType === "owned" ? "我的武將池" : "全武將池";
+
+  if (locked.length >= TEAM_SIZE) {
+    showAutoFillBanner(
+      "⚠️ 目前隊伍已經滿 6 人！請先點右上角 ✕ 移出要替換的武將（或按「清空隊伍」再鎖定 1～2 隻核心如李牧），再點一鍵推薦補滿 6 人。",
+      true,
+      Boolean(state.lastAutoFillSnapshot)
+    );
+    return;
+  }
+
+  if (poolType === "owned" && state.ownedIds.size === 0) {
+    showAutoFillBanner(
+      "⚠️ 你的武將庫目前是空的！請先點上方「⚙️ 管理武將庫」勾選已持有武將，或改用「🌐 全武將池一鍵推薦 6 人」。",
+      true,
+      false
+    );
+    return;
+  }
+
+  const lockedIds = new Set(locked.map((h) => h.id));
+  const pool = state.heroes.filter((h) => {
+    if (lockedIds.has(h.id)) return false;
+    if (!isHeroAllowedInMode(h).allowed) return false;
+    if (poolType === "owned" && !state.ownedIds.has(h.id)) return false;
+    return true;
+  });
+
+  if (pool.length === 0) {
+    showAutoFillBanner(
+      `⚠️ 目前模式與「${poolLabel}」中沒有更多可加入的武將（可檢查國家戰／亂門篩選或改用全武將池）。`,
+      true,
+      false
+    );
+    return;
+  }
+
+  const targetCount = Math.min(TEAM_SIZE, locked.length + pool.length);
+  const BEAM_WIDTH = 6;
+  let beam = [{ team: [...locked], idsKey: locked.map((h) => h.id).sort().join(",") }];
+
+  for (let step = locked.length; step < targetCount; step++) {
+    const seen = new Set();
+    const nextCandidates = [];
+
+    for (const node of beam) {
+      const used = new Set(node.team.map((h) => h.id));
+      for (const cand of pool) {
+        if (used.has(cand.id)) continue;
+        const candTeam = [...node.team, cand];
+        const key = candTeam.map((h) => h.id).sort().join(",");
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const scored = scoreAutoTeamCandidate(candTeam, poolType);
+        nextCandidates.push({ team: candTeam, idsKey: key, val: scored.val, an: scored.an });
+      }
+    }
+
+    nextCandidates.sort((a, b) => b.val - a.val);
+    beam = nextCandidates.slice(0, BEAM_WIDTH);
+    if (beam.length === 0) break;
+  }
+
+  const best = beam[0];
+  if (!best) return;
+
+  state.lastAutoFillSnapshot = [...state.teamIds];
+  const addedHeroes = best.team.filter((h) => !lockedIds.has(h.id));
+  state.teamIds = best.team.map((h) => h.id);
+  renderBuilder();
+
+  const coreText = locked.length > 0 ? `以「<strong>${escapeHtml(locked.map((h) => h.name).join("、"))}</strong>」為核心，` : "";
+  const addedText = escapeHtml(addedHeroes.map((h) => h.name).join("、"));
+  const finalAn = analyzeTeam(best.team);
+  showAutoFillBanner(
+    `✨ ${coreText}已從「<strong>${poolLabel}</strong>」推薦補入 ${addedHeroes.length} 位（<strong>${addedText}</strong>）｜綜合評分 <strong>${finalAn.score}/100</strong> · 🍀 幸運 ${finalAn.totalLuck}${best.team.length < TEAM_SIZE ? `（此條件池上限 ${best.team.length} 人）` : ""}`,
+    false,
+    true
+  );
+}
+
+function undoAutoRecommend() {
+  if (!state.lastAutoFillSnapshot) return;
+  state.teamIds = [...state.lastAutoFillSnapshot];
+  hideAutoFillBanner();
   renderBuilder();
 }
 
@@ -3116,8 +3251,12 @@ function bindEvents() {
 
   document.getElementById("clear-team-btn").addEventListener("click", () => {
     state.teamIds = [];
+    hideAutoFillBanner();
     renderBuilder();
   });
+  document.getElementById("auto-fill-owned-btn").addEventListener("click", () => autoRecommendTeam("owned"));
+  document.getElementById("auto-fill-all-btn").addEventListener("click", () => autoRecommendTeam("all"));
+  document.getElementById("auto-fill-undo-btn").addEventListener("click", undoAutoRecommend);
 
   // My Roster controls
   document.getElementById("toggle-owned-btn").addEventListener("click", () => {

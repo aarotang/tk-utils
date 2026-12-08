@@ -83,8 +83,14 @@
           <div class="card">
             <div class="section-head">
               <h2>目前 6 人陣容 <span id="team-count-badge" class="count-badge">0 / 6</span></h2>
-              <span class="hint">點擊已上陣武將可查看詳情，點右上角 ✕ 移除</span>
+              <span class="hint">先鎖定 0~5 隻核心（如李牧），即可一鍵推薦補滿最強 6 人</span>
             </div>
+            <div class="auto-fill-bar">
+              <button id="auto-fill-owned-btn" class="action-btn" title="保留目前隊中武將，從你的已持有武將池自動挑出最強 6 人陣容">⚡ 我的武將池一鍵推薦 6 人</button>
+              <button id="auto-fill-all-btn" class="pill-btn" title="保留目前隊中武將，從全圖鑑 50 武將自動挑出最強 6 人陣容">🌐 全武將池一鍵推薦 6 人</button>
+              <button id="auto-fill-undo-btn" class="ghost-btn hidden" title="還原回一鍵推薦前的核心陣容">↩️ 還原推薦前</button>
+            </div>
+            <div id="auto-fill-banner" class="auto-fill-banner hidden"></div>
             <div id="team-slots" class="team-slots"></div>
           </div>
 
@@ -174,10 +180,10 @@
         <div id="vs-blitz-cards" class="blitz-cards-grid"></div>
       </div>
 
-      <!-- ⚡ ONE-TAP ALL 46 EMPEROR HEROES GROUPED QUICK WALL -->
+      <!-- ⚡ ONE-TAP ALL 50 EMPEROR HEROES GROUPED QUICK WALL -->
       <div class="card quick-wall-card">
         <div class="section-head qw-head">
-          <h2 id="vs-quick-wall-title">🎯 全 46 武將一鍵連點牆（目前輸入：🔥 對手 1）</h2>
+          <h2 id="vs-quick-wall-title">🎯 全 50 武將一鍵連點牆（目前輸入：🔥 對手 1）</h2>
           <div class="qw-toolbar">
             <div class="qw-mode-group" id="vs-qw-group-modes" title="切換連點牆分組方式">
               <button class="pill-btn active" data-qw-mode="class">⚔️ 依職業</button>
