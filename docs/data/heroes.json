@@ -1702,7 +1702,7 @@
       "id": "cheok_jun_gyeong",
       "name": "拓俊京",
       "title": "活動闇猛將 拓俊京",
-      "rarity": "活動",
+      "rarity": "皇帝",
       "faction": "活動",
       "element": "闇",
       "role_class": "猛將",
@@ -1727,7 +1727,7 @@
         "pierce_dps": false,
         "sustain": true
       },
-      "pvp_notes": "亂門與活動朝強力猛將：開場讓4敵嗜睡＋降元素抗性30%，技2打嗜睡目標造成最大生命12.5~25%比例傷，低血觸發「不屈」＋全體動亂並回滿100%元氣。",
+      "pvp_notes": "亂門與活動強力猛將：開場讓4敵嗜睡＋降元素抗性30%，技2打嗜睡目標造成最大生命12.5~25%比例傷，低血觸發「不屈」＋全體動亂並回滿100%元氣。",
       "source_folder": "2025-08-cheok-jun-gyeong",
       "skills": [
         {
@@ -2177,12 +2177,12 @@
       "id": "xiang_yu_trans",
       "name": "超越者項羽",
       "title": "改版楚漢闇猛將 超越者項羽",
-      "rarity": "改版/一般",
+      "rarity": "皇帝",
       "faction": "楚漢爭霸",
       "element": "闇",
       "role_class": "猛將",
       "pvp_tier": "T1",
-      "luck_base": 5,
+      "luck_base": 6,
       "provides": [
         "解除武裝",
         "粉碎鎧甲"
@@ -2351,12 +2351,12 @@
       "id": "bai_qi_slaughter",
       "name": "屠殺者白起",
       "title": "改版春秋闇猛將 屠殺者白起",
-      "rarity": "改版/一般",
+      "rarity": "皇帝",
       "faction": "春秋戰國",
       "element": "闇",
       "role_class": "猛將",
       "pvp_tier": "T2",
-      "luck_base": 5,
+      "luck_base": 6,
       "provides": [
         "詛咒",
         "元氣耗盡 / 降元氣"
@@ -2408,12 +2408,12 @@
       "id": "dongcheon_king",
       "name": "明君東川王",
       "title": "改版異族木猛將 明君東川王",
-      "rarity": "改版/一般",
+      "rarity": "皇帝",
       "faction": "異族",
       "element": "木",
       "role_class": "猛將",
       "pvp_tier": "T2",
-      "luck_base": 5,
+      "luck_base": 6,
       "provides": [
         "元氣耗盡 / 降元氣"
       ],
@@ -2502,7 +2502,7 @@
       "id": "jia_xu",
       "name": "賈詡",
       "title": "漢朝闇策士 貫徹的賈詡",
-      "rarity": "改版/一般",
+      "rarity": "皇帝",
       "faction": "漢朝",
       "element": "闇",
       "role_class": "策士",
@@ -2779,12 +2779,12 @@
       "id": "jiang_ziya_kunlun",
       "name": "崑崙的太公望",
       "title": "改版神話光猛將 崑崙的太公望（2026 實錄滿技）",
-      "rarity": "改版/一般",
+      "rarity": "皇帝",
       "faction": "神話",
       "element": "光",
       "role_class": "猛將",
       "pvp_tier": "T1",
-      "luck_base": 5,
+      "luck_base": 6,
       "provides": [
         "偏執症",
         "幻影",
@@ -2858,7 +2858,7 @@
         "pierce_dps": false,
         "sustain": true
       },
-      "pvp_notes": "活動朝物理勇將（實戰觀察：出現於 A1a1 162 特典 30 特典 7 紅+2 女人天下隊前排）：高練度時具前排承傷能力（單場承傷 16.2 萬），但在缺乏連擊與抗穿透體系下仍不敵現代永動機陣容（待補遊戲內完整圖鑑文字）。",
+      "pvp_notes": "活動物理勇將（實戰觀察：出現於 A1a1 162 特典 30 特典 7 紅+2 女人天下隊前排）：高練度時具前排承傷能力（單場承傷 16.2 萬），但在缺乏連擊與抗穿透體系下仍不敵現代永動機陣容（待補遊戲內完整圖鑑文字）。",
       "source_folder": "real-battle-observed-2026-12",
       "skills": [
         {

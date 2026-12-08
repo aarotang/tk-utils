@@ -188,6 +188,64 @@ const ROSTER_STORAGE_KEY = "tk_utils_roster_v1";
 const VS_MY_STORAGE_KEY = "tk_utils_vs_my_v1";
 const ACTIVE_ACCOUNT_STORAGE_KEY = "tk_utils_active_account_v1";
 const VS_QW_MODE_STORAGE_KEY = "tk_utils_qw_mode_v1";
+const THEME_STORAGE_KEY = "tk_utils_theme_v1";
+
+const SPECIAL_BREAKER_EFFECTS = new Set([
+  "詛咒",
+  "破裂",
+  "封鎖",
+  "深淵",
+  "異變",
+  "解除武裝",
+  "湮滅",
+  "乾旱",
+  "妄想",
+  "不朽",
+  "徵收",
+  "崩壞",
+  "粉碎鎧甲",
+  "粉碎武器",
+  "無效化",
+]);
+
+function getEffectToneClass(effectName) {
+  if (!effectName) return "";
+  if (SPECIAL_BREAKER_EFFECTS.has(effectName)) return "eff-special";
+  const eff = state.effectMap.get(effectName);
+  if (!eff) {
+    if (/無敵|金剛|鐵塊|連擊|穿透傷害減少|霸氣|逆流|忍耐|疾風|恩寵|守護|防護膜|激勵/.test(effectName)) return "eff-buff";
+    if (/昏厥|麻痺|沉默|寂靜|混沌|嗜睡|恐慌|恐怖|擊倒|凍結/.test(effectName)) return "eff-cc";
+    return "eff-debuff";
+  }
+  if (eff.type === "special") return "eff-special";
+  if (eff.type === "buff") return "eff-buff";
+  if (eff.type === "cc") return "eff-cc";
+  return "eff-debuff";
+}
+
+function isOpenerSkill(skill) {
+  return Boolean(skill && (skill.slot === 4 || /戰鬥開始|每波/.test(skill.trigger || "")));
+}
+
+function syncThemeUI() {
+  const isLight = document.documentElement.dataset.theme === "light";
+  const btn = document.getElementById("theme-toggle-btn");
+  if (btn) {
+    btn.textContent = isLight ? "🌙 深色模式" : "☀️ 亮色模式";
+    btn.classList.toggle("active", isLight);
+  }
+}
+
+function toggleTheme() {
+  const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+  document.documentElement.dataset.theme = next;
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, next);
+  } catch (_) {
+    // ignore
+  }
+  syncThemeUI();
+}
 
 const ACCOUNT_PROFILES = [
   {
@@ -538,7 +596,8 @@ function highlightEffectsInText(rawText) {
 
   return escaped.replace(pattern, (match) => {
     const canonical = aliasMap.get(match) || match;
-    return `<span class="inline-effect" data-effect="${escapeHtml(canonical)}">${match}</span>`;
+    const tone = getEffectToneClass(canonical);
+    return `<span class="inline-effect ${tone}" data-effect="${escapeHtml(canonical)}">${match}</span>`;
   });
 }
 
@@ -1129,7 +1188,7 @@ function renderTeamSlots(team) {
         <span class="tag">${escapeHtml(hero.rarity)}</span>
         ${(hero.provides || [])
           .slice(0, 2)
-          .map((e) => `<span class="tag effect-trigger" data-effect="${escapeHtml(e)}">${escapeHtml(e)}</span>`)
+          .map((e) => `<span class="tag effect-trigger ${getEffectToneClass(e)}" data-effect="${escapeHtml(e)}">${escapeHtml(e)}</span>`)
           .join("")}
       </div>
     `;
@@ -1468,16 +1527,16 @@ function renderHeroesDirectory() {
         </div>
       </div>
       <div class="hero-notes">${escapeHtml(hero.pvp_notes || "")}</div>
-      <div class="mini-tags" title="滑鼠移過去或點擊可查看效果說明">
+      <div class="mini-tags" title="滑鼠移過去或點擊可查看效果說明（🟢增益／🟣控場／🟠減益／🔴特殊破解）">
         ${(hero.provides || [])
-          .map((e) => `<span class="tag effect-trigger" data-effect="${escapeHtml(e)}">${escapeHtml(e)}</span>`)
+          .map((e) => `<span class="tag effect-trigger ${getEffectToneClass(e)}" data-effect="${escapeHtml(e)}">${escapeHtml(e)}</span>`)
           .join("")}
       </div>
       <ul class="skill-list">
         ${(hero.skills || [])
           .map(
             (s) =>
-              `<li><span class="skill-slot">技${s.slot}［${escapeHtml(s.name)}］</span>（${escapeHtml(s.trigger)}）：${highlightEffectsInText(s.description)}</li>`
+              `<li class="${isOpenerSkill(s) ? "skill-opener" : ""}"><span class="skill-slot">技${s.slot}［${escapeHtml(s.name)}］</span>（${escapeHtml(s.trigger)}）：${highlightEffectsInText(s.description)}</li>`
           )
           .join("")}
       </ul>
@@ -1537,7 +1596,7 @@ function openHeroModal(heroId) {
     ${
       hero.provides?.length
         ? `<div class="mini-tags" style="margin-bottom: 12px;">${hero.provides
-            .map((e) => `<span class="tag effect-trigger" data-effect="${escapeHtml(e)}">${escapeHtml(e)}</span>`)
+            .map((e) => `<span class="tag effect-trigger ${getEffectToneClass(e)}" data-effect="${escapeHtml(e)}">${escapeHtml(e)}</span>`)
             .join("")}</div>`
         : ""
     }
@@ -1550,7 +1609,7 @@ function openHeroModal(heroId) {
       ${(hero.skills || [])
         .map(
           (s) =>
-            `<li><span class="skill-slot">技能${s.slot}［${escapeHtml(s.name)}］</span>（${escapeHtml(s.trigger)}）：${highlightEffectsInText(s.description)}</li>`
+            `<li class="${isOpenerSkill(s) ? "skill-opener" : ""}"><span class="skill-slot">技能${s.slot}［${escapeHtml(s.name)}］</span>（${escapeHtml(s.trigger)}）：${highlightEffectsInText(s.description)}</li>`
         )
         .join("")}
     </ul>
@@ -2771,7 +2830,7 @@ function renderVersusSlots(side) {
         <span class="tag tier-${hero.pvp_tier}">${hero.pvp_tier}</span>
         ${(hero.provides || [])
           .slice(0, 2)
-          .map((e) => `<span class="tag effect-trigger" data-effect="${escapeHtml(e)}">${escapeHtml(e)}</span>`)
+          .map((e) => `<span class="tag effect-trigger ${getEffectToneClass(e)}" data-effect="${escapeHtml(e)}">${escapeHtml(e)}</span>`)
           .join("")}
       </div>
     `;
@@ -3011,20 +3070,30 @@ function switchTab(tabName) {
 }
 
 function populateFactionSelects() {
-  const factions = [...new Set(state.heroes.map((h) => h.faction))];
+  const counts = {};
+  for (const h of state.heroes) {
+    counts[h.faction] = (counts[h.faction] || 0) + 1;
+  }
+  const ordered = QW_FACTION_ORDER.map((fg) => fg.key).filter((k) => counts[k] > 0);
+  for (const k of Object.keys(counts)) {
+    if (!ordered.includes(k)) ordered.push(k);
+  }
   for (const id of ["picker-faction", "hero-faction-filter"]) {
     const sel = document.getElementById(id);
     if (!sel) continue;
-    for (const f of factions) {
+    for (const f of ordered) {
       const opt = document.createElement("option");
       opt.value = f;
-      opt.textContent = f;
+      opt.textContent = `${f} (${counts[f]})`;
       sel.appendChild(opt);
     }
   }
 }
 
 function bindEvents() {
+  const themeBtn = document.getElementById("theme-toggle-btn");
+  if (themeBtn) themeBtn.addEventListener("click", toggleTheme);
+
   document.querySelectorAll(".nav-tab").forEach((btn) => {
     btn.addEventListener("click", () => switchTab(btn.dataset.tab));
   });
@@ -3275,6 +3344,7 @@ async function init() {
     renderPresets();
     renderEnemyPresets();
     renderAccountSwitcher();
+    syncThemeUI();
     bindEvents();
 
     if (state.presets.length > 0) {
