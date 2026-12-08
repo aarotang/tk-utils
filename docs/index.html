@@ -144,22 +144,45 @@
 
     <!-- TAB 1.5: 6v6 PvP MATCHUP ANALYZER -->
     <section id="tab-versus" class="tab-panel">
+      <!-- ⚡ 60s BLITZ 3-OPPONENT DECISION BOARD (STICKY TOP) -->
+      <div class="card blitz-board" id="vs-blitz-board">
+        <div class="blitz-head">
+          <div class="blitz-title-group">
+            <h2>⚡ 豪傑爭霸 60 秒極速三選一</h2>
+            <span class="hint">不用滑動、不用點滿 6 人！連點敵方關鍵 2~4 隻即刻出勝算紅綠燈，自動標出 👑 最肥對手</span>
+          </div>
+          <div class="blitz-controls">
+            <button id="vs-timer-btn" class="timer-btn" title="點擊開始或重設 60 秒倒數">⏱️ 60s 倒數</button>
+            <button id="vs-auto-next-btn" class="pill-btn active" title="點滿 6 人自動切換到下一家對手">⏭️ 滿 6 人自動切下家</button>
+            <button id="vs-reset-all-btn" class="ghost-btn" title="一鍵清空三家對手並重設倒數">🔄 新一輪清三家</button>
+          </div>
+        </div>
+        <div id="vs-blitz-cards" class="blitz-cards-grid"></div>
+      </div>
+
+      <!-- ⚡ ONE-TAP 24 FREQUENT ENEMY HEROES QUICK WALL -->
+      <div class="card quick-wall-card">
+        <div class="section-head">
+          <h2 id="vs-quick-wall-title">🎯 豪傑常見敵將一鍵連點牆（目前輸入：🔥 對手 1）</h2>
+          <div class="vs-card-actions">
+            <button id="vs-target-enemy" class="pill-btn active" data-vs-target="enemy">🔥 點擊加入敵方</button>
+            <button id="vs-target-my" class="pill-btn" data-vs-target="my">🛡️ 編輯我方 6 人</button>
+          </div>
+        </div>
+        <div id="vs-quick-wall" class="quick-wall"></div>
+      </div>
+
       <div class="card toolbar-card">
         <div class="toolbar-row">
           <div class="mode-group">
-            <span class="label-inline">快速操作：</span>
+            <span class="label-inline">我方與武將庫：</span>
             <button id="vs-sync-builder-btn" class="action-btn">📥 帶入組隊顧問的我方 6 人</button>
             <button id="vs-roster-only-btn" class="pill-btn" title="開啟後，智慧換人建議與我方選將僅從你持有的武將庫挑選">🎒 換人僅用我的武將</button>
             <button id="vs-open-roster-btn" class="ghost-btn">⚙️ 管理武將庫</button>
           </div>
-          <div class="mode-group">
-            <span class="label-inline">目前點選加入對象：</span>
-            <button id="vs-target-my" class="pill-btn active" data-vs-target="my">🛡️ 編輯我方</button>
-            <button id="vs-target-enemy" class="pill-btn" data-vs-target="enemy">🔥 編輯敵方</button>
-          </div>
         </div>
         <div class="presets-row">
-          <span class="label-inline">敵方常見對手範本：</span>
+          <span class="label-inline">載入實戰常見對手範本到當前對手：</span>
           <div id="vs-enemy-presets" class="presets-list"></div>
         </div>
       </div>
@@ -178,7 +201,7 @@
 
         <div class="card vs-team-card vs-team-enemy">
           <div class="section-head">
-            <h2>🔥 敵方 6 人 <span id="vs-enemy-count" class="count-badge">0 / 6</span></h2>
+            <h2>🔥 <span id="vs-active-enemy-label">對手 1</span> <span id="vs-enemy-count" class="count-badge">0 / 6</span></h2>
             <div class="vs-card-actions">
               <span id="vs-enemy-luck" class="stat-chip">🍀 幸運 0</span>
               <button id="vs-clear-enemy" class="ghost-btn">清空</button>
@@ -190,7 +213,7 @@
 
       <div class="card">
         <div class="section-head">
-          <h2 id="vs-picker-heading">挑選武將加入：🛡️ 我方 6 人</h2>
+          <h2 id="vs-picker-heading">完整 48 武將搜尋加入：🔥 敵方（對手 1）</h2>
           <div class="inline-filters">
             <input id="vs-picker-search" type="search" placeholder="搜尋武將名 / 效果（如 西施、周瑜、李牧、夏侯淵）..." />
             <select id="vs-picker-faction"><option value="">全部陣營</option></select>
