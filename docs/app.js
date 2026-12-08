@@ -424,7 +424,7 @@ function renderHeroAvatarHtml(hero, size = "md") {
   const elKey = ELEMENT_CLASS_MAP[hero.element] || "phys";
   const initial = escapeHtml((hero.name || "?").slice(0, 1));
   if (AVATAR_IDS.has(hero.id)) {
-    return `<img class="hero-avatar hero-avatar--${size} el-border-${elKey}" src="./assets/avatars/${hero.id}.jpg?v=2" alt="${escapeHtml(hero.name)}" loading="lazy" onerror="this.outerHTML='<span class=\\'hero-avatar hero-avatar--${size} hero-avatar--fallback el-${elKey}\\'>${initial}</span>'" />`;
+    return `<img class="hero-avatar hero-avatar--${size} el-border-${elKey}" src="./assets/avatars/${hero.id}.jpg?v=3" alt="${escapeHtml(hero.name)}" loading="lazy" onerror="this.outerHTML='<span class=\\'hero-avatar hero-avatar--${size} hero-avatar--fallback el-${elKey}\\'>${initial}</span>'" />`;
   }
   return `<span class="hero-avatar hero-avatar--${size} hero-avatar--fallback el-${elKey}" aria-hidden="true">${initial}</span>`;
 }
