@@ -275,10 +275,10 @@ const ACCOUNT_PROFILES = [
 ];
 
 const PERK_TIERS = [
-  { key: "low", label: "🟢低<50", title: "低特典(<50)｜多藍/紫星或紫符為主", delta: 18 },
-  { key: "mid", label: "🟡中50~100", title: "中特典(50~100)｜橘/紅星混裝", delta: 0 },
-  { key: "high", label: "🟠高100~130", title: "高特典(100~130)｜全紅星為主", delta: -12 },
-  { key: "whale", label: "🔴課長130+", title: "頂級課長(130+｜全紅+1/+2 全15紅符)", delta: -24 },
+  { key: "low", label: "🟣紫星<80", title: "低特典(<80)｜多紫星/橘星或紫符為主", delta: 14 },
+  { key: "mid", label: "🟠紅紫混", title: "中特典(80~110)｜紅紫混星", delta: 0 },
+  { key: "high", label: "🔴多紅+1", title: "高特典(110~140)｜全紅+1為主", delta: -14 },
+  { key: "whale", label: "💀全紅+2", title: "頂級課長(140+｜全紅+2 全15紅符)", delta: -26 },
 ];
 
 const BLITZ_QUICK_GROUPS = [
@@ -2439,7 +2439,7 @@ function estimateBlitzWinRate(myTeam, enemyTeam, perkTierKey = "mid") {
   const myHas = (id) => myTeam.some((h) => h.id === id);
   const perkMeta = PERK_TIERS.find((p) => p.key === perkTierKey) || PERK_TIERS[1];
 
-  // Calibrated against 10 real PvP battles (incl. SambalStingray 154-perk Sima Yi upset post-mortem)
+  // Calibrated against 13 real PvP battles (incl. 2026-12-09 3-match double-anti-pierce & 30-perk Sima Yi lessons)
   let pct = 58;
 
   // 1. Perk / Rune hardware gap
@@ -2457,6 +2457,7 @@ function estimateBlitzWinRate(myTeam, enemyTeam, perkTierKey = "mid") {
   const hasJiangWei = enemyHas("jiang_wei");
   const hasXHY = enemyHas("xiahou_yuan");
   const hasSimaYi = enemyHas("sima_yi");
+  const hasCaoCao = enemyHas("cao_cao");
   const enemyHasCombo = enemyTeam.some((h) => h.capabilities?.combo_engine || ["du_yu", "meng_huo", "liu_bang", "wen_chou"].includes(h.id));
   const myHasLiMu = myHas("li_mu");
   const myHasSunQuan = myHas("sun_quan");
@@ -2480,6 +2481,9 @@ function estimateBlitzWinRate(myTeam, enemyTeam, perkTierKey = "mid") {
   } else if (hasZhouYu && hasHanXin) {
     pct -= 18;
     reasons.push("🚨 周瑜＋韓信雙深淵詛咒切後排");
+  } else if (hasZhouYu && hasLiuBei) {
+    pct -= 16;
+    reasons.push("🚨 周瑜深淵＋劉備 100% 抗穿透/封鎖雙核！");
   } else if (hasZhouYu && hasCleo) {
     pct -= 14;
     reasons.push("⚠️ 周瑜＋豔后控氣續航");
@@ -2491,39 +2495,44 @@ function estimateBlitzWinRate(myTeam, enemyTeam, perkTierKey = "mid") {
     reasons.push("⚠️ 敵有韓信（開場詛咒＋大招切後排深淵！）");
   }
 
+  if (hasZhouYu && hasCaoCao) {
+    pct -= 6;
+    reasons.push("⚠️ 周瑜深淵＋曹操鴆名雙控壓制");
+  }
+
   if (hasSimaYi) {
     if (myEnergyRecoverers.length >= 2) {
-      pct -= 16;
-      reasons.unshift("🚨 敵有司馬懿（不可淨化妄想）：反轉我方回氣成扣氣！");
+      pct -= 24;
+      reasons.unshift("🚨 敵有司馬懿（妄想反轉回氣＋高爆）：實戰曾單轟 49.7 萬鎖死全隊！");
     } else {
-      pct -= 9;
+      pct -= 12;
       reasons.push("⚠️ 敵有司馬懿（妄想＋恐慌不可淨化）");
     }
   }
 
   if (hasXiShi && hasLiuBei) {
-    pct -= 15;
-    reasons.push("🚨 西施＋劉備雙 100% 抗穿透");
+    pct -= 22;
+    reasons.unshift("🚨 敵方劉備＋西施雙 100% 抗穿透：直接廢掉我方李牧/孫權穿透輸出！");
   } else if (hasXiShi && hasZhouYu) {
-    pct -= 12;
+    pct -= 14;
     reasons.push("🚨 西施＋周瑜永動機");
   }
 
   if (hasChiYou && !myHasDispeller) {
     pct -= 22;
-    reasons.push("🚨 缺持續無效化破蚩尤 6s 無敵");
+    reasons.unshift("🚨 缺持續無效化（李牧/貂蟬/劉備）破蚩尤 6s 全隊無敵！");
   } else if (hasChiYou && enemyHasCombo) {
     // Combo engine (Du Yu / Meng Huo) rapidly refreshes Chi You's 6s team invincibility + 100% crit weakness
     pct -= myOldFront.length >= 1 ? 8 : 3;
     reasons.push("⚠️ 敵方連擊＋蚩尤（高頻 6s 全隊無敵＋必暴弱點）");
-  } else if (hasChiYou && myHasLiMu && myOldFront.length === 0) {
+  } else if (hasChiYou && myHasLiMu && myOldFront.length === 0 && !hasZhouYu && !hasLiuBei) {
     pct += 4;
     reasons.push("✅ 李牧詛咒直破蚩尤無敵");
   }
 
-  if (hasJiangWei && hasLiuBei && !hasZhouYu && !hasHanXin && !hasDaji && !hasSimaYi) {
+  if (hasJiangWei && hasLiuBei && !hasZhouYu && !hasHanXin && !hasDaji && !hasSimaYi && !hasXiShi) {
     pct += 4;
-    reasons.push("⚡ 雙30怪但無周瑜/韓信/司馬懿，李牧不朽可壓");
+    reasons.push("⚡ 雙30怪但無周瑜/西施/司馬懿，李牧不朽可壓");
   } else if (hasJiangWei && hasLiuBei && hasSimaYi) {
     pct -= 8;
     reasons.push("🚨 劉備＋姜維＋司馬懿現代高壓鐵三角！");
@@ -2546,8 +2555,9 @@ function estimateBlitzWinRate(myTeam, enemyTeam, perkTierKey = "mid") {
     reasons.unshift(`🚨 敵方連擊＋多核核爆（${enemyBurstNukes.map((h) => h.name).slice(0, 3).join("、")}），高特典局極易 20s 內打穿！`);
   }
 
-  // Huge real-battle insight: NO Curse/Abyss/Mutation/Drought/Delusion = favorable opening (scaled by frontliner generation!)
-  if (!hasZhouYu && !hasHanXin && !hasDaji && !hasDongZhuo && !hasCleo && !hasSimaYi && enemyTeam.length >= 2) {
+  // Huge real-battle insight: NO Curse/Abyss/Mutation/Drought/Delusion AND NO Double Anti-Pierce = favorable opening!
+  const hasDoubleAntiPierce = hasXiShi && hasLiuBei;
+  if (!hasZhouYu && !hasHanXin && !hasDaji && !hasDongZhuo && !hasCleo && !hasSimaYi && !hasDoubleAntiPierce && enemyTeam.length >= 2) {
     if (myHasLiMu && myOldFront.length === 0) {
       pct += 12;
       reasons.unshift("✅ 無周瑜/韓信/董卓/豔后/司馬懿，李牧主場好切！");
@@ -2566,10 +2576,11 @@ function estimateBlitzWinRate(myTeam, enemyTeam, perkTierKey = "mid") {
     "daji", "xiahou_yuan", "du_yu", "chi_you", "da_qiao", "zhuge_liang", "dong_zhuo", "jia_xu", "fu_xi",
   ]);
   const enemyModernCoreCount = enemyTeam.filter((h) => HIGH_THREAT_MODERN_IDS.has(h.id)).length;
-  if (enemyOldFront.length >= 2 && myOldFront.length === 0) {
+  // Do NOT award free old-frontliner bonus if enemy has Sima Yi or Double Anti-Pierce (verified vs อนุทิน 24s & 做条闲鱼 23s!)
+  if (enemyOldFront.length >= 2 && myOldFront.length === 0 && !hasSimaYi && !hasDoubleAntiPierce) {
     pct += 10;
     reasons.push(`✅ 敵方早期皇帝前排（${enemyOldFront.map((h) => h.name).join("、")}）好突破`);
-  } else if (enemyOldFront.length === 1 && myOldFront.length === 0 && enemyModernCoreCount < 3) {
+  } else if (enemyOldFront.length === 1 && myOldFront.length === 0 && enemyModernCoreCount < 3 && !hasSimaYi && !hasDoubleAntiPierce) {
     pct += 4;
   }
   if (myOldFront.length > enemyOldFront.length && enemyTeam.length >= 4) {
@@ -2601,10 +2612,11 @@ function estimateBlitzWinRate(myTeam, enemyTeam, perkTierKey = "mid") {
     pct += 4;
   }
 
-  // Overall 100-pt structural quality gap (when enemy has 4+ heroes)
+  // Overall 100-pt structural quality gap (when enemy has 4+ heroes; cap upside when hard-countered by Sima Yi / Double Anti-Pierce)
   if (enemyTeam.length >= 4 && myTeam.length >= 4) {
     const scoreDiff = ev.myAnalysis.score - ev.enemyAnalysis.score;
-    pct += Math.max(-14, Math.min(14, Math.round(scoreDiff * 0.35)));
+    const maxUp = hasSimaYi || hasDoubleAntiPierce ? 4 : 14;
+    pct += Math.max(-14, Math.min(maxUp, Math.round(scoreDiff * 0.35)));
   }
 
   // Luck diff adjustment (only full weight when enemy has 4+ heroes)
@@ -2714,15 +2726,17 @@ function renderBlitzBoard() {
     return enemyTeam.length > 0 ? estimateBlitzWinRate(myTeam, enemyTeam, slot.perkTier) : null;
   });
 
-  // Determine the best target among populated opponents (only crown if >= 2 populated OR >= 65%)
+  // Determine the best target among populated opponents (only crown "建議打這隻" when pct >= 55!)
   const populated = evals
     .map((e, i) => (e ? { idx: i, pct: e.pct } : null))
     .filter(Boolean)
     .sort((a, b) => b.pct - a.pct);
   const bestIdx =
-    populated.length >= 2 || (populated.length === 1 && populated[0].pct >= 65)
+    populated.length > 0 && populated[0].pct >= 55 && (populated.length >= 2 || populated[0].pct >= 65)
       ? populated[0].idx
       : -1;
+  const leastBadIdx =
+    bestIdx === -1 && populated.length >= 2 ? populated[0].idx : -1;
 
   container.innerHTML = "";
   state.vsEnemies.forEach((slot, idx) => {
@@ -2730,6 +2744,7 @@ function renderBlitzBoard() {
     const enemyTeam = slot.ids.map((id) => state.heroMap.get(id)).filter(Boolean);
     const res = evals[idx];
     const isBest = idx === bestIdx;
+    const isLeastBad = idx === leastBadIdx;
 
     const card = document.createElement("div");
     card.className = `blitz-card ${isActive ? "active" : ""} ${res ? `light-${res.light}` : ""} ${isBest ? "is-best" : ""}`;
@@ -2776,7 +2791,7 @@ function renderBlitzBoard() {
         <div class="blitz-card-name">
           <strong>🔥 對手 ${idx + 1}</strong>
           <span class="count-badge">${enemyTeam.length}/6</span>
-          ${isBest ? `<span class="crown-badge">👑 建議打這隻</span>` : ""}
+          ${isBest ? `<span class="crown-badge">👑 建議打這隻</span>` : isLeastBad ? `<span class="crown-badge" style="background:rgba(245,158,66,0.2);color:var(--orange);border:1px solid rgba(245,158,66,0.5);">⚠️ 三家偏硬・相對較佳</span>` : ""}
         </div>
         <button class="blitz-clear-one" data-blitz-clear="${idx}" title="清空對手 ${idx + 1}">清空</button>
       </div>
