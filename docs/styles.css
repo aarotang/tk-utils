@@ -1550,6 +1550,68 @@ h3 {
   flex: 1;
 }
 
+/* Faction x 5-Class Aligned Matrix (🏯 依國家) */
+.qw-matrix {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  overflow-x: auto;
+}
+
+.qw-matrix-head,
+.qw-matrix-row {
+  display: grid;
+  grid-template-columns: 124px repeat(5, minmax(150px, 1fr));
+  gap: 6px;
+  align-items: center;
+  min-width: 890px;
+}
+
+.qw-matrix-head {
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 2px;
+}
+
+.qw-matrix-colhead {
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: var(--gold);
+  letter-spacing: 0.02em;
+  padding-left: 4px;
+}
+
+.qw-matrix-corner {
+  color: var(--muted);
+}
+
+.qw-matrix-row {
+  padding: 4px 0;
+  border-bottom: 1px dashed rgba(148, 163, 184, 0.14);
+}
+
+.qw-matrix-row:last-child {
+  border-bottom: none;
+}
+
+.qw-matrix-row .qw-label {
+  min-width: 0;
+}
+
+.qw-matrix-cell {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
+
+.qw-matrix-cell.empty {
+  color: var(--muted);
+  opacity: 0.35;
+  font-size: 0.78rem;
+  padding-left: 8px;
+}
+
 /* Hero Avatars (Real In-Game Portraits + Graceful Element Fallback) */
 .hero-avatar {
   display: inline-flex;

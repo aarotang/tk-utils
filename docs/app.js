@@ -532,7 +532,7 @@ function renderHeroAvatarHtml(hero, size = "md") {
   const elKey = ELEMENT_CLASS_MAP[hero.element] || "phys";
   const initial = escapeHtml((hero.name || "?").slice(0, 1));
   if (AVATAR_IDS.has(hero.id)) {
-    return `<img class="hero-avatar hero-avatar--${size} el-border-${elKey}" src="./assets/avatars/${hero.id}.jpg?v=4" alt="${escapeHtml(hero.name)}" loading="lazy" onerror="this.outerHTML='<span class=\\'hero-avatar hero-avatar--${size} hero-avatar--fallback el-${elKey}\\'>${initial}</span>'" />`;
+    return `<img class="hero-avatar hero-avatar--${size} el-border-${elKey}" src="./assets/avatars/${hero.id}.jpg?v=5" alt="${escapeHtml(hero.name)}" loading="lazy" onerror="this.outerHTML='<span class=\\'hero-avatar hero-avatar--${size} hero-avatar--fallback el-${elKey}\\'>${initial}</span>'" />`;
   }
   return `<span class="hero-avatar hero-avatar--${size} hero-avatar--fallback el-${elKey}" aria-hidden="true">${initial}</span>`;
 }
@@ -1646,6 +1646,7 @@ function renderHeroesDirectory() {
           <div>
             <div class="hero-card-name">
               ${isStarred ? "⭐ " : ""}${escapeHtml(hero.name)} <span class="tag tier-${hero.pvp_tier}">${hero.pvp_tier}</span>
+              ${hero.is_legacy ? `<span class="tag undispellable" title="紅星以上使用傳承丹進階之傳承武將">傳承</span>` : ""}
               <span class="el-pill el-pill-${elKey}">${elEmoji} ${escapeHtml(hero.element)}</span>
               ${isOwned ? `<span class="tag owned-tag">已持有</span>` : ""}
             </div>
@@ -2859,18 +2860,35 @@ function renderBlitzQuickWall() {
   }
 
   const threatRank = { danger: 0, burst: 1, common: 2, other: 3 };
-  const sortHeroes = (list) =>
+  const classRankMap = Object.fromEntries(QW_CLASS_ORDER.map((c, i) => [c.key, i]));
+  const factionRankOf = (faction) => {
+    const idx = QW_FACTION_ORDER.findIndex((fg) => fg.match(faction));
+    return idx === -1 ? 99 : idx;
+  };
+  const sortByThreat = (list) =>
     [...list].sort((a, b) => {
-      if (isMy) {
-        const sa = state.starredIds.has(a.id) ? 0 : state.ownedIds.has(a.id) ? 1 : 2;
-        const sb = state.starredIds.has(b.id) ? 0 : state.ownedIds.has(b.id) ? 1 : 2;
-        if (sa !== sb) return sa - sb;
-      }
+      const ca = classRankMap[normalizeHeroClass(a.role_class)] ?? 9;
+      const cb = classRankMap[normalizeHeroClass(b.role_class)] ?? 9;
+      if (ca !== cb) return ca - cb;
       const ta = threatRank[getHeroThreatKey(a.id)] ?? 9;
       const tb = threatRank[getHeroThreatKey(b.id)] ?? 9;
       if (ta !== tb) return ta - tb;
       return (TIER_RANK[a.pvp_tier] ?? 9) - (TIER_RANK[b.pvp_tier] ?? 9);
     });
+  const sortByFaction = (list) =>
+    [...list].sort((a, b) => {
+      const fa = factionRankOf(a.faction);
+      const fb = factionRankOf(b.faction);
+      if (fa !== fb) return fa - fb;
+      return (TIER_RANK[a.pvp_tier] ?? 9) - (TIER_RANK[b.pvp_tier] ?? 9);
+    });
+
+  const renderHeroPill = (h) => {
+    const sel = activeSet.has(h.id);
+    const threatKey = getHeroThreatKey(h.id);
+    const starPrefix = !sel && isMy && state.starredIds.has(h.id) ? "⭐" : "";
+    return `<button class="qw-btn qw-${threatKey} ${sel ? "selected" : ""}" data-qw-id="${h.id}" title="${escapeHtml(`${h.name}｜${h.faction}·${h.role_class}·${h.pvp_tier}·🍀${h.luck_base}`)}" ${!sel && full ? "disabled" : ""}>${renderHeroAvatarHtml(h, "xs")}<span>${sel ? "✓ " : starPrefix}${escapeHtml(h.name)}</span></button>`;
+  };
 
   const matchesQuery = (h) => {
     if (!query) return true;
@@ -2878,70 +2896,86 @@ function renderBlitzQuickWall() {
     return hay.includes(query);
   };
 
-  let rows = [];
-  if (mode === "threat") {
-    const groupedIds = new Set();
-    for (const grp of BLITZ_QUICK_GROUPS) {
-      grp.ids.forEach((id) => groupedIds.add(id));
-      const heroes = grp.ids
-        .map((id) => state.heroMap.get(id))
-        .filter((h) => h && matchesQuery(h));
-      rows.push({ label: `${grp.label} (${heroes.length})`, heroes });
-    }
-    const others = sortHeroes(state.heroes.filter((h) => !groupedIds.has(h.id) && matchesQuery(h)));
-    rows.push({ label: `⚪ 其他武將 (${others.length})`, heroes: others });
-  } else if (mode === "faction") {
-    const matchedIds = new Set();
-    for (const fg of QW_FACTION_ORDER) {
-      const heroes = sortHeroes(
-        state.heroes.filter((h) => {
-          if (!fg.match(h.faction)) return false;
-          matchedIds.add(h.id);
-          return matchesQuery(h);
-        })
-      );
-      rows.push({ label: `${fg.label} (${heroes.length})`, heroes });
-    }
-    const rest = sortHeroes(state.heroes.filter((h) => !matchedIds.has(h.id) && matchesQuery(h)));
-    if (rest.length > 0) {
-      rows.push({ label: `⚪ 其他 (${rest.length})`, heroes: rest });
-    }
-  } else {
-    // Default: "class" — 5 crisp rows matching battle formation (猛將 / 勇將 / 主公 / 弓手 / 策士)
-    for (const cg of QW_CLASS_ORDER) {
-      const heroes = sortHeroes(
-        state.heroes.filter((h) => normalizeHeroClass(h.role_class) === cg.key && matchesQuery(h))
-      );
-      rows.push({ label: `${cg.label} (${heroes.length})`, heroes });
-    }
-  }
-
-  rows = rows.filter((r) => r.heroes.length > 0);
   wall.className = `quick-wall mode-${mode}`;
 
-  if (rows.length === 0) {
-    wall.innerHTML = `<div class="hint">找不到符合「${escapeHtml(query)}」的武將。</div>`;
-    return;
-  }
-
-  wall.innerHTML = rows
-    .map((row) => {
-      const btns = row.heroes
-        .map((h) => {
-          const sel = activeSet.has(h.id);
-          const threatKey = getHeroThreatKey(h.id);
-          const starPrefix = !sel && isMy && state.starredIds.has(h.id) ? "⭐" : "";
-          return `<button class="qw-btn qw-${threatKey} ${sel ? "selected" : ""}" data-qw-id="${h.id}" title="${escapeHtml(`${h.name}｜${h.faction}·${h.role_class}·${h.pvp_tier}·🍀${h.luck_base}`)}" ${!sel && full ? "disabled" : ""}>${renderHeroAvatarHtml(h, "xs")}<span>${sel ? "✓ " : starPrefix}${escapeHtml(h.name)}</span></button>`;
-        })
-        .join("");
-      return `
-        <div class="qw-row">
-          <span class="qw-label">${escapeHtml(row.label)}</span>
-          <div class="qw-btns">${btns}</div>
+  if (mode === "faction") {
+    // 10 Factions x 5 Fixed Class Columns Matrix (猛將 | 勇將 | 主公 | 弓手 | 策士)
+    const matrixRows = [];
+    for (const fg of QW_FACTION_ORDER) {
+      const factionHeroes = state.heroes.filter((h) => fg.match(h.faction) && matchesQuery(h));
+      if (factionHeroes.length === 0) continue;
+      const colsHtml = QW_CLASS_ORDER.map((cg) => {
+        const cellHeroes = factionHeroes
+          .filter((h) => normalizeHeroClass(h.role_class) === cg.key)
+          .sort((a, b) => (TIER_RANK[a.pvp_tier] ?? 9) - (TIER_RANK[b.pvp_tier] ?? 9));
+        if (cellHeroes.length === 0) {
+          return `<div class="qw-matrix-cell empty">—</div>`;
+        }
+        return `<div class="qw-matrix-cell">${cellHeroes.map(renderHeroPill).join("")}</div>`;
+      }).join("");
+      matrixRows.push(`
+        <div class="qw-matrix-row">
+          <span class="qw-label">${escapeHtml(`${fg.label} (${factionHeroes.length})`)}</span>
+          ${colsHtml}
         </div>
-      `;
-    })
-    .join("");
+      `);
+    }
+
+    if (matrixRows.length === 0) {
+      wall.innerHTML = `<div class="hint">找不到符合「${escapeHtml(query)}」的武將。</div>`;
+      return;
+    }
+
+    const headCols = QW_CLASS_ORDER.map((cg) => `<span class="qw-matrix-colhead">${escapeHtml(cg.label)}</span>`).join("");
+    wall.innerHTML = `
+      <div class="qw-matrix">
+        <div class="qw-matrix-head">
+          <span class="qw-matrix-colhead qw-matrix-corner">🏯 國家 ╲ 職業</span>
+          ${headCols}
+        </div>
+        ${matrixRows.join("")}
+      </div>
+    `;
+  } else {
+    let rows = [];
+    if (mode === "threat") {
+      const groupedIds = new Set();
+      for (const grp of BLITZ_QUICK_GROUPS) {
+        grp.ids.forEach((id) => groupedIds.add(id));
+        const heroes = sortByThreat(
+          grp.ids.map((id) => state.heroMap.get(id)).filter((h) => h && matchesQuery(h))
+        );
+        rows.push({ label: `${grp.label} (${heroes.length})`, heroes });
+      }
+      const others = sortByThreat(state.heroes.filter((h) => !groupedIds.has(h.id) && matchesQuery(h)));
+      rows.push({ label: `⚪ 其他武將 (${others.length})`, heroes: others });
+    } else {
+      // Default: "class" — Row 1 猛將 / Row 2 勇將 / Row 3 主公 / Row 4 弓手 / Row 5 策士, each sorted in official 10-faction order!
+      for (const cg of QW_CLASS_ORDER) {
+        const heroes = sortByFaction(
+          state.heroes.filter((h) => normalizeHeroClass(h.role_class) === cg.key && matchesQuery(h))
+        );
+        rows.push({ label: `${cg.label} (${heroes.length})`, heroes });
+      }
+    }
+
+    rows = rows.filter((r) => r.heroes.length > 0);
+    if (rows.length === 0) {
+      wall.innerHTML = `<div class="hint">找不到符合「${escapeHtml(query)}」的武將。</div>`;
+      return;
+    }
+
+    wall.innerHTML = rows
+      .map(
+        (row) => `
+          <div class="qw-row">
+            <span class="qw-label">${escapeHtml(row.label)}</span>
+            <div class="qw-btns">${row.heroes.map(renderHeroPill).join("")}</div>
+          </div>
+        `
+      )
+      .join("");
+  }
 
   wall.querySelectorAll("[data-qw-id]").forEach((btn) => {
     btn.addEventListener("click", () => {
