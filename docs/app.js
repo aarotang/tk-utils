@@ -290,7 +290,7 @@ const BLITZ_QUICK_GROUPS = [
   {
     key: "burst",
     label: "🟠 核心威脅／爆發",
-    ids: ["du_yu", "chi_you", "huang_zhong", "fu_xi", "da_qiao", "jia_xu", "sun_quan", "zhang_liang", "cao_cao", "li_mu"],
+    ids: ["du_yu", "chi_you", "han_xin", "huang_zhong", "fu_xi", "da_qiao", "jia_xu", "sun_quan", "zhang_liang", "cao_cao", "li_mu"],
   },
   {
     key: "common",
@@ -2447,6 +2447,7 @@ function estimateBlitzWinRate(myTeam, enemyTeam, perkTierKey = "mid") {
 
   // 2. Real-battle verified lethal combos & favorable matchups
   const hasZhouYu = enemyHas("zhou_yu");
+  const hasHanXin = enemyHas("han_xin");
   const hasDongZhuo = enemyHas("dong_zhuo");
   const hasDaji = enemyHas("daji");
   const hasCleo = enemyHas("cleopatra");
@@ -2456,6 +2457,7 @@ function estimateBlitzWinRate(myTeam, enemyTeam, perkTierKey = "mid") {
   const hasJiangWei = enemyHas("jiang_wei");
   const hasXHY = enemyHas("xiahou_yuan");
   const hasSimaYi = enemyHas("sima_yi");
+  const enemyHasCombo = enemyTeam.some((h) => h.capabilities?.combo_engine || ["du_yu", "meng_huo", "liu_bang", "wen_chou"].includes(h.id));
   const myHasLiMu = myHas("li_mu");
   const myHasSunQuan = myHas("sun_quan");
   const myHasDispeller = myTeam.some((h) =>
@@ -2464,6 +2466,8 @@ function estimateBlitzWinRate(myTeam, enemyTeam, perkTierKey = "mid") {
   const myEnergyRecoverers = myTeam.filter((h) =>
     ["sun_quan", "sun_jian", "wang_zhaojun", "liu_bei", "xi_shi", "sun_wu"].includes(h.id)
   );
+  const enemyOldFront = enemyTeam.filter((h) => OLD_GEN_FRONTLINER_IDS.has(h.id));
+  const myOldFront = myTeam.filter((h) => OLD_GEN_FRONTLINER_IDS.has(h.id));
 
   const reasons = [];
 
@@ -2473,12 +2477,18 @@ function estimateBlitzWinRate(myTeam, enemyTeam, perkTierKey = "mid") {
   } else if (hasZhouYu && hasDaji) {
     pct -= 20;
     reasons.push("🚨 周瑜＋妲己雙詛咒抽氣");
+  } else if (hasZhouYu && hasHanXin) {
+    pct -= 18;
+    reasons.push("🚨 周瑜＋韓信雙深淵詛咒切後排");
   } else if (hasZhouYu && hasCleo) {
     pct -= 14;
     reasons.push("⚠️ 周瑜＋豔后控氣續航");
   } else if (hasZhouYu) {
     pct -= 8;
     reasons.push("⚠️ 敵有周瑜深淵扒減傷");
+  } else if (hasHanXin) {
+    pct -= 9;
+    reasons.push("⚠️ 敵有韓信（開場詛咒＋大招切後排深淵！）");
   }
 
   if (hasSimaYi) {
@@ -2502,18 +2512,22 @@ function estimateBlitzWinRate(myTeam, enemyTeam, perkTierKey = "mid") {
   if (hasChiYou && !myHasDispeller) {
     pct -= 22;
     reasons.push("🚨 缺持續無效化破蚩尤 6s 無敵");
-  } else if (hasChiYou && myHasLiMu) {
-    pct += 6;
+  } else if (hasChiYou && enemyHasCombo) {
+    // Combo engine (Du Yu / Meng Huo) rapidly refreshes Chi You's 6s team invincibility + 100% crit weakness
+    pct -= myOldFront.length >= 1 ? 8 : 3;
+    reasons.push("⚠️ 敵方連擊＋蚩尤（高頻 6s 全隊無敵＋必暴弱點）");
+  } else if (hasChiYou && myHasLiMu && myOldFront.length === 0) {
+    pct += 4;
     reasons.push("✅ 李牧詛咒直破蚩尤無敵");
   }
 
-  if (hasJiangWei && hasLiuBei && !hasZhouYu && !hasDaji && !hasSimaYi) {
+  if (hasJiangWei && hasLiuBei && !hasZhouYu && !hasHanXin && !hasDaji && !hasSimaYi) {
     pct += 4;
-    reasons.push("⚡ 雙30怪但無周瑜/司馬懿，李牧不朽可壓");
+    reasons.push("⚡ 雙30怪但無周瑜/韓信/司馬懿，李牧不朽可壓");
   } else if (hasJiangWei && hasLiuBei && hasSimaYi) {
     pct -= 8;
     reasons.push("🚨 劉備＋姜維＋司馬懿現代高壓鐵三角！");
-  } else if (hasJiangWei && (hasZhouYu || hasDaji || hasSimaYi)) {
+  } else if (hasJiangWei && (hasZhouYu || hasHanXin || hasDaji || hasSimaYi)) {
     pct -= 8;
     reasons.push("⚠️ 姜維不朽＋高壓控氣");
   }
@@ -2523,25 +2537,35 @@ function estimateBlitzWinRate(myTeam, enemyTeam, perkTierKey = "mid") {
     reasons.push("⚠️ 夏侯淵開場過載斷氣");
   }
 
-  // Huge real-battle insight: NO Curse/Mutation/Drought/Delusion = Li Mu playground!
-  if (!hasZhouYu && !hasDaji && !hasDongZhuo && !hasCleo && !hasSimaYi && enemyTeam.length >= 2) {
-    if (myHasLiMu) {
-      pct += 14;
-      reasons.unshift("✅ 無周瑜/董卓/豔后/司馬懿，李牧主場好切！");
+  // Real-battle verified: enemy combo engine + multi-nuke burst squad (Chi You / Han Xin / Da Qiao / Jia Xu / Fu Xi)
+  const HIGH_BURST_NUKE_IDS = new Set(["chi_you", "han_xin", "da_qiao", "jia_xu", "fu_xi", "zhou_yu", "zhuge_liang"]);
+  const enemyBurstNukes = enemyTeam.filter((h) => HIGH_BURST_NUKE_IDS.has(h.id));
+  if (enemyHasCombo && enemyBurstNukes.length >= 3 && perkTierKey !== "low") {
+    const burstPenalty = (perkTierKey === "high" || perkTierKey === "whale" ? 12 : 8) + (myOldFront.length >= 1 ? 4 : 0);
+    pct -= burstPenalty;
+    reasons.unshift(`🚨 敵方連擊＋多核核爆（${enemyBurstNukes.map((h) => h.name).slice(0, 3).join("、")}），高特典局極易 20s 內打穿！`);
+  }
+
+  // Huge real-battle insight: NO Curse/Abyss/Mutation/Drought/Delusion = favorable opening (scaled by frontliner generation!)
+  if (!hasZhouYu && !hasHanXin && !hasDaji && !hasDongZhuo && !hasCleo && !hasSimaYi && enemyTeam.length >= 2) {
+    if (myHasLiMu && myOldFront.length === 0) {
+      pct += 12;
+      reasons.unshift("✅ 無周瑜/韓信/董卓/豔后/司馬懿，李牧主場好切！");
+    } else if (myHasLiMu) {
+      pct += 4;
+      reasons.push("⚡ 無周瑜/韓信/董卓/豔后，但早期前排保李牧需留意對面爆發");
     } else {
       pct += 8;
-      reasons.unshift("✅ 無周瑜/董卓/豔后/司馬懿，我方開局穩！");
+      reasons.unshift("✅ 無周瑜/韓信/董卓/豔后/司馬懿，我方開局穩！");
     }
   }
 
   // Old-gen early-Emperor frontliners & overall team quality differential (works dynamically for ANY account!)
   const HIGH_THREAT_MODERN_IDS = new Set([
-    "liu_bei", "jiang_wei", "sima_yi", "zhou_yu", "xi_shi", "cleopatra",
-    "daji", "xiahou_yuan", "du_yu", "zhuge_liang", "dong_zhuo",
+    "liu_bei", "jiang_wei", "sima_yi", "zhou_yu", "han_xin", "xi_shi", "cleopatra",
+    "daji", "xiahou_yuan", "du_yu", "chi_you", "da_qiao", "zhuge_liang", "dong_zhuo", "jia_xu", "fu_xi",
   ]);
   const enemyModernCoreCount = enemyTeam.filter((h) => HIGH_THREAT_MODERN_IDS.has(h.id)).length;
-  const enemyOldFront = enemyTeam.filter((h) => OLD_GEN_FRONTLINER_IDS.has(h.id));
-  const myOldFront = myTeam.filter((h) => OLD_GEN_FRONTLINER_IDS.has(h.id));
   if (enemyOldFront.length >= 2 && myOldFront.length === 0) {
     pct += 10;
     reasons.push(`✅ 敵方早期皇帝前排（${enemyOldFront.map((h) => h.name).join("、")}）好突破`);
@@ -2551,7 +2575,9 @@ function estimateBlitzWinRate(myTeam, enemyTeam, perkTierKey = "mid") {
   if (myOldFront.length > enemyOldFront.length && enemyTeam.length >= 4) {
     const gap = myOldFront.length - enemyOldFront.length;
     pct -= gap * 8;
-    reasons.unshift(`⚠️ 我方前排偏早期皇帝（${myOldFront.map((h) => h.name).join("、")}），對新世代 T0 較吃力`);
+    const oldFrontMsg = `⚠️ 我方前排偏早期皇帝（${myOldFront.map((h) => h.name).join("、")}），對新世代 T0 較吃力`;
+    if (reasons.some((r) => r.startsWith("🚨"))) reasons.push(oldFrontMsg);
+    else reasons.unshift(oldFrontMsg);
   }
 
   // Dynamic enemy Li Mu threat when our team relies on healing/invincibility (e.g. Xi Shi / Zhou Yu / Yang Guifei)
@@ -2560,10 +2586,16 @@ function estimateBlitzWinRate(myTeam, enemyTeam, perkTierKey = "mid") {
     reasons.unshift("🚨 敵方李牧（不朽反治療＋詛咒）專剋我方回血與早期前排！");
   }
 
-  // Dynamic synergy boost when playing alt accounts with Xi Shi + Zhou Yu
+  // Dynamic synergy boost when playing alt accounts with Xi Shi + Zhou Yu (full boost requires combo sustain / extra speed trigger!)
   if (myHas("xi_shi") && myHas("zhou_yu")) {
-    pct += 6;
-    reasons.push("✅ 我方西施＋周瑜永動機加成");
+    const hasEnginePartner = myHas("meng_huo") || myHas("yang_guifei") || myHas("huang_zhong");
+    if (hasEnginePartner) {
+      pct += 6;
+      reasons.push("✅ 我方西施＋周瑜永動機完全體加成");
+    } else {
+      pct += 2;
+      reasons.push("⚠️ 西施＋周瑜缺少孟獲/楊貴妃連擊續杯，永動機覆蓋率下降");
+    }
   }
   if (myHas("zhou_yu") && enemyHas("sun_quan") && !enemyHas("zhou_yu")) {
     pct += 4;
