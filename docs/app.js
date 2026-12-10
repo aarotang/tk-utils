@@ -1035,18 +1035,28 @@ function scoreAutoTeamCandidate(team, poolType) {
   const an = analyzeTeam(team);
   const t0Cnt = team.filter((h) => h.pvp_tier === "T0").length;
   let val = an.score * 10 + t0Cnt * 12 + an.synergies.length * 3 + an.totalLuck * 0.6 - an.warnings.length * 2.5;
-  // Reward anti-pierce & instant 0s energy opener early during partial search
+  // Reward anti-pierce, frontliner tanking, full-team guard aura & instant 0s energy opener early during partial search
   if (an.antiPierceHolders.length > 0) val += 14;
-  if (team.some((h) => h.role_class === "猛將")) val += 8;
-  if (team.some((h) => ["sun_quan", "liu_bei", "sun_jian", "sun_wu"].includes(h.id))) val += 10;
-  // Strong soft preference for owned starred mains when building from My Roster
+  if (team.some((h) => h.role_class === "猛將")) val += 6;
+  if (team.some((h) => TEAM_GUARD_FRONTLINER_IDS.has(h.id))) val += 10;
+  if (team.some((h) => INSTANT_ENERGY_OPENER_IDS.has(h.id))) val += 10;
+  // Meaningful preference for user's high-investment ⭐ red-star mains when building from My Roster
   if (poolType === "owned") {
     const starredCnt = team.filter((h) => state.starredIds.has(h.id)).length;
-    val += starredCnt * 5;
+    val += starredCnt * 20;
   }
-  // Penalize stacking 2+ duplicate undispellable combo engines
+  // Conditional double-combo handling: avoid redundant combo stacks when team already has 0s opener & no Zhou Yu,
+  // but reward Meng Huo + Du Yu sustain loop in Xi Shi + Zhou Yu teams (dual Vigor triggers + team energy)
   const comboCnt = team.filter((h) => (h.provides || []).includes("連擊100%(不可無效化)")).length;
-  if (comboCnt >= 2) val -= 30;
+  if (comboCnt >= 2) {
+    if (isDoubleComboJustified(team)) {
+      if (team.some((h) => h.id === "xi_shi") && team.some((h) => h.id === "zhou_yu")) {
+        val += 6;
+      }
+    } else {
+      val -= 18;
+    }
+  }
   return { val, an };
 }
 
@@ -1190,6 +1200,12 @@ function detectTeamSynergies(team) {
     );
   }
 
+  if (team.some((h) => h.id === "xi_shi") && team.some((h) => h.id === "zhou_yu") && team.some((h) => h.id === "meng_huo")) {
+    synergies.push(
+      `🔥 <strong>西施＋孟獲雙「活力」續杯</strong> ➔ 持續反覆觸發 <strong>周瑜</strong> 技 3 全隊無敵與 +50% 回氣循環！`
+    );
+  }
+
   if (team.some((h) => h.id === "zhang_fei") && team.some((h) => h.id === "cleopatra")) {
     synergies.push(
       `👑 <strong>張飛＋克利奧帕特拉</strong> 雙核心組合：我方同時擁有沙漠保護＋法老近衛隊保命，且張飛「湮滅」能在內戰中直接破解對面克利奧帕特拉！`
@@ -1222,10 +1238,32 @@ const OLD_GEN_FRONTLINER_IDS = new Set([
   "bai_qi_slaughter",
   "dongcheon_base",
   "taigongwang",
+  "jiang_ziya_kunlun",
   "xiang_yu",
+  "zhao_yun",
+]);
+
+// Legacy/early-gen frontliners that still provide a full-team protection aura (lighter penalty than pure self-sustain bruisers)
+const OLD_GEN_GUARD_IDS = new Set(["guan_yu_god"]);
+
+// Frontliners / anchors that actively protect the entire squad
+const TEAM_GUARD_FRONTLINER_IDS = new Set([
+  "zhang_fei",
+  "sun_jian",
+  "liu_bei",
+  "cleopatra",
+  "guan_yu_god",
+  "dongcheon",
 ]);
 
 const INSTANT_ENERGY_OPENER_IDS = new Set(["sun_quan", "liu_bei", "sun_jian", "sun_wu"]);
+
+function isDoubleComboJustified(team) {
+  const hasZhouYu = team.some((h) => h.id === "zhou_yu");
+  const hasMengHuo = team.some((h) => h.id === "meng_huo");
+  const hasInstantOpener = team.some((h) => INSTANT_ENERGY_OPENER_IDS.has(h.id));
+  return hasMengHuo && (hasZhouYu || !hasInstantOpener);
+}
 
 function analyzeTeam(team) {
   const coverage = {};
@@ -1243,6 +1281,7 @@ function analyzeTeam(team) {
   const oldGenFrontliners = team.filter((h) => OLD_GEN_FRONTLINER_IDS.has(h.id));
   const comboHolders = team.filter((h) => h.capabilities?.combo_engine);
   const instantOpeners = team.filter((h) => INSTANT_ENERGY_OPENER_IDS.has(h.id));
+  const doubleComboJustified = isDoubleComboJustified(team);
 
   // 1. Tactical Coverage (max 42 pts)
   const capScore = Math.round(rawCapPts * 0.42);
@@ -1250,9 +1289,11 @@ function analyzeTeam(team) {
   // 2. Hero Generation & Tier Quality (max 30 pts -> 5.0 per modern T0 Emperor)
   let qualityRaw = 0;
   for (const h of team) {
+    const isOldGenGuard = OLD_GEN_GUARD_IDS.has(h.id);
     const isOldGen = OLD_GEN_FRONTLINER_IDS.has(h.id);
     const isModernRarity = ["皇帝", "活動", "神話"].includes(h.rarity);
-    if (isOldGen) qualityRaw += 2.3;
+    if (isOldGenGuard) qualityRaw += 3.2;
+    else if (isOldGen) qualityRaw += 2.3;
     else if (h.pvp_tier === "T0" && isModernRarity) qualityRaw += 5.0;
     else if (h.pvp_tier === "T0") qualityRaw += 4.2;
     else if (h.pvp_tier === "T1" && isModernRarity) qualityRaw += 3.8;
@@ -1275,10 +1316,12 @@ function analyzeTeam(team) {
 
   // 5. Real-Battle Structural Penalties (keeps early-gen / overlapping teams clearly separated!)
   let penalty = 0;
-  if (oldGenFrontliners.length > 0) {
-    penalty += oldGenFrontliners.length * 4;
+  let oldGenPenalty = 0;
+  for (const h of oldGenFrontliners) {
+    oldGenPenalty += OLD_GEN_GUARD_IDS.has(h.id) ? 2 : 4;
   }
-  if (comboHolders.length >= 2 && team.length >= 5) {
+  penalty += oldGenPenalty;
+  if (comboHolders.length >= 2 && team.length >= 5 && !doubleComboJustified) {
     penalty += 4;
   }
   if (instantOpeners.length === 0 && team.length >= 5) {
@@ -1312,10 +1355,10 @@ function analyzeTeam(team) {
     }
     if (oldGenFrontliners.length > 0) {
       warnings.push(
-        `前排包含 ${oldGenFrontliners.length} 位早期世代皇帝前排（${oldGenFrontliners.map((h) => h.name).join("、")}），雖為皇帝級但機制年代較舊，面對新世代 T0 皇帝前排（如張飛、孫堅）實戰易被速穿（世代扣分 -${oldGenFrontliners.length * 4}）。`
+        `前排包含 ${oldGenFrontliners.length} 位早期世代皇帝前排（${oldGenFrontliners.map((h) => h.name).join("、")}），雖為皇帝級但機制年代較舊，面對新世代 T0 皇帝前排（如張飛、孫堅）實戰易被速穿（世代扣分 -${oldGenPenalty}）。`
       );
     }
-    if (comboHolders.length >= 2 && team.length >= 5) {
+    if (comboHolders.length >= 2 && team.length >= 5 && !doubleComboJustified) {
       warnings.push(
         `雙連擊引擎重疊（${comboHolders.map((h) => h.name).join("＋")} 都提供不可無效化連擊 100%），佔用一個珍貴席位，建議將其中 1 位換成 0 秒回氣或保隊核心（重疊扣分 -4）。`
       );
