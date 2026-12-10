@@ -755,6 +755,111 @@ function renderMatchupBoxHtml(heroId, compact = true) {
 
 /* ===== FLOATING POPOVER (Effect Explanation & Luck Formula) ===== */
 
+const COUNTER_TIER_RANK = { T0: 0, T1: 1, T2: 2 };
+
+const COUNTER_TERM_FALLBACKS = {
+  連擊: { providesAny: ["連擊100%(不可無效化)", "連擊100%"] },
+  持續傷害: { providesAny: ["聖炎", "猛毒", "瓦解", "雷擊", "極光", "破裂"] },
+  不可無效化增益: { providesAny: ["忍耐", "逆流", "金剛不壞", "鐵塊", "穿透傷害減少100%", "狂奔", "霸氣"] },
+  穿透傷害: { skillIncludes: "穿透傷害" },
+  高頻多段攻擊: { heroNames: ["周瑜", "大喬", "杜預", "孟獲", "劉邦", "文醜", "孫策", "鐵木真"] },
+  高頻多段異常消耗次數: { heroNames: ["曹操", "妲己", "夏侯淵", "賈詡", "韓信", "周瑜", "貂蟬"] },
+  高頻治療維持血線: { heroNames: ["劉備", "王昭君", "西施", "貂蟬", "楊貴妃", "西王母"] },
+  高頻穿透收割: { heroNames: ["周瑜", "伏羲", "夏侯淵", "李牧", "韓信", "黃忠", "杜預"] },
+  純傷害壓制: { heroNames: ["周瑜", "伏羲", "杜預", "蚩尤", "李牧", "夏侯淵", "韓信"] },
+  標記: { note: "無皇帝武將持有" },
+};
+
+function sortCounterHeroes(heroes) {
+  const seen = new Set();
+  const unique = [];
+  for (const h of heroes) {
+    if (!h || seen.has(h.id)) continue;
+    seen.add(h.id);
+    unique.push(h);
+  }
+  const idxMap = new Map(state.heroes.map((h, i) => [h.id, i]));
+  return unique.sort((a, b) => {
+    const tierDiff = (COUNTER_TIER_RANK[a.pvp_tier] ?? 9) - (COUNTER_TIER_RANK[b.pvp_tier] ?? 9);
+    if (tierDiff !== 0) return tierDiff;
+    const ownDiff = (state.ownedIds.has(b.id) ? 1 : 0) - (state.ownedIds.has(a.id) ? 1 : 0);
+    if (ownDiff !== 0) return ownDiff;
+    return (idxMap.get(a.id) ?? 999) - (idxMap.get(b.id) ?? 999);
+  });
+}
+
+function resolveCounterTerm(term) {
+  // 1) Direct exact match against hero provides
+  const exact = state.heroes.filter((h) => (h.provides || []).includes(term));
+  if (exact.length) {
+    return { term, heroes: sortCounterHeroes(exact), alreadyNamed: false, note: "" };
+  }
+
+  // 2) Direct hero-name prefix (e.g. "張良(星星之歌反制)", "董卓(滅亡的失控體)")
+  const namedHero = state.heroes.find((h) => term === h.name || term.startsWith(`${h.name}(`) || term.startsWith(`${h.name}（`));
+  if (namedHero) {
+    return {
+      term,
+      heroes: [namedHero],
+      alreadyNamed: true,
+      note: term.slice(namedHero.name.length),
+    };
+  }
+
+  // 3) Category / alias fallback rules
+  const rule = COUNTER_TERM_FALLBACKS[term];
+  if (rule) {
+    if (rule.note && !rule.providesAny && !rule.heroNames && !rule.skillIncludes) {
+      return { term, heroes: [], alreadyNamed: false, note: rule.note };
+    }
+    let matched = [];
+    if (rule.providesAny) {
+      const set = new Set(rule.providesAny);
+      matched = state.heroes.filter((h) => (h.provides || []).some((p) => set.has(p)));
+    } else if (rule.heroNames) {
+      const nameSet = new Set(rule.heroNames);
+      matched = state.heroes.filter((h) => nameSet.has(h.name));
+    } else if (rule.skillIncludes) {
+      matched = state.heroes.filter((h) => (h.skills || []).some((s) => (s.description || "").includes(rule.skillIncludes)));
+    }
+    return { term, heroes: sortCounterHeroes(matched), alreadyNamed: false, note: rule.note || "" };
+  }
+
+  return { term, heroes: [], alreadyNamed: false, note: "" };
+}
+
+function renderHeroChipHtml(hero, extraClass = "") {
+  const owned = state.ownedIds.has(hero.id);
+  const cls = `clickable-chip ${extraClass}${owned ? " is-owned" : ""}`.trim();
+  const title = owned ? `${hero.name}（已持有・點擊查看技能）` : `${hero.name}（點擊查看技能）`;
+  return `<span class="${cls}" data-hero-id="${hero.id}" title="${escapeHtml(title)}">${escapeHtml(hero.name)}</span>`;
+}
+
+function renderCounteredByHtml(terms, maxHeroes = 6, compact = false) {
+  if (!terms || !terms.length) return "";
+  const chipClass = compact ? "counter-hero-chip compact" : "counter-hero-chip";
+  const rows = terms.map((term) => {
+    const info = resolveCounterTerm(term);
+    if (info.alreadyNamed && info.heroes.length) {
+      return `<div class="counter-row"><span class="counter-bullet">•</span>${renderHeroChipHtml(info.heroes[0], chipClass)}${info.note ? `<span class="counter-note">${escapeHtml(info.note)}</span>` : ""}</div>`;
+    }
+    if (info.heroes.length) {
+      const shown = info.heroes.slice(0, maxHeroes);
+      const hidden = info.heroes.slice(maxHeroes);
+      const shownHtml = shown.map((h) => renderHeroChipHtml(h, chipClass)).join("");
+      const moreHtml = hidden.length
+        ? `<button type="button" class="counter-more-btn" data-expand-counter>+${hidden.length}位</button><span class="counter-more-heroes hidden">${hidden.map((h) => renderHeroChipHtml(h, chipClass)).join("")}</span>`
+        : "";
+      return `<div class="counter-row"><span class="counter-bullet">•</span><span class="counter-term">${escapeHtml(term)}：</span><span class="counter-heroes">${shownHtml}${moreHtml}</span></div>`;
+    }
+    if (info.note) {
+      return `<div class="counter-row"><span class="counter-bullet">•</span><span class="counter-term">${escapeHtml(term)}</span><span class="counter-note">（${escapeHtml(info.note)}）</span></div>`;
+    }
+    return `<div class="counter-row"><span class="counter-bullet">•</span><span class="counter-term">${escapeHtml(term)}</span></div>`;
+  });
+  return `<div class="counter-list${compact ? " compact" : ""}">${rows.join("")}</div>`;
+}
+
 function positionPopover(anchorEl) {
   const pop = document.getElementById("info-popover");
   const rect = anchorEl.getBoundingClientRect();
@@ -784,9 +889,15 @@ function showEffectPopover(effectName, anchorEl, pin = false) {
   if (pin) state.popoverPinned = true;
 
   const typeText = { buff: "增益", cc: "控場", debuff: "減益", special: "特殊/破解" };
-  const providers = state.heroes
-    .filter((h) => (h.provides || []).includes(eff.name))
-    .map((h) => h.name);
+  const providers = sortCounterHeroes(
+    state.heroes.filter((h) => (h.provides || []).includes(eff.name))
+  );
+  const providersShown = providers.slice(0, 8);
+  const providersHidden = providers.slice(8);
+  const providersHtml = providersShown.map((h) => renderHeroChipHtml(h, "counter-hero-chip compact")).join("")
+    + (providersHidden.length
+      ? `<button type="button" class="counter-more-btn" data-expand-counter>+${providersHidden.length}位</button><span class="counter-more-heroes hidden">${providersHidden.map((h) => renderHeroChipHtml(h, "counter-hero-chip compact")).join("")}</span>`
+      : "");
 
   const pop = document.getElementById("info-popover");
   pop.innerHTML = `
@@ -799,8 +910,8 @@ function showEffectPopover(effectName, anchorEl, pin = false) {
     </div>
     <div class="popover__desc">${escapeHtml(eff.description)}</div>
     ${eff.counters?.length ? `<div class="popover__meta">🎯 <strong>克制：</strong>${escapeHtml(eff.counters.join("、"))}</div>` : ""}
-    ${eff.countered_by?.length ? `<div class="popover__meta">🛡️ <strong>反制方式：</strong>${escapeHtml(eff.countered_by.join("、"))}</div>` : ""}
-    ${providers.length ? `<div class="popover__meta">⚔️ <strong>擁有武將：</strong>${escapeHtml(providers.join("、"))}</div>` : ""}
+    ${eff.countered_by?.length ? `<div class="popover__meta popover__meta--block">🛡️ <strong>反制方式：</strong>${renderCounteredByHtml(eff.countered_by, 6, true)}</div>` : ""}
+    ${providers.length ? `<div class="popover__meta popover__meta--inline-chips">⚔️ <strong>擁有武將：</strong><span class="counter-heroes">${providersHtml}</span></div>` : ""}
     <div class="popover__footer">
       <button class="popover__link" id="popover-jump-effect">在狀態百科中搜尋「${escapeHtml(eff.name)}」→</button>
       <button class="popover__link" id="popover-close-btn" style="color:var(--muted);">關閉</button>
@@ -1612,7 +1723,7 @@ function renderEffects() {
       }
       ${
         eff.countered_by?.length
-          ? `<div class="effect-meta-row"><strong>反制方式：</strong>${escapeHtml(eff.countered_by.join("、"))}</div>`
+          ? `<div class="effect-meta-row effect-meta-row--counters"><strong>🛡️ 反制方式：</strong>${renderCounteredByHtml(eff.countered_by, 8, false)}</div>`
           : ""
       }
     `;
@@ -3535,9 +3646,22 @@ function bindEvents() {
       showLuckPopover(luckEl.dataset.luckHero, luckEl, true);
       return;
     }
+    const expandBtn = e.target.closest("[data-expand-counter]");
+    if (expandBtn) {
+      e.stopPropagation();
+      const moreSpan = expandBtn.nextElementSibling;
+      if (moreSpan && moreSpan.classList.contains("counter-more-heroes")) {
+        moreSpan.classList.remove("hidden");
+      }
+      expandBtn.remove();
+      return;
+    }
     const heroChip = e.target.closest("[data-hero-id]");
     if (heroChip) {
       e.stopPropagation();
+      if (heroChip.closest("#info-popover")) {
+        hidePopover(true);
+      }
       openHeroModal(heroChip.dataset.heroId);
       return;
     }

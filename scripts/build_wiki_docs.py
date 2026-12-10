@@ -24,19 +24,76 @@ TYPE_LABELS = {
     "special": "🔴 特殊/破解",
 }
 
+TIER_RANK = {"T0": 0, "T1": 1, "T2": 2}
+
+COUNTER_FALLBACKS: dict[str, dict] = {
+    "連擊": {"provides_any": ["連擊100%(不可無效化)", "連擊100%"]},
+    "持續傷害": {"provides_any": ["聖炎", "猛毒", "瓦解", "雷擊", "極光", "破裂"]},
+    "不可無效化增益": {"provides_any": ["忍耐", "逆流", "金剛不壞", "鐵塊", "穿透傷害減少100%", "狂奔", "霸氣"]},
+    "穿透傷害": {"skill_includes": "穿透傷害"},
+    "高頻多段攻擊": {"hero_names": ["周瑜", "大喬", "杜預", "孟獲", "劉邦", "文醜", "孫策", "鐵木真"]},
+    "高頻多段異常消耗次數": {"hero_names": ["曹操", "妲己", "夏侯淵", "賈詡", "韓信", "周瑜", "貂蟬"]},
+    "高頻治療維持血線": {"hero_names": ["劉備", "王昭君", "西施", "貂蟬", "楊貴妃", "西王母"]},
+    "高頻穿透收割": {"hero_names": ["周瑜", "伏羲", "夏侯淵", "李牧", "韓信", "黃忠", "杜預"]},
+    "純傷害壓制": {"hero_names": ["周瑜", "伏羲", "杜預", "蚩尤", "李牧", "夏侯淵", "韓信"]},
+    "標記": {"note": "無皇帝武將持有"},
+}
+
 
 def escape_cell(text: str) -> str:
     return text.replace("|", "\\|").replace("\n", " ").strip()
+
+
+def format_counter_term(term: str, heroes: list[dict], providers: dict[str, list[dict]], max_names: int = 5) -> str:
+    def sort_heroes(hlist: list[dict]) -> list[str]:
+        seen: set[str] = set()
+        uniq: list[dict] = []
+        for h in hlist:
+            if h["id"] not in seen:
+                seen.add(h["id"])
+                uniq.append(h)
+        uniq.sort(key=lambda h: (TIER_RANK.get(h.get("pvp_tier", ""), 9), heroes.index(h)))
+        return [h["name"] for h in uniq]
+
+    exact = providers.get(term, [])
+    if exact:
+        names = sort_heroes(exact)
+        suffix = f" 等{len(names)}位" if len(names) > max_names else ""
+        return f"{term}（{'、'.join(names[:max_names])}{suffix}）"
+
+    for h in heroes:
+        if term == h["name"] or term.startswith(f"{h['name']}(") or term.startswith(f"{h['name']}（"):
+            return term
+
+    rule = COUNTER_FALLBACKS.get(term)
+    if rule:
+        if "note" in rule and len(rule) == 1:
+            return f"{term}（{rule['note']}）"
+        matched: list[dict] = []
+        if "provides_any" in rule:
+            pset = set(rule["provides_any"])
+            matched = [h for h in heroes if any(p in pset for p in h.get("provides", []))]
+        elif "hero_names" in rule:
+            nset = set(rule["hero_names"])
+            matched = [h for h in heroes if h["name"] in nset]
+        elif "skill_includes" in rule:
+            kw = rule["skill_includes"]
+            matched = [h for h in heroes if any(kw in s.get("description", "") for s in h.get("skills", []))]
+        if matched:
+            names = sort_heroes(matched)
+            suffix = f" 等{len(names)}位" if len(names) > max_names else ""
+            return f"{term}（{'、'.join(names[:max_names])}{suffix}）"
+    return term
 
 
 def build_effects_md(effects_data: dict, heroes_data: dict) -> str:
     effects = effects_data["effects"]
     heroes = heroes_data["heroes"]
 
-    providers: dict[str, list[str]] = defaultdict(list)
+    providers: dict[str, list[dict]] = defaultdict(list)
     for hero in heroes:
         for eff_name in hero.get("provides", []):
-            providers[eff_name].append(hero["name"])
+            providers[eff_name].append(hero)
 
     lines: list[str] = [
         "# ✨ Kingdom Story（三國萌萌打）技能狀態效果百科",
@@ -63,8 +120,10 @@ def build_effects_md(effects_data: dict, heroes_data: dict) -> str:
             name = escape_cell(e["name"])
             disp = escape_cell(e.get("dispellability", "—"))
             desc = escape_cell(e.get("description", ""))
-            who = "、".join(providers.get(e["name"], [])) or "—"
-            countered = "、".join(e.get("countered_by", [])) or "—"
+            who = "、".join(h["name"] for h in providers.get(e["name"], [])) or "—"
+            countered = "；".join(
+                format_counter_term(c, heroes, providers) for c in e.get("countered_by", [])
+            ) or "—"
             lines.append(f"| **{name}** | `{disp}` | {desc} | {escape_cell(who)} | {escape_cell(countered)} |")
         lines.append("")
 
