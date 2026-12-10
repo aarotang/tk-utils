@@ -3229,6 +3229,472 @@
           "description": "我軍全體1.2秒欲望（攻/攻速+30%＋免疫昏厥/擊倒/恐懼/沉默/恐慌/寂靜）、1.2秒獲得元氣增加50%。"
         }
       ]
+    },
+    {
+      "id": "lu_bu",
+      "name": "呂布",
+      "title": "皇帝武將 · 呂布",
+      "rarity": "皇帝",
+      "faction": "漢朝",
+      "element": "闇",
+      "role_class": "猛將",
+      "luck_base": 6,
+      "pvp_tier": "T2",
+      "source_folder": "in-game-codex-2026-12-09",
+      "provides": [
+        "粉碎鎧甲",
+        "失血過多",
+        "詛咒",
+        "元氣耗盡 / 降元氣",
+        "擊倒",
+        "恐怖"
+      ],
+      "triggers_on": [
+        "出血",
+        "失血過多"
+      ],
+      "capabilities": {
+        "opener": true,
+        "cc_immunity": false,
+        "energy_engine": false,
+        "combo_engine": false,
+        "energy_denial": true,
+        "anti_shield": true,
+        "anti_revive": false,
+        "anti_evasion": true,
+        "anti_pierce": false
+      },
+      "pvp_notes": "未傳承原版皇帝猛將（紅星使用傳承丹可進階為「霸王呂布」）：開場全體掛失血過多＋擊倒＋獲得元氣減少 50%；大招前方 4 敵失血過多＋擊倒＋穿無敵「粉碎鎧甲」；被動 2 敵闇穿透＋降氣 50%＋恐怖＋「詛咒」。整體仍為早期世代猛將，實戰高階局多用傳承版霸王呂布。",
+      "skills": [
+        {
+          "slot": 1,
+          "name": "斬斷先鋒",
+          "trigger": "主動技能",
+          "description": "敵軍從前方最多4名闇傷害8次、6秒失血過多（物理穿透持續傷，不可淨化）、2秒擊倒、2秒粉碎鎧甲（穿無敵且不可淨化）。"
+        },
+        {
+          "slot": 2,
+          "name": "人中呂布",
+          "trigger": "被動技能",
+          "description": "敵軍最多2名闇穿透傷害、元氣減少50%、2.5秒恐怖、1.5秒詛咒（持續無效化）。"
+        },
+        {
+          "slot": 3,
+          "name": "血之狂氣",
+          "trigger": "常態技能（敵軍受到出血／失血過多時）",
+          "description": "自身攻擊力疊加提升。"
+        },
+        {
+          "slot": 4,
+          "name": "野狼的齒痕",
+          "trigger": "戰鬥開始時",
+          "description": "敵軍全體闇傷害4次、6秒失血過多、0.4秒擊倒、1秒獲得元氣減少50%。"
+        }
+      ]
+    },
+    {
+      "id": "taigongwang",
+      "name": "太公望",
+      "title": "皇帝武將 · 太公望",
+      "rarity": "皇帝",
+      "faction": "神話",
+      "element": "光",
+      "role_class": "猛將",
+      "luck_base": 6,
+      "pvp_tier": "T2",
+      "source_folder": "in-game-codex-2026-12-09",
+      "provides": [
+        "偏執症",
+        "幻影",
+        "擊倒"
+      ],
+      "triggers_on": [],
+      "capabilities": {
+        "opener": true,
+        "cc_immunity": false,
+        "energy_engine": false,
+        "combo_engine": false,
+        "energy_denial": true,
+        "anti_shield": false,
+        "anti_revive": false,
+        "anti_evasion": false,
+        "anti_pierce": false
+      },
+      "pvp_notes": "未傳承原版皇帝猛將（紅星使用傳承丹可進階為「崑崙的太公望」）：開場對第 1 排施加不可淨化「幻影（被 2、3 排友軍當敵人打）」；大招全體與被動 1、2 排皆施加不可淨化「偏執症（反轉敵方回氣成降氣）」；受擊 7 次反擊掛仇恨。",
+      "skills": [
+        {
+          "slot": 1,
+          "name": "大魚上鉤的手感!",
+          "trigger": "主動技能",
+          "description": "敵軍全體光傷害9次、2秒偏執症（反轉元氣恢復成降氣，不可淨化）、1.5秒擊倒。"
+        },
+        {
+          "slot": 2,
+          "name": "收竿之時",
+          "trigger": "被動技能",
+          "description": "敵軍1、2排光傷害2次、1.5秒偏執症（不可淨化）、3秒增加傷害30%（最多重疊2次）。"
+        },
+        {
+          "slot": 3,
+          "name": "覆水難收!",
+          "trigger": "每受到7次傷害時",
+          "description": "敵軍1位光傷害、1秒仇恨。"
+        },
+        {
+          "slot": 4,
+          "name": "釣大魚的機會",
+          "trigger": "戰鬥開始時",
+          "description": "敵軍第1排1位光傷害、0.6秒幻影（不可淨化，被2、3排友軍當敵人攻擊）。"
+        }
+      ]
+    },
+    {
+      "id": "zhang_liao",
+      "name": "張遼",
+      "title": "皇帝武將 · 張遼",
+      "rarity": "皇帝",
+      "faction": "魏",
+      "element": "闇",
+      "role_class": "猛將",
+      "luck_base": 6,
+      "pvp_tier": "T2",
+      "source_folder": "in-game-codex-2026-12-09",
+      "provides": [
+        "粉碎武器",
+        "反彈近戰傷害",
+        "無效化",
+        "擊倒",
+        "恐怖"
+      ],
+      "triggers_on": [],
+      "capabilities": {
+        "opener": true,
+        "cc_immunity": false,
+        "energy_engine": false,
+        "combo_engine": false,
+        "energy_denial": false,
+        "anti_shield": false,
+        "anti_revive": false,
+        "anti_evasion": false,
+        "anti_pierce": false
+      },
+      "pvp_notes": "未傳承原版魏國闇猛將（注意原版為闇屬性；紅星使用傳承丹進階為雷屬性「討伐者張遼」）：開場全隊加攻 30%×2＋暴擊率 30%；大招切後排 4 人無效化＋擊倒＋穿無敵「粉碎武器」；被動給我軍第 1 排反彈近戰傷害 100% 並掛單體 10 秒噩夢恐怖。",
+      "skills": [
+        {
+          "slot": 1,
+          "name": "旋風斬",
+          "trigger": "主動技能",
+          "description": "敵軍從後方最多4名闇傷害2次、無效化、2秒擊倒、2秒粉碎武器（穿無敵且不可淨化）。"
+        },
+        {
+          "slot": 2,
+          "name": "暴風之守護",
+          "trigger": "被動技能",
+          "description": "敵軍1位10秒噩夢傷害（每3秒1.5秒恐怖）；我軍第1排2.5秒反彈近戰傷害100%。"
+        },
+        {
+          "slot": 3,
+          "name": "前鋒的吶喊",
+          "trigger": "每進行6次基本攻擊時",
+          "description": "敵軍1、2排闇穿透傷害、0.6秒擊倒；我軍1、2排1秒增加攻擊力30%（最多重疊2次）。"
+        },
+        {
+          "slot": 4,
+          "name": "張遼來臨",
+          "trigger": "戰鬥開始時",
+          "description": "我軍全體2秒增加攻擊力30%（最多重疊2次）、2秒暴擊率+30%。"
+        }
+      ]
+    },
+    {
+      "id": "dongcheon_base",
+      "name": "東川王",
+      "title": "皇帝武將 · 東川王",
+      "rarity": "皇帝",
+      "faction": "異族",
+      "element": "木",
+      "role_class": "猛將",
+      "luck_base": 6,
+      "pvp_tier": "T2",
+      "source_folder": "in-game-codex-2026-12-09",
+      "provides": [
+        "傷害反射",
+        "反彈近戰傷害",
+        "元氣耗盡 / 降元氣",
+        "擊倒"
+      ],
+      "triggers_on": [],
+      "capabilities": {
+        "opener": true,
+        "cc_immunity": false,
+        "energy_engine": false,
+        "combo_engine": false,
+        "energy_denial": true,
+        "anti_shield": false,
+        "anti_revive": false,
+        "anti_evasion": false,
+        "anti_pierce": false
+      },
+      "pvp_notes": "未傳承原版異族木猛將（紅星使用傳承丹可進階為「明君東川王」）：開場全體傷害反射 50%＋單體木穿透擊倒；大招全體 100% 吸血＋擊倒＋降攻 50%；被動全體降元氣 30%＋自身反彈近戰 100%。",
+      "skills": [
+        {
+          "slot": 1,
+          "name": "高登神的憤怒",
+          "trigger": "主動技能",
+          "description": "敵軍全體木傷害6次、吸收100%傷害量、1.5秒擊倒、3秒降低攻擊力50%。"
+        },
+        {
+          "slot": 2,
+          "name": "御真王的喝斥",
+          "trigger": "被動技能",
+          "description": "敵軍全體木傷害、元氣減少30%；自身3秒反彈近戰傷害100%。"
+        },
+        {
+          "slot": 3,
+          "name": "高句麗魂",
+          "trigger": "戰鬥開始時",
+          "description": "敵軍1位木穿透傷害3次、0.6秒擊倒；我軍全體1.2秒傷害反射50%。"
+        },
+        {
+          "slot": 4,
+          "name": "充滿活力",
+          "trigger": "7秒內受到最大體力20%傷害時",
+          "description": "自身回復元氣。"
+        }
+      ]
+    },
+    {
+      "id": "gan_ning",
+      "name": "甘寧",
+      "title": "皇帝武將 · 甘寧",
+      "rarity": "皇帝",
+      "faction": "吳",
+      "element": "物理",
+      "role_class": "猛將",
+      "luck_base": 6,
+      "pvp_tier": "T2",
+      "source_folder": "in-game-codex-2026-12-09",
+      "provides": [
+        "精疲力竭",
+        "無敵",
+        "動亂",
+        "元氣耗盡 / 降元氣",
+        "擊倒",
+        "昏厥",
+        "無效化"
+      ],
+      "triggers_on": [],
+      "capabilities": {
+        "opener": true,
+        "cc_immunity": false,
+        "energy_engine": false,
+        "combo_engine": false,
+        "energy_denial": true,
+        "anti_shield": false,
+        "anti_revive": false,
+        "anti_evasion": false,
+        "anti_pierce": false
+      },
+      "pvp_notes": "未傳承原版吳國物理猛將（紅星使用傳承丹可進階為「支配者甘寧」）：每波開場全體物理傷＋降攻 50%＋自身加攻與動亂嘲諷；被動連續 3 敵物理穿透＋100% 吸血＋5 秒不可淨化「精疲力竭」＋獲得元氣減少 50%；每 6 下普攻給我軍第 1 排 1.2 秒無敵。",
+      "skills": [
+        {
+          "slot": 1,
+          "name": "旋風之錨",
+          "trigger": "主動技能",
+          "description": "敵軍全體物理傷害5次、吸收100%傷害量、2秒擊倒、無效化。"
+        },
+        {
+          "slot": 2,
+          "name": "怒濤重擊",
+          "trigger": "被動技能",
+          "description": "敵軍最多連續3次物理穿透傷害、吸收100%傷害量、5秒精疲力竭（不可淨化）、5秒獲得元氣減少50%。"
+        },
+        {
+          "slot": 3,
+          "name": "勝利的意志",
+          "trigger": "每進行6次基本攻擊時",
+          "description": "敵軍最多連續4次物理傷害、吸收100%傷害量、0.8秒昏厥；我軍第1排1.2秒無敵。"
+        },
+        {
+          "slot": 4,
+          "name": "海神之舞",
+          "trigger": "每波攻勢開始時",
+          "description": "敵軍全體物理傷害、2秒降低攻擊力50%；自身2秒攻擊力+30%、0.6秒動亂。"
+        }
+      ]
+    },
+    {
+      "id": "bai_qi",
+      "name": "白起",
+      "title": "皇帝武將 · 白起",
+      "rarity": "皇帝",
+      "faction": "春秋戰國",
+      "element": "闇",
+      "role_class": "猛將",
+      "luck_base": 6,
+      "pvp_tier": "T2",
+      "source_folder": "in-game-codex-2026-12-09",
+      "provides": [
+        "腐敗",
+        "恐慌",
+        "狂奔",
+        "闇黑的守護",
+        "元氣耗盡 / 降元氣",
+        "昏厥"
+      ],
+      "triggers_on": [],
+      "capabilities": {
+        "opener": true,
+        "cc_immunity": true,
+        "energy_engine": false,
+        "combo_engine": false,
+        "energy_denial": true,
+        "anti_shield": false,
+        "anti_revive": false,
+        "anti_evasion": false,
+        "anti_pierce": false
+      },
+      "pvp_notes": "未傳承原版春秋闇猛將（紅星使用傳承丹可進階為「屠殺者白起」）：每波開場全體增傷 30%×2＋恐慌＋我軍加攻 30%；大招與每 6 普攻對前排掛 6 秒「腐敗（每 2 秒獲得元氣減少 99%）」＋我軍 1、2 排狂奔；被動給我軍第 1 排 5 秒「闇黑的守護」。",
+      "skills": [
+        {
+          "slot": 1,
+          "name": "黑岩的屠殺者",
+          "trigger": "主動技能",
+          "description": "敵軍從前方最多4名闇傷害11次、6秒腐敗（每2秒獲得元氣減少99%）、2秒恐慌；我軍1、2排4秒狂奔。"
+        },
+        {
+          "slot": 2,
+          "name": "闇黑守護",
+          "trigger": "被動技能",
+          "description": "敵軍第1排闇傷害、2秒恐慌；我軍第1排5秒闇黑的守護。"
+        },
+        {
+          "slot": 3,
+          "name": "狂暴一擊",
+          "trigger": "每進行6次基本攻擊時",
+          "description": "敵軍第1排闇傷害（高舉）、吸收100%傷害量、6秒腐敗（每2秒獲得元氣減少99%）、0.4秒昏厥。"
+        },
+        {
+          "slot": 4,
+          "name": "恐懼與服從",
+          "trigger": "每波攻勢開始時",
+          "description": "敵軍全體2秒增加傷害30%（最多重疊2次）、0.8秒恐慌；我軍全體2秒增加攻擊力30%。"
+        }
+      ]
+    },
+    {
+      "id": "guan_yu",
+      "name": "關羽",
+      "title": "皇帝武將 · 關羽",
+      "rarity": "皇帝",
+      "faction": "蜀",
+      "element": "雷",
+      "role_class": "猛將",
+      "luck_base": 6,
+      "pvp_tier": "T2",
+      "source_folder": "in-game-codex-2026-12-09",
+      "provides": [
+        "青龍之守護",
+        "單挑",
+        "元氣耗盡 / 降元氣",
+        "昏厥"
+      ],
+      "triggers_on": [],
+      "capabilities": {
+        "opener": true,
+        "cc_immunity": false,
+        "energy_engine": false,
+        "combo_engine": false,
+        "energy_denial": true,
+        "anti_shield": false,
+        "anti_revive": false,
+        "anti_evasion": false,
+        "anti_pierce": false
+      },
+      "pvp_notes": "未傳承原版蜀國雷猛將（紅星使用傳承丹可進階為「武神關羽」）：開場單體昏厥＋我軍全體青龍之守護與守護之界（元素抗性）；大招全體降元氣 30%＋2 秒昏厥＋全隊 5 秒青龍之守護；被動單體雷穿透＋單挑嘲諷。",
+      "skills": [
+        {
+          "slot": 1,
+          "name": "青龍偃月斬",
+          "trigger": "主動技能",
+          "description": "敵軍全體雷傷害（高舉）、元氣減少30%、2秒昏厥；我軍全體5秒青龍之守護。"
+        },
+        {
+          "slot": 2,
+          "name": "青龍的守護",
+          "trigger": "被動技能",
+          "description": "敵軍1位雷穿透傷害並施加單挑；我軍1、2排獲得青龍守護減傷。"
+        },
+        {
+          "slot": 3,
+          "name": "炎帝的權力",
+          "trigger": "固有能力",
+          "description": "常駐降低自身受到的所有傷害。"
+        },
+        {
+          "slot": 4,
+          "name": "青龍之守護",
+          "trigger": "戰鬥開始時",
+          "description": "敵軍1位雷傷害、0.8秒昏厥；我軍全體2秒青龍之守護、2秒守護之界（提升元素抵抗力）。"
+        }
+      ]
+    },
+    {
+      "id": "xiang_yu",
+      "name": "項羽",
+      "title": "皇帝武將 · 項羽",
+      "rarity": "皇帝",
+      "faction": "楚漢爭霸",
+      "element": "雷",
+      "role_class": "猛將",
+      "luck_base": 6,
+      "pvp_tier": "T2",
+      "source_folder": "in-game-codex-2026-12-09",
+      "provides": [
+        "詛咒",
+        "欲望",
+        "麻痺",
+        "恐怖"
+      ],
+      "triggers_on": [],
+      "capabilities": {
+        "opener": false,
+        "cc_immunity": true,
+        "energy_engine": false,
+        "combo_engine": false,
+        "energy_denial": false,
+        "anti_shield": false,
+        "anti_revive": false,
+        "anti_evasion": true,
+        "anti_pierce": false
+      },
+      "pvp_notes": "未傳承原版楚漢雷猛將（注意原版為雷屬性；紅星使用傳承丹進階為闇屬性「超越者項羽」）：大招全體恐怖＋「詛咒（持續無效化）」並變身解放 4 秒（普攻多目標穿透）；被動打 4 敵麻痺＋我軍 1、2 排 2.5 秒「欲望（攻/攻速+30%＋免控）」；每 2 下普攻疊攻、受暴回氣。",
+      "skills": [
+        {
+          "slot": 1,
+          "name": "力拔山氣蓋世",
+          "trigger": "主動技能",
+          "description": "敵軍全體雷傷害、2秒恐怖、2秒詛咒（持續無效化）；自身4秒解放（變身後可同時對多敵穿透攻擊）。"
+        },
+        {
+          "slot": 2,
+          "name": "霸王的一擊",
+          "trigger": "被動技能",
+          "description": "敵軍最多4名雷傷害、1.5秒麻痺；我軍1、2排2.5秒欲望（攻/攻速+30%並免控）。"
+        },
+        {
+          "slot": 3,
+          "name": "壓倒性的武力",
+          "trigger": "每進行2次基本攻擊時",
+          "description": "自身攻擊力疊加提升。"
+        },
+        {
+          "slot": 4,
+          "name": "霸王的威嚴",
+          "trigger": "受到暴擊傷害時",
+          "description": "自身回復元氣。"
+        }
+      ]
     }
   ]
 }

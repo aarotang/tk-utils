@@ -453,6 +453,7 @@ const state = {
 };
 
 const AVATAR_IDS = new Set([
+  "bai_qi",
   "bai_qi_slaughter",
   "cao_cao",
   "cheok_jun_gyeong",
@@ -462,10 +463,13 @@ const AVATAR_IDS = new Set([
   "daji",
   "diao_chan",
   "dong_zhuo",
+  "dongcheon_base",
   "dongcheon_king",
   "du_yu",
   "fu_xi",
+  "gan_ning",
   "gan_ning_dom",
+  "guan_yu",
   "guan_yu_god",
   "han_xin",
   "huang_zhong",
@@ -476,6 +480,7 @@ const AVATAR_IDS = new Set([
   "li_mu",
   "liu_bang",
   "liu_bei",
+  "lu_bu",
   "lu_bu_overlord",
   "meng_huo",
   "qin_shi_huang",
@@ -485,6 +490,7 @@ const AVATAR_IDS = new Set([
   "sun_quan",
   "sun_shang_xiang",
   "sun_wu",
+  "taigongwang",
   "temujin",
   "wang_zhaojun",
   "wen_chou",
@@ -492,12 +498,14 @@ const AVATAR_IDS = new Set([
   "xi_shi",
   "xi_wang_mu",
   "xiahou_yuan",
+  "xiang_yu",
   "xiang_yu_trans",
   "yang_guifei",
   "yang_you_ji",
   "yu_ji",
   "zhang_fei",
   "zhang_liang",
+  "zhang_liao",
   "zhang_liao_subjugator",
   "zhao_yun",
   "zhou_yu",
@@ -1091,11 +1099,19 @@ function detectTeamSynergies(team) {
 }
 
 const OLD_GEN_FRONTLINER_IDS = new Set([
+  "guan_yu",
   "guan_yu_god",
+  "lu_bu",
   "lu_bu_overlord",
+  "zhang_liao",
   "zhang_liao_subjugator",
+  "gan_ning",
   "gan_ning_dom",
+  "bai_qi",
   "bai_qi_slaughter",
+  "dongcheon_base",
+  "taigongwang",
+  "xiang_yu",
 ]);
 
 const INSTANT_ENERGY_OPENER_IDS = new Set(["sun_quan", "liu_bei", "sun_jian", "sun_wu"]);
@@ -1646,12 +1662,11 @@ function renderHeroesDirectory() {
           <div>
             <div class="hero-card-name">
               ${isStarred ? "⭐ " : ""}${escapeHtml(hero.name)} <span class="tag tier-${hero.pvp_tier}">${hero.pvp_tier}</span>
-              ${hero.is_legacy ? `<span class="tag undispellable" title="紅星以上使用傳承丹進階之傳承武將">傳承武將</span>` : ""}
               <span class="el-pill el-pill-${elKey}">${elEmoji} ${escapeHtml(hero.element)}</span>
               ${isOwned ? `<span class="tag owned-tag">已持有</span>` : ""}
             </div>
             <div class="slot-meta">
-              ${escapeHtml(hero.faction)} · ${escapeHtml(hero.role_class)} ｜ ${hero.is_legacy ? "傳承武將" : "皇帝武將"} ｜
+              ${escapeHtml(hero.faction)} · ${escapeHtml(hero.role_class)} ｜ 皇帝武將${hero.is_legacy ? " ｜ 傳承武將" : ""} ｜
               <span class="luck-trigger" data-luck-hero="${hero.id}">🍀 基礎幸運 ${hero.luck_base}</span>
             </div>
           </div>
@@ -1721,7 +1736,8 @@ function openHeroModal(heroId) {
         <h2 style="margin-bottom: 6px;">${escapeHtml(hero.name)}</h2>
         <div class="mini-tags" style="margin-bottom: 0;">
           <span class="tag tier-${hero.pvp_tier}">${hero.pvp_tier}</span>
-          ${hero.is_legacy ? `<span class="tag undispellable">傳承武將</span>` : `<span class="tag">皇帝武將</span>`}
+          <span class="tag">皇帝武將</span>
+          ${hero.is_legacy ? `<span class="tag undispellable">傳承武將</span>` : ""}
           <span class="tag">${escapeHtml(hero.faction)}</span>
           <span class="el-pill el-pill-${elKey}">${elEmoji} ${escapeHtml(hero.element)}</span>
           <span class="tag">${escapeHtml(hero.role_class)}</span>
