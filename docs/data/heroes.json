@@ -146,7 +146,7 @@
     {
       "id": "sun_quan",
       "name": "孫權",
-      "title": "皇帝武將 孫權",
+      "title": "皇帝武將 · 孫權",
       "rarity": "皇帝",
       "faction": "吳",
       "element": "炎",
@@ -204,7 +204,7 @@
     {
       "id": "zhang_fei",
       "name": "張飛",
-      "title": "皇帝武將 張飛",
+      "title": "皇帝武將 · 張飛",
       "rarity": "皇帝",
       "faction": "蜀",
       "element": "雷",
@@ -265,7 +265,7 @@
     {
       "id": "cleopatra",
       "name": "克利奧帕特拉",
-      "title": "皇帝武將（活動） 克利奧帕特拉",
+      "title": "皇帝武將 · 克利奧帕特拉",
       "rarity": "皇帝",
       "faction": "活動",
       "element": "物理",
@@ -327,7 +327,7 @@
     {
       "id": "meng_huo",
       "name": "孟獲",
-      "title": "皇帝武將 孟獲（2026/01 主公改版）",
+      "title": "皇帝武將 · 孟獲",
       "rarity": "皇帝",
       "faction": "異族",
       "element": "木",
@@ -386,7 +386,7 @@
     {
       "id": "liu_bei",
       "name": "劉備",
-      "title": "皇帝武將 劉備",
+      "title": "皇帝武將 · 劉備",
       "rarity": "皇帝",
       "faction": "蜀",
       "element": "物理",
@@ -445,7 +445,7 @@
     {
       "id": "xiahou_yuan",
       "name": "夏侯淵",
-      "title": "皇帝武將 夏侯淵",
+      "title": "皇帝武將 · 夏侯淵",
       "rarity": "皇帝",
       "faction": "魏",
       "element": "雷",
@@ -508,7 +508,7 @@
     {
       "id": "xi_shi",
       "name": "西施",
-      "title": "皇帝武將（多國籍） 西施",
+      "title": "皇帝武將 · 西施",
       "rarity": "皇帝",
       "faction": "多國籍",
       "element": "光",
@@ -572,7 +572,7 @@
     {
       "id": "zhou_yu",
       "name": "周瑜",
-      "title": "皇帝武將 周瑜",
+      "title": "皇帝武將 · 周瑜",
       "rarity": "皇帝",
       "faction": "吳",
       "element": "光",
@@ -636,7 +636,7 @@
     {
       "id": "sun_wu",
       "name": "孫武",
-      "title": "皇帝武將 孫武",
+      "title": "皇帝武將 · 孫武",
       "rarity": "皇帝",
       "faction": "春秋戰國",
       "element": "光",
@@ -695,7 +695,7 @@
     {
       "id": "zhuge_liang",
       "name": "諸葛亮",
-      "title": "皇帝武將 諸葛亮",
+      "title": "皇帝武將 · 諸葛亮",
       "rarity": "皇帝",
       "faction": "蜀",
       "element": "雷",
@@ -755,7 +755,7 @@
     {
       "id": "diao_chan",
       "name": "貂蟬",
-      "title": "皇帝武將 貂蟬",
+      "title": "皇帝武將 · 貂蟬",
       "rarity": "皇帝",
       "faction": "漢朝",
       "element": "闇",
@@ -815,7 +815,7 @@
     {
       "id": "li_mu",
       "name": "李牧",
-      "title": "皇帝武將 李牧",
+      "title": "皇帝武將 · 李牧",
       "rarity": "皇帝",
       "faction": "春秋戰國",
       "element": "闇",
@@ -875,7 +875,7 @@
     {
       "id": "huang_zhong",
       "name": "黃忠",
-      "title": "皇帝武將 黃忠",
+      "title": "皇帝武將 · 黃忠",
       "rarity": "皇帝",
       "faction": "蜀",
       "element": "雷",
@@ -938,7 +938,7 @@
     {
       "id": "zhao_yun",
       "name": "趙雲",
-      "title": "皇帝武將 趙雲",
+      "title": "皇帝武將 · 趙雲",
       "rarity": "皇帝",
       "faction": "蜀",
       "element": "物理",
@@ -1006,11 +1006,11 @@
     {
       "id": "xi_wang_mu",
       "name": "西王母",
-      "title": "皇帝武將 西王母",
+      "title": "皇帝武將 · 西王母",
       "rarity": "皇帝",
       "faction": "神話",
       "element": "木",
-      "role_class": "策士",
+      "role_class": "主公",
       "pvp_tier": "T1",
       "luck_base": 4,
       "provides": [
@@ -1033,7 +1033,7 @@
         "pierce_dps": false,
         "sustain": true
       },
-      "pvp_notes": "神話木策士：開場給全隊 4.8 秒連擊 100%（可被無效化，不如杜預/孟獲穩定）＋2.4 秒淨化＋治癒減少免疫；技 1 全隊補血＋6 秒霸氣＋7.2 秒堅毅＋7.2 秒活力；技 2 全體木傷 100% 全隊吸血＋9.6 秒「不朽（疊 2 層反治療）」＋無效化；技 3 每 6 下普攻全體降元氣獲得 50%＋降強健 50%。",
+      "pvp_notes": "神話木主公：開場給全隊 4.8 秒連擊 100%（可被無效化，不如杜預/孟獲穩定）＋2.4 秒淨化＋治癒減少免疫；技 1 全隊補血＋6 秒霸氣＋7.2 秒堅毅＋7.2 秒活力；技 2 全體木傷 100% 全隊吸血＋9.6 秒「不朽（疊 2 層反治療）」＋無效化；技 3 每 6 下普攻全體降元氣獲得 50%＋降強健 50%。",
       "source_folder": "in-game-verified-2026-12",
       "skills": [
         {
@@ -1065,7 +1065,7 @@
     {
       "id": "yang_you_ji",
       "name": "養由基",
-      "title": "皇帝武將 養由基",
+      "title": "皇帝武將 · 養由基",
       "rarity": "皇帝",
       "faction": "春秋戰國",
       "element": "物理",
@@ -1125,7 +1125,7 @@
     {
       "id": "jiang_wei",
       "name": "姜維",
-      "title": "皇帝武將 姜維",
+      "title": "皇帝武將 · 姜維",
       "rarity": "皇帝",
       "faction": "蜀",
       "element": "冰",
@@ -1187,7 +1187,7 @@
     {
       "id": "wang_zhaojun",
       "name": "王昭君",
-      "title": "皇帝武將（多國籍） 王昭君",
+      "title": "皇帝武將 · 王昭君",
       "rarity": "皇帝",
       "faction": "多國籍",
       "element": "冰",
@@ -1252,7 +1252,7 @@
     {
       "id": "sun_jian",
       "name": "孫堅",
-      "title": "皇帝武將 孫堅",
+      "title": "皇帝武將 · 孫堅",
       "rarity": "皇帝",
       "faction": "吳",
       "element": "炎",
@@ -1310,7 +1310,7 @@
     {
       "id": "cao_cao",
       "name": "曹操",
-      "title": "皇帝武將 曹操",
+      "title": "皇帝武將 · 曹操",
       "rarity": "皇帝",
       "faction": "魏",
       "element": "闇",
@@ -1372,7 +1372,7 @@
     {
       "id": "dong_zhuo",
       "name": "董卓",
-      "title": "皇帝武將 董卓",
+      "title": "皇帝武將 · 董卓",
       "rarity": "皇帝",
       "faction": "漢朝",
       "element": "闇",
@@ -1436,7 +1436,7 @@
     {
       "id": "sun_shang_xiang",
       "name": "孫尚香",
-      "title": "皇帝武將 孫尚香",
+      "title": "皇帝武將 · 孫尚香",
       "rarity": "皇帝",
       "faction": "吳",
       "element": "炎",
@@ -1507,7 +1507,7 @@
     {
       "id": "daji",
       "name": "妲己",
-      "title": "皇帝武將 妲己（2026/10 強化）",
+      "title": "皇帝武將 · 妲己",
       "rarity": "皇帝",
       "faction": "神話",
       "element": "闇",
@@ -1577,7 +1577,7 @@
     {
       "id": "fu_xi",
       "name": "伏羲",
-      "title": "皇帝武將 伏羲（2026/10 強化）",
+      "title": "皇帝武將 · 伏羲",
       "rarity": "皇帝",
       "faction": "神話",
       "element": "物理",
@@ -1636,7 +1636,7 @@
     {
       "id": "zhang_liang",
       "name": "張良",
-      "title": "皇帝武將 張良（2026/10 強化）",
+      "title": "皇帝武將 · 張良",
       "rarity": "皇帝",
       "faction": "楚漢爭霸",
       "element": "闇",
@@ -1701,7 +1701,7 @@
     {
       "id": "cheok_jun_gyeong",
       "name": "拓俊京",
-      "title": "活動闇猛將 拓俊京",
+      "title": "皇帝武將 · 拓俊京",
       "rarity": "皇帝",
       "faction": "活動",
       "element": "闇",
@@ -1759,7 +1759,7 @@
     {
       "id": "du_yu",
       "name": "杜預",
-      "title": "皇帝武將 杜預（2026/02 弓手改版）",
+      "title": "皇帝武將 · 杜預",
       "rarity": "皇帝",
       "faction": "魏",
       "element": "闇",
@@ -1824,7 +1824,7 @@
     {
       "id": "chi_you",
       "name": "蚩尤",
-      "title": "皇帝武將 蚩尤（2026/02 弓手改版）",
+      "title": "皇帝武將 · 蚩尤",
       "rarity": "皇帝",
       "faction": "神話",
       "element": "炎",
@@ -1884,7 +1884,7 @@
     {
       "id": "liu_bang",
       "name": "劉邦",
-      "title": "皇帝武將 劉邦（2026/01 主公改版）",
+      "title": "皇帝武將 · 劉邦",
       "rarity": "皇帝",
       "faction": "楚漢爭霸",
       "element": "闇",
@@ -1945,7 +1945,7 @@
     {
       "id": "yu_ji",
       "name": "虞姬",
-      "title": "皇帝武將 虞姬（2026/04 強化）",
+      "title": "皇帝武將 · 虞姬",
       "rarity": "皇帝",
       "faction": "楚漢爭霸",
       "element": "物理",
@@ -2005,7 +2005,7 @@
     {
       "id": "wen_chou",
       "name": "文醜",
-      "title": "皇帝武將 文醜（2026/04 強化）",
+      "title": "皇帝武將 · 文醜",
       "rarity": "皇帝",
       "faction": "漢朝",
       "element": "物理",
@@ -2065,7 +2065,7 @@
     {
       "id": "lu_bu_overlord",
       "name": "霸王呂布",
-      "title": "傳承漢朝闇猛將 霸王呂布（2026 實錄滿技）",
+      "title": "傳承武將 · 霸王呂布",
       "rarity": "皇帝",
       "faction": "漢朝",
       "element": "闇",
@@ -2126,7 +2126,7 @@
     {
       "id": "gan_ning_dom",
       "name": "支配者甘寧",
-      "title": "吳物理猛將 支配者甘寧（2026 實錄滿技）",
+      "title": "傳承武將 · 支配者甘寧",
       "rarity": "皇帝",
       "faction": "吳",
       "element": "物理",
@@ -2189,7 +2189,7 @@
     {
       "id": "xiang_yu_trans",
       "name": "超越者項羽",
-      "title": "傳承猛將（楚漢爭霸・闇）超越者項羽",
+      "title": "傳承武將 · 超越者項羽",
       "rarity": "皇帝",
       "faction": "楚漢爭霸",
       "element": "闇",
@@ -2251,7 +2251,7 @@
     {
       "id": "guan_yu_god",
       "name": "武神關羽",
-      "title": "改版蜀雷猛將 武神關羽（2026 實錄滿技）",
+      "title": "傳承武將 · 武神關羽",
       "rarity": "皇帝",
       "faction": "蜀",
       "element": "雷",
@@ -2313,7 +2313,7 @@
     {
       "id": "zhang_liao_subjugator",
       "name": "討伐者張遼",
-      "title": "改版魏雷猛將 討伐者張遼",
+      "title": "傳承武將 · 討伐者張遼",
       "rarity": "皇帝",
       "faction": "魏",
       "element": "雷",
@@ -2379,7 +2379,7 @@
     {
       "id": "bai_qi_slaughter",
       "name": "屠殺者白起",
-      "title": "改版春秋闇猛將 屠殺者白起",
+      "title": "傳承武將 · 屠殺者白起",
       "rarity": "皇帝",
       "faction": "春秋戰國",
       "element": "闇",
@@ -2440,7 +2440,7 @@
     {
       "id": "dongcheon_king",
       "name": "明君東川王",
-      "title": "改版異族木猛將 明君東川王",
+      "title": "傳承武將 · 明君東川王",
       "rarity": "皇帝",
       "faction": "異族",
       "element": "木",
@@ -2502,7 +2502,7 @@
     {
       "id": "da_qiao",
       "name": "大喬",
-      "title": "吳國光弓手 大喬",
+      "title": "皇帝武將 · 大喬",
       "rarity": "皇帝",
       "faction": "吳",
       "element": "光",
@@ -2564,7 +2564,7 @@
     {
       "id": "jia_xu",
       "name": "賈詡",
-      "title": "漢朝闇策士 貫徹的賈詡",
+      "title": "皇帝武將 · 賈詡",
       "rarity": "皇帝",
       "faction": "漢朝",
       "element": "闇",
@@ -2627,7 +2627,7 @@
     {
       "id": "yang_guifei",
       "name": "楊貴妃",
-      "title": "皇帝木策士 楊貴妃（2026 實錄滿技）",
+      "title": "皇帝武將 · 楊貴妃",
       "rarity": "皇帝",
       "faction": "異族",
       "element": "木",
@@ -2684,7 +2684,7 @@
     {
       "id": "sun_ce",
       "name": "孫策",
-      "title": "皇帝吳光勇將 孫策（2026 實錄滿技）",
+      "title": "皇帝武將 · 孫策",
       "rarity": "皇帝",
       "faction": "吳",
       "element": "光",
@@ -2748,7 +2748,7 @@
     {
       "id": "sima_yi",
       "name": "司馬懿",
-      "title": "皇帝魏闇策士 司馬懿（2026 實錄滿技）",
+      "title": "皇帝武將 · 司馬懿",
       "rarity": "皇帝",
       "faction": "魏",
       "element": "闇",
@@ -2806,7 +2806,7 @@
     {
       "id": "wen_yang",
       "name": "文鴦",
-      "title": "皇帝魏雷勇將 文鴦（2026 實錄滿技）",
+      "title": "皇帝武將 · 文鴦",
       "rarity": "皇帝",
       "faction": "魏",
       "element": "雷",
@@ -2866,7 +2866,7 @@
     {
       "id": "jiang_ziya_kunlun",
       "name": "崑崙的太公望",
-      "title": "改版神話光猛將 崑崙的太公望（2026 實錄滿技）",
+      "title": "傳承武將 · 崑崙的太公望",
       "rarity": "皇帝",
       "faction": "神話",
       "element": "光",
@@ -2925,7 +2925,7 @@
     {
       "id": "jeanne_darc",
       "name": "貞德",
-      "title": "活動物理勇將 貞德（實戰觀測）",
+      "title": "皇帝武將 · 貞德",
       "rarity": "皇帝",
       "faction": "活動",
       "element": "物理",
@@ -2989,7 +2989,7 @@
     {
       "id": "han_xin",
       "name": "韓信",
-      "title": "皇帝武將（楚漢爭霸）韓信",
+      "title": "皇帝武將 · 韓信",
       "rarity": "皇帝",
       "faction": "楚漢爭霸",
       "element": "雷",
@@ -3055,7 +3055,7 @@
     {
       "id": "qin_shi_huang",
       "name": "秦始皇",
-      "title": "皇帝武將（春秋戰國）秦始皇",
+      "title": "皇帝武將 · 秦始皇",
       "rarity": "皇帝",
       "faction": "春秋戰國",
       "element": "闇",
@@ -3114,7 +3114,7 @@
     {
       "id": "zhu_rong",
       "name": "祝融夫人",
-      "title": "皇帝武將（異族）祝融夫人",
+      "title": "皇帝武將 · 祝融夫人",
       "rarity": "皇帝",
       "faction": "異族",
       "element": "物理",
@@ -3173,7 +3173,7 @@
     {
       "id": "temujin",
       "name": "鐵木真",
-      "title": "皇帝武將（異族）鐵木真",
+      "title": "皇帝武將 · 鐵木真",
       "rarity": "皇帝",
       "faction": "異族",
       "element": "物理",

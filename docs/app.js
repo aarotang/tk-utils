@@ -532,7 +532,7 @@ function renderHeroAvatarHtml(hero, size = "md") {
   const elKey = ELEMENT_CLASS_MAP[hero.element] || "phys";
   const initial = escapeHtml((hero.name || "?").slice(0, 1));
   if (AVATAR_IDS.has(hero.id)) {
-    return `<img class="hero-avatar hero-avatar--${size} el-border-${elKey}" src="./assets/avatars/${hero.id}.jpg?v=5" alt="${escapeHtml(hero.name)}" loading="lazy" onerror="this.outerHTML='<span class=\\'hero-avatar hero-avatar--${size} hero-avatar--fallback el-${elKey}\\'>${initial}</span>'" />`;
+    return `<img class="hero-avatar hero-avatar--${size} el-border-${elKey}" src="./assets/avatars/${hero.id}.jpg?v=6" alt="${escapeHtml(hero.name)}" loading="lazy" onerror="this.outerHTML='<span class=\\'hero-avatar hero-avatar--${size} hero-avatar--fallback el-${elKey}\\'>${initial}</span>'" />`;
   }
   return `<span class="hero-avatar hero-avatar--${size} hero-avatar--fallback el-${elKey}" aria-hidden="true">${initial}</span>`;
 }
@@ -1646,12 +1646,12 @@ function renderHeroesDirectory() {
           <div>
             <div class="hero-card-name">
               ${isStarred ? "⭐ " : ""}${escapeHtml(hero.name)} <span class="tag tier-${hero.pvp_tier}">${hero.pvp_tier}</span>
-              ${hero.is_legacy ? `<span class="tag undispellable" title="紅星以上使用傳承丹進階之傳承武將">傳承</span>` : ""}
+              ${hero.is_legacy ? `<span class="tag undispellable" title="紅星以上使用傳承丹進階之傳承武將">傳承武將</span>` : ""}
               <span class="el-pill el-pill-${elKey}">${elEmoji} ${escapeHtml(hero.element)}</span>
               ${isOwned ? `<span class="tag owned-tag">已持有</span>` : ""}
             </div>
             <div class="slot-meta">
-              ${escapeHtml(hero.faction)} · ${escapeHtml(hero.role_class)} ｜ ${escapeHtml(hero.rarity)} ｜
+              ${escapeHtml(hero.faction)} · ${escapeHtml(hero.role_class)} ｜ ${hero.is_legacy ? "傳承武將" : "皇帝武將"} ｜
               <span class="luck-trigger" data-luck-hero="${hero.id}">🍀 基礎幸運 ${hero.luck_base}</span>
             </div>
           </div>
@@ -1707,21 +1707,23 @@ function openHeroModal(heroId) {
   const body = document.getElementById("modal-body");
   const luckInfo = getLuckBreakdown(hero);
 
+  const elKey = ELEMENT_CLASS_MAP[hero.element] || "phys";
+  const elEmoji = ELEMENT_EMOJI_MAP[hero.element] || "⚔️";
   const sourceLink =
-    hero.source_folder && hero.source_folder !== "meta-preset"
+    hero.source_folder && hero.source_folder !== "meta-preset" && !hero.source_folder.startsWith("in-game")
       ? `<a href="https://github.com/aarotang/tk-utils/blob/main/announcements/${encodeURIComponent(hero.source_folder)}/README.md" target="_blank" rel="noopener">查看原始公告截圖 ↗</a>`
-      : `<span class="hint">Meta 預置核心（待補遊戲截圖）</span>`;
+      : `<span class="hint">📖 遊戲內圖鑑實錄</span>`;
 
   body.innerHTML = `
     <div class="modal-hero-head">
       ${renderHeroAvatarHtml(hero, "xl")}
       <div>
-        <h2 style="margin-bottom: 6px;">${escapeHtml(hero.title || hero.name)}</h2>
+        <h2 style="margin-bottom: 6px;">${escapeHtml(hero.name)}</h2>
         <div class="mini-tags" style="margin-bottom: 0;">
           <span class="tag tier-${hero.pvp_tier}">${hero.pvp_tier}</span>
-          <span class="tag">${escapeHtml(hero.rarity)}</span>
+          ${hero.is_legacy ? `<span class="tag undispellable">傳承武將</span>` : `<span class="tag">皇帝武將</span>`}
           <span class="tag">${escapeHtml(hero.faction)}</span>
-          <span class="tag">${escapeHtml(hero.element)}</span>
+          <span class="el-pill el-pill-${elKey}">${elEmoji} ${escapeHtml(hero.element)}</span>
           <span class="tag">${escapeHtml(hero.role_class)}</span>
           <span class="tag luck-trigger" data-luck-hero="${hero.id}">🍀 基礎幸運 ${hero.luck_base}</span>
         </div>
