@@ -417,6 +417,10 @@ const state = {
   effects: [],
   heroes: [],
   presets: [],
+  guides: null,
+  activeGuideTab: "perks",
+  guideMustOnly: false,
+  guideRuneClass: "all",
   heroMap: new Map(),
   effectMap: new Map(),
   effectNamesSorted: [],
@@ -3455,6 +3459,7 @@ function switchTab(tabName) {
   });
   if (tabName === "heroes") renderHeroesDirectory();
   if (tabName === "versus") renderVersus();
+  if (tabName === "guides") renderGuides();
 }
 
 function populateFactionSelects() {
@@ -3475,6 +3480,322 @@ function populateFactionSelects() {
       opt.textContent = `${f} (${counts[f]})`;
       sel.appendChild(opt);
     }
+  }
+}
+
+/* ===== TAB 5: CULTIVATION ENCYCLOPEDIA (Perks / Pets / Runes / Labyrinth) ===== */
+
+function renderGuideHeroChips(ids) {
+  return (ids || [])
+    .map((id) => state.heroMap.get(id))
+    .filter(Boolean)
+    .map((h) => renderHeroChipHtml(h, "counter-hero-chip"))
+    .join("");
+}
+
+function renderGuides() {
+  const container = document.getElementById("guides-content");
+  if (!container) return;
+  if (!state.guides) {
+    container.innerHTML = `<div class="card hint">載入養成百科資料中...</div>`;
+    return;
+  }
+
+  const q = (document.getElementById("guide-search")?.value || "").trim().toLowerCase();
+  const tab = state.activeGuideTab || "perks";
+
+  if (tab === "perks") {
+    const p = state.guides.perks;
+    const treesHtml = p.trees
+      .map((tree) => {
+        const filtered = tree.nodes.filter((n) => {
+          if (state.guideMustOnly && !n.must && n.stars < 5) return false;
+          if (q) {
+            const hay = `${tree.name} ${n.tier}階 ${n.pos} ${n.name} ${n.effect}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+        const nodesHtml = filtered.length
+          ? filtered
+              .map(
+                (n) => `
+              <div class="perk-node${n.must ? " is-must" : ""}">
+                <div class="perk-node__head">
+                  <span class="perk-tier-badge">T${n.tier} · ${escapeHtml(n.pos)}</span>
+                  <strong class="perk-node__name">${escapeHtml(n.name)}</strong>
+                  <span class="perk-max-badge">0/${n.max}</span>
+                  ${n.must ? `<span class="perk-must-badge">必點</span>` : ""}
+                </div>
+                <div class="perk-node__effect">${escapeHtml(n.effect)}</div>
+              </div>
+            `
+              )
+              .join("")
+          : `<div class="hint" style="padding:8px 0;">此系無符合條件的格子</div>`;
+
+        return `
+          <div class="card perk-tree-card perk-accent-${tree.accent}">
+            <div class="perk-tree__head">
+              <h3>${escapeHtml(tree.name)}</h3>
+              <span class="count-badge">${filtered.length} / ${tree.nodes.length}</span>
+            </div>
+            <p class="hint" style="margin-bottom:10px;">${escapeHtml(tree.summary)}</p>
+            <div class="perk-node-list">${nodesHtml}</div>
+          </div>
+        `;
+      })
+      .join("");
+
+    const buildsHtml = p.builds
+      .map(
+        (b) => `
+        <div class="guide-subcard">
+          <div class="guide-subcard__title">${escapeHtml(b.role)}</div>
+          <div class="guide-subcard__sub">${escapeHtml(b.split)}</div>
+          <div class="guide-chips-row">${renderGuideHeroChips(b.hero_ids)}</div>
+          <ul class="guide-bullet-list">
+            ${b.steps.map((s) => `<li>${escapeHtml(s)}</li>`).join("")}
+          </ul>
+        </div>
+      `
+      )
+      .join("");
+
+    const bpHtml = p.breakpoints
+      .map(
+        (bp) => `
+        <div class="bp-card">
+          <div class="bp-card__pts">${escapeHtml(bp.pts)}</div>
+          <div class="bp-card__label">${escapeHtml(bp.label)}</div>
+          <div class="bp-card__desc">${escapeHtml(bp.desc)}</div>
+        </div>
+      `
+      )
+      .join("");
+
+    container.innerHTML = `
+      <div class="card">
+        <div class="section-head">
+          <h2>🌟 頓悟特典核心規則 ＆ 投資斷點（全職業共用 45 格・每系 6 階）</h2>
+          <a class="guide-md-link" href="https://github.com/aarotang/tk-utils/blob/main/docs/enlightenment_perks.md" target="_blank" rel="noopener">📄 GitHub 完整文件 ↗</a>
+        </div>
+        <ul class="guide-bullet-list" style="margin-bottom:12px;">
+          ${p.rules.map((r) => `<li>${escapeHtml(r)}</li>`).join("")}
+        </ul>
+        <div class="bp-grid">${bpHtml}</div>
+      </div>
+
+      <div class="perk-trees-grid">${treesHtml}</div>
+
+      <div class="card">
+        <div class="section-head">
+          <h2>🎯 四大定位滿 30 點終極點法模板</h2>
+          <span class="hint">點擊武將徽章可直接查看技能（每階前置皆已湊滿 4 點）</span>
+        </div>
+        <div class="guide-cards-2col">${buildsHtml}</div>
+      </div>
+    `;
+    return;
+  }
+
+  if (tab === "pets") {
+    const pets = state.guides.pets;
+    const matchText = (t) => !q || String(t).toLowerCase().includes(q);
+    const elHtml = pets.elements
+      .filter((e) => matchText(`${e.pet} ${e.element} ${e.note}`))
+      .map(
+        (e) => `
+        <div class="pet-el-card">
+          <div class="pet-el-card__name">${escapeHtml(e.pet)}</div>
+          <div class="pet-el-card__attr">${escapeHtml(e.element)}</div>
+          <div class="pet-el-card__note">${escapeHtml(e.note)}</div>
+        </div>
+      `
+      )
+      .join("");
+
+    const sysHtml = pets.systems
+      .filter((s) => matchText(`${s.title} ${s.points.join(" ")}`))
+      .map(
+        (s) => `
+        <div class="guide-subcard guide-tone-${s.tone}">
+          <div class="guide-subcard__title">${escapeHtml(s.title)}</div>
+          <ul class="guide-bullet-list">
+            ${s.points.map((pt) => `<li>${escapeHtml(pt)}</li>`).join("")}
+          </ul>
+        </div>
+      `
+      )
+      .join("");
+
+    const tierHtml = pets.tiers
+      .filter((t) => matchText(`${t.tier} ${t.items}`))
+      .map(
+        (t) => `
+        <div class="pet-tier-row guide-tone-${t.tone}">
+          <div class="pet-tier-row__badge">${escapeHtml(t.tier)}</div>
+          <div class="pet-tier-row__text">${escapeHtml(t.items)}</div>
+        </div>
+      `
+      )
+      .join("");
+
+    container.innerHTML = `
+      <div class="card">
+        <div class="section-head">
+          <h2>🐾 八大靈獸屬性對應（同屬套用屬攻・固有跨屬皆生效）</h2>
+          <a class="guide-md-link" href="https://github.com/aarotang/tk-utils/blob/main/docs/runes_and_pets.md" target="_blank" rel="noopener">📄 GitHub 完整文件 ↗</a>
+        </div>
+        <div class="pet-el-grid">${elHtml || `<div class="hint">無符合結果</div>`}</div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <h2>⚙️ 轉生 vs 頓悟 vs 放歸（防踩坑指南）</h2>
+          <span class="hint">3★ 最高星上限 LV.30，固定 1 條 2★＋1 條 3★ 固有</span>
+        </div>
+        <div class="guide-cards-3col">${sysHtml || `<div class="hint">無符合結果</div>`}</div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <h2>🏆 PVP 靈獸詞條優先度排行（PVP 詞條 ＞＞ 9% 屬攻）</h2>
+        </div>
+        <div class="pet-tier-list">${tierHtml || `<div class="hint">無符合結果</div>`}</div>
+      </div>
+    `;
+    return;
+  }
+
+  if (tab === "runes") {
+    const r = state.guides.runes;
+    const classes = ["all", "📜 策士", "🛡️ 猛將", "⚔️ 勇將", "🏹 弓手", "👑 君主"];
+    const filteredSets = r.sets.filter((s) => {
+      if (state.guideRuneClass !== "all" && s.cls !== state.guideRuneClass) return false;
+      if (q && !`${s.cls} ${s.name} ${s.stats} ${s.set2} ${s.set3}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    const classPills = classes
+      .map(
+        (c) =>
+          `<button class="pill-btn${state.guideRuneClass === c ? " active" : ""}" data-rune-cls="${escapeHtml(c)}">${c === "all" ? "全部五職業" : escapeHtml(c)}</button>`
+      )
+      .join("");
+
+    const rowsHtml = filteredSets
+      .map(
+        (s) => `
+        <tr>
+          <td><strong>${escapeHtml(s.cls)}</strong></td>
+          <td><strong>${escapeHtml(s.name)}</strong></td>
+          <td>${escapeHtml(s.stats)}</td>
+          <td class="rune-hi">${escapeHtml(s.set2)}</td>
+          <td>${escapeHtml(s.set3)}</td>
+        </tr>
+      `
+      )
+      .join("");
+
+    const luckHtml = r.luck_formula
+      .map(
+        (lf) => `
+        <div class="luck-formula-card">
+          <div class="luck-formula-card__item">${escapeHtml(lf.item)}</div>
+          <div class="luck-formula-card__val">${escapeHtml(lf.val)}</div>
+        </div>
+      `
+      )
+      .join("");
+
+    container.innerHTML = `
+      <div class="card">
+        <div class="section-head">
+          <h2>💎 五職業 4★ 紅符套裝效果表</h2>
+          <a class="guide-md-link" href="https://github.com/aarotang/tk-utils/blob/main/docs/runes_and_pets.md" target="_blank" rel="noopener">📄 GitHub 完整文件 ↗</a>
+        </div>
+        <p class="hint" style="margin-bottom:10px;">${escapeHtml(r.intro)}</p>
+        <div class="filter-pills" id="guide-rune-cls-pills" style="margin-bottom:12px;">${classPills}</div>
+        <div class="guide-table-wrap">
+          <table class="guide-table">
+            <thead>
+              <tr><th>職業</th><th>套裝名稱</th><th>主屬性構成</th><th>2 件套裝效果</th><th>3 件套裝效果</th></tr>
+            </thead>
+            <tbody>${rowsHtml || `<tr><td colspan="5" class="hint">無符合條件的符文套裝</td></tr>`}</tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <h2>🍀 幸運屬性官方完整公式（決定 PvP 0 秒開場技先手順序）</h2>
+          <span class="hint">來源：2025/11/17 官方公告</span>
+        </div>
+        <div class="luck-formula-grid">${luckHtml}</div>
+      </div>
+    `;
+
+    container.querySelectorAll("#guide-rune-cls-pills [data-rune-cls]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.guideRuneClass = btn.dataset.runeCls;
+        renderGuides();
+      });
+    });
+    return;
+  }
+
+  if (tab === "labyrinth") {
+    const lab = state.guides.labyrinth;
+    const rulesHtml = lab.rules.map((r) => `<li>${escapeHtml(r)}</li>`).join("");
+    const goldenHtml = lab.golden_rules
+      .filter((g) => !q || `${g.title} ${g.desc}`.toLowerCase().includes(q))
+      .map(
+        (g) => `
+        <div class="guide-subcard">
+          <div class="guide-subcard__title">${escapeHtml(g.title)}</div>
+          <p class="guide-subcard__desc">${escapeHtml(g.desc)}</p>
+        </div>
+      `
+      )
+      .join("");
+
+    container.innerHTML = `
+      <div class="card lab-banner-card">
+        <div class="section-head">
+          <h2>🏃 每週迷宮（Labyrinth）競速拿元寶攻略</h2>
+          <a class="guide-md-link" href="https://github.com/aarotang/tk-utils/blob/main/docs/labyrinth.md" target="_blank" rel="noopener">📄 GitHub 完整文件 ↗</a>
+        </div>
+        <div class="lab-headline">⚡ ${escapeHtml(lab.headline)}</div>
+        <ul class="guide-bullet-list" style="margin-top:10px;">${rulesHtml}</ul>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <h2>🔥 迷宮競速組隊 5 大鐵律</h2>
+        </div>
+        <div class="guide-cards-2col">${goldenHtml || `<div class="hint">無符合結果</div>`}</div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <h2>⚔️ 推薦遠程攻速核心 vs 拖秒大坑避雷</h2>
+          <span class="hint">點擊武將徽章可查看技能（搭配禰衡／孫魯班／白呂蒙每波攻速更猛）</span>
+        </div>
+        <div class="guide-cards-2col">
+          <div class="guide-subcard guide-tone-green">
+            <div class="guide-subcard__title">✅ 推薦遠程攻速／連擊核心</div>
+            <div class="guide-chips-row">${renderGuideHeroChips(lab.core_hero_ids)}</div>
+            <p class="hint" style="margin-top:6px;">搭配 禰衡 / 孫魯班（每波 9.6s 全隊攻速 +30%）＋ 白色的呂蒙（開場攻+50%/攻速+30%）組成全遠程零跑圖機槍隊！</p>
+          </div>
+          <div class="guide-subcard guide-tone-red">
+            <div class="guide-subcard__title">🚫 拖秒大坑避雷（長過場動畫／近戰跑圖）</div>
+            <div class="guide-chips-row">${renderGuideHeroChips(lab.avoid_hero_ids)}</div>
+            <p class="hint" style="margin-top:6px;">PvP 極強但在迷宮會因近戰跑圖、慢動作大招與 40 段火彈反彈動畫大幅拖慢通關總秒數！</p>
+          </div>
+        </div>
+      </div>
+    `;
   }
 }
 
@@ -3642,6 +3963,29 @@ function bindEvents() {
     document.getElementById(id).addEventListener("change", renderHeroesDirectory);
   }
 
+  // Guides subtabs & filters
+  document.querySelectorAll("#guide-subtabs [data-guide]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.activeGuideTab = btn.dataset.guide;
+      document.querySelectorAll("#guide-subtabs [data-guide]").forEach((b) => {
+        b.classList.toggle("active", b.dataset.guide === state.activeGuideTab);
+      });
+      const mustBtn = document.getElementById("guide-must-only-btn");
+      if (mustBtn) mustBtn.classList.toggle("hidden", state.activeGuideTab !== "perks");
+      renderGuides();
+    });
+  });
+  const guideSearch = document.getElementById("guide-search");
+  if (guideSearch) guideSearch.addEventListener("input", renderGuides);
+  const guideMustBtn = document.getElementById("guide-must-only-btn");
+  if (guideMustBtn) {
+    guideMustBtn.addEventListener("click", () => {
+      state.guideMustOnly = !state.guideMustOnly;
+      guideMustBtn.classList.toggle("active", state.guideMustOnly);
+      renderGuides();
+    });
+  }
+
   document.getElementById("modal-close").addEventListener("click", closeModal);
   document.querySelector("#hero-modal .modal__backdrop").addEventListener("click", closeModal);
   document.addEventListener("keydown", (e) => {
@@ -3716,16 +4060,19 @@ function bindEvents() {
 
 async function init() {
   try {
-    const [effRes, heroRes] = await Promise.all([
+    const [effRes, heroRes, guideRes] = await Promise.all([
       fetch("./data/effects.json"),
       fetch("./data/heroes.json"),
+      fetch("./data/guides.json"),
     ]);
     const effData = await effRes.json();
     const heroData = await heroRes.json();
+    const guideData = await guideRes.json();
 
     state.effects = effData.effects || [];
     state.heroes = heroData.heroes || [];
     state.presets = heroData.presets || [];
+    state.guides = guideData;
     state.effects.forEach((e) => state.effectMap.set(e.name, e));
     state.effectNamesSorted = state.effects.map((e) => e.name).sort((a, b) => b.length - a.length);
     state.heroes.forEach((h) => state.heroMap.set(h.id, h));
@@ -3772,6 +4119,7 @@ async function init() {
 
     renderEffects();
     renderHeroesDirectory();
+    renderGuides();
   } catch (err) {
     document.querySelector("main").innerHTML = `
       <div class="card">

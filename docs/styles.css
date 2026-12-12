@@ -2296,3 +2296,375 @@ html[data-theme="light"] .el-pill-thunder { background: #fefce8; border-color: #
 html[data-theme="light"] .el-pill-light   { background: #fffbeb; border-color: #fcd34d; color: #b45309; }
 html[data-theme="light"] .el-pill-dark    { background: #f5f3ff; border-color: #c4b5fd; color: #6d28d9; }
 html[data-theme="light"] .el-pill-phys    { background: #f1f5f9; border-color: #cbd5e1; color: #334155; }
+
+/* ===== TAB 5: CULTIVATION ENCYCLOPEDIA (Perks / Pets / Runes / Labyrinth) ===== */
+
+.guides-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.guide-md-link {
+  font-size: 0.8rem;
+  color: var(--gold);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.guide-md-link:hover {
+  text-decoration: underline;
+}
+
+.guide-bullet-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.84rem;
+  color: var(--text);
+  line-height: 1.55;
+}
+
+.bp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+}
+
+.bp-card {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--gold);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.bp-card__pts {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--gold);
+}
+
+.bp-card__label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text);
+  margin: 2px 0 4px;
+}
+
+.bp-card__desc {
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.perk-trees-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 1024px) {
+  .perk-trees-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.perk-tree-card {
+  border-top: 3px solid var(--border);
+}
+
+.perk-accent-red { border-top-color: #f87171; }
+.perk-accent-blue { border-top-color: #60a5fa; }
+.perk-accent-green { border-top-color: #34d399; }
+
+.perk-tree__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.perk-tree__head h3 {
+  font-size: 0.98rem;
+  margin: 0;
+}
+
+.perk-node-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.perk-node {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 8px 10px;
+}
+
+.perk-node.is-must {
+  border-color: rgba(240, 185, 75, 0.72);
+  background: rgba(240, 185, 75, 0.08);
+}
+
+.perk-node__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 3px;
+}
+
+.perk-tier-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: rgba(148, 163, 184, 0.16);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.perk-node__name {
+  font-size: 0.85rem;
+  color: var(--text);
+}
+
+.perk-max-badge {
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.perk-must-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(240, 185, 75, 0.22);
+  border: 1px solid rgba(240, 185, 75, 0.65);
+  color: var(--gold);
+  white-space: nowrap;
+}
+
+.perk-node__effect {
+  font-size: 0.79rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.perk-node.is-must .perk-node__effect {
+  color: var(--text);
+}
+
+.guide-cards-2col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.guide-cards-3col {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 860px) {
+  .guide-cards-2col,
+  .guide-cards-3col {
+    grid-template-columns: 1fr;
+  }
+}
+
+.guide-subcard {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.guide-tone-gold { border-left: 3px solid var(--gold); }
+.guide-tone-blue { border-left: 3px solid #60a5fa; }
+.guide-tone-green { border-left: 3px solid #34d399; }
+.guide-tone-red { border-left: 3px solid #f87171; }
+.guide-tone-muted { border-left: 3px solid var(--muted); }
+
+.guide-subcard__title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.guide-subcard__sub {
+  font-size: 0.78rem;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+
+.guide-subcard__desc {
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin: 4px 0 0;
+  line-height: 1.5;
+}
+
+.guide-chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 8px;
+}
+
+.pet-el-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+  gap: 10px;
+}
+
+.pet-el-card {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.pet-el-card__name {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.pet-el-card__attr {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--gold);
+  margin: 2px 0 4px;
+}
+
+.pet-el-card__note {
+  font-size: 0.76rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.pet-tier-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pet-tier-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 10px 12px;
+}
+
+.pet-tier-row__badge {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--text);
+  min-width: 118px;
+  white-space: nowrap;
+}
+
+.pet-tier-row__text {
+  font-size: 0.82rem;
+  color: var(--muted);
+  flex: 1;
+  line-height: 1.5;
+}
+
+.guide-table-wrap {
+  overflow-x: auto;
+}
+
+.guide-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+
+.guide-table th,
+.guide-table td {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.guide-table th {
+  color: var(--muted);
+  font-weight: 700;
+  background: var(--surface-2);
+  white-space: nowrap;
+}
+
+.guide-table td.rune-hi {
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.luck-formula-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 9px;
+}
+
+.luck-formula-card {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 9px 12px;
+}
+
+.luck-formula-card__item {
+  font-size: 0.76rem;
+  color: var(--muted);
+  margin-bottom: 3px;
+}
+
+.luck-formula-card__val {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.lab-headline {
+  background: rgba(240, 185, 75, 0.12);
+  border: 1px solid rgba(240, 185, 75, 0.45);
+  border-radius: 9px;
+  padding: 10px 12px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.5;
+}
+
+/* Light-mode adjustments for Cultivation Encyclopedia */
+html[data-theme="light"] .perk-node.is-must {
+  background: #fffbeb;
+  border-color: #f59e0b;
+}
+
+html[data-theme="light"] .perk-must-badge {
+  background: #fef3c7;
+  border-color: #f59e0b;
+  color: #b45309;
+}
+
+html[data-theme="light"] .lab-headline {
+  background: #fffbeb;
+  border-color: #fcd34d;
+  color: #92400e;
+}

@@ -35,6 +35,7 @@
       <button class="nav-tab" data-tab="versus" role="tab" aria-selected="false">⚔️ 6v6 對陣分析</button>
       <button class="nav-tab" data-tab="effects" role="tab" aria-selected="false">✨ 技能狀態百科</button>
       <button class="nav-tab" data-tab="heroes" role="tab" aria-selected="false">📖 武將技能庫</button>
+      <button class="nav-tab" data-tab="guides" role="tab" aria-selected="false">📚 養成百科</button>
     </nav>
   </header>
 
@@ -334,6 +335,25 @@
         </div>
       </div>
       <div id="heroes-grid" class="heroes-grid"></div>
+    </section>
+
+    <!-- TAB 4: CULTIVATION GUIDES (Perks / Pets / Runes / Labyrinth) -->
+    <section id="tab-guides" class="tab-panel">
+      <div class="card toolbar-card">
+        <div class="toolbar-row">
+          <div class="filter-pills" id="guide-subtabs">
+            <button class="pill-btn active" data-guide="perks">🌟 頓悟特典 (45格)</button>
+            <button class="pill-btn" data-guide="pets">🐾 靈獸轉生頓悟</button>
+            <button class="pill-btn" data-guide="runes">💎 符文套裝＆幸運</button>
+            <button class="pill-btn" data-guide="labyrinth">🏃 迷宮競速</button>
+          </div>
+          <div class="inline-filters" id="guide-search-wrap">
+            <input id="guide-search" type="search" placeholder="快速搜尋特典 / 符文 / 詞條（如 穿透、元氣、異常）..." />
+            <button id="guide-must-only-btn" class="pill-btn" title="只顯示 5★ 必點神格">⭐ 僅看必點神格</button>
+          </div>
+        </div>
+      </div>
+      <div id="guides-content" class="guides-content"></div>
     </section>
   </main>
 
