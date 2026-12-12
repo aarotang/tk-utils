@@ -3434,6 +3434,146 @@ function renderVersusReport() {
     .join("");
 }
 
+const ACCOUNT_CHEATSHEETS = {
+  long_zhi_qi: {
+    subtitle: "主力：孫堅＋張飛＋李牧＋杜預＋孫權＋王昭君（21 場實戰整理）",
+    fears: [
+      {
+        title: "高練「司馬懿」（實戰 0 勝 3 敗）",
+        hero_ids: ["sima_yi"],
+        desc: "不可淨化妄想直接反轉孫權＋孫堅＋王昭君三回氣引擎；就算敵方前排是關羽／項羽／呂布等舊將一樣死剋，看到高星司馬懿直接跳。",
+      },
+      {
+        title: "「劉備 ＋ 西施」雙 100% 抗穿透（實戰 0 勝 2 敗）",
+        hero_ids: ["liu_bei", "xi_shi"],
+        desc: "同時在場直接吃死我方穿透核心，就算對方僅 56 特典也非常難打；單一隻劉備或單西施都不怕，兩隻同時出現直接跳！",
+      },
+      {
+        title: "「周瑜 ＋ 董卓」配高速爆發／控場",
+        hero_ids: ["zhou_yu", "dong_zhuo"],
+        desc: "董卓異變廢除孫權逆流＋周瑜深淵扒減傷鎖死。（例外：若對面是無連擊純防符坦隊，改上諸葛亮可解！）",
+      },
+    ],
+    swaps: [
+      {
+        title: "✅ 下李牧 → 上諸葛亮（實戰 2 勝 0 敗）",
+        hero_ids: ["zhuge_liang"],
+        desc: "僅打「低爆發純坦磨血控制隊」（雙舊前排、無連擊 100%、無蚩尤、無高吸血）時用不可淨化寂靜反鎖；務必把李牧的開場無敵玄武移給上場武將！",
+      },
+      {
+        title: "🚫 死都不能下李牧（下李牧 0 勝 3 敗）",
+        hero_ids: ["li_mu", "chi_you", "qin_shi_huang"],
+        desc: "對面有蚩尤（6 秒全隊無敵）、秦始皇（全隊吸血＋無敵）或楊貴妃／劉備／姜維高補血時，絕對不能下李牧，否則會失去詛咒扒無敵與不朽反治療。",
+      },
+    ],
+    safe: [
+      {
+        title: "0 抗穿透大老照樣 4～16 秒 6-0 切光！",
+        hero_ids: ["li_mu", "zhang_fei", "sun_jian"],
+        desc: "無司馬懿、無劉備＋西施雙齊、無周瑜＋董卓＝主場好球！張飛與李牧升紅星後，對面無 100% 抗穿透哪怕 128～156 特典也已驗證可 4～16 秒 6-0 完封。",
+      },
+    ],
+  },
+  shi_guang: {
+    subtitle: "主力：武神關羽＋霸王呂布＋杜預＋孟獲＋西施＋周瑜（8 場實戰整理）",
+    fears: [
+      {
+        title: "「劉備 ＋ 克利奧帕特拉」（＋杜預）三層護盾抗穿（實戰 0:11 敗 30 特典）",
+        hero_ids: ["liu_bei", "cleopatra"],
+        desc: "我方無張飛「湮滅」拆法老近衛隊、又缺 0 秒全隊回氣，就算對方僅 30 特典也會被時代壓制，看到直接跳。",
+      },
+      {
+        title: "高練「李牧」（配孫堅／張飛／孫權）",
+        hero_ids: ["li_mu", "zhang_fei", "sun_jian"],
+        desc: "李牧不朽反治療直接把西施＋周瑜回血反轉成自殘，同練度極易開局蒸發。",
+      },
+      {
+        title: "「司馬懿」＋ 劉備／周瑜 或 全紅+2 攻暴隊",
+        hero_ids: ["sima_yi", "zhou_yu"],
+        desc: "司馬懿反轉西施／周瑜／孟獲回氣，7～11 秒就斷永動機；遇 5～6 隻全紅+2 必切高檔位檢視！",
+      },
+    ],
+    swaps: [
+      {
+        title: "🚫 絕不拆「武神關羽 ＋ 孟獲」骨架",
+        hero_ids: ["guan_yu_god", "meng_huo"],
+        desc: "拆掉關羽 15 次盾與孟獲雙活力續杯周瑜無敵會直接秒崩；未滿符文武將（如未成形曹操）切勿硬上。",
+      },
+      {
+        title: "✅ 視對手替換「霸王呂布」位",
+        hero_ids: ["li_mu", "zhang_liang", "sima_yi"],
+        desc: "打高補血內戰換【李牧】（不朽＋雙詛咒）；打敵方孫權或解武隊換【張良】（異變破逆流＋6s 無敵）；打狂回氣隊奇襲換【司馬懿】。",
+      },
+    ],
+    safe: [
+      {
+        title: "無劉備豔后、無新坦雙核的紫星／紅紫混隊",
+        hero_ids: ["xi_shi", "zhou_yu", "meng_huo"],
+        desc: "靠西施抗穿透＋孟獲雙活力無限觸發周瑜技 3 全隊無敵（西施帶開場 2s 強韌防吃恐慌），實戰可越級 6-0 完封 162 特典大老！",
+      },
+    ],
+  },
+  account_3: {
+    subtitle: "自訂第三組帳號",
+    fears: [],
+    swaps: [],
+    safe: [
+      {
+        title: "尚無此帳號的專屬實戰紀錄",
+        hero_ids: [],
+        desc: "請先點上方「⚙️ 管理武將庫」配置你的主力 6 人，再直接使用上方 60 秒極速三選一與下方 6v6 逐技能克制分析。",
+      },
+    ],
+  },
+};
+
+function renderAccountCheatsheet() {
+  const titleEl = document.getElementById("vs-cheatsheet-title");
+  const bodyEl = document.getElementById("vs-cheatsheet-body");
+  if (!titleEl || !bodyEl) return;
+
+  const prof = getAccountProfile(state.activeAccountId);
+  const sheet = ACCOUNT_CHEATSHEETS[state.activeAccountId] || ACCOUNT_CHEATSHEETS.account_3;
+  titleEl.textContent = `📋 ${prof.label} 實戰天敵速查小抄（${sheet.subtitle}）`;
+
+  const renderItems = (items) =>
+    items
+      .map(
+        (it) => `
+      <div class="cs-item">
+        <div class="cs-item__head">
+          <strong>${escapeHtml(it.title)}</strong>
+          ${it.hero_ids?.length ? `<span class="cs-item__chips">${renderGuideHeroChips(it.hero_ids)}</span>` : ""}
+        </div>
+        <div class="cs-item__desc">${escapeHtml(it.desc)}</div>
+      </div>
+    `
+      )
+      .join("");
+
+  if (!sheet.fears.length && !sheet.swaps.length) {
+    bodyEl.innerHTML = `<div class="cs-col cs-col--safe">${renderItems(sheet.safe)}</div>`;
+    return;
+  }
+
+  bodyEl.innerHTML = `
+    <div class="cs-grid">
+      <div class="cs-col cs-col--fear">
+        <div class="cs-col__title">🔴 最怕必跳（天敵組合）</div>
+        ${renderItems(sheet.fears)}
+      </div>
+      <div class="cs-col cs-col--swap">
+        <div class="cs-col__title">🟡 換將與陣容鐵律</div>
+        ${renderItems(sheet.swaps)}
+      </div>
+      <div class="cs-col cs-col--safe">
+        <div class="cs-col__title">🟢 專屬提款機（放心開打）</div>
+        ${renderItems(sheet.safe)}
+      </div>
+    </div>
+  `;
+}
+
 function renderVersus() {
   syncActiveEnemyIds();
   const activeEnemyLabel = document.getElementById("vs-active-enemy-label");
@@ -3442,6 +3582,7 @@ function renderVersus() {
   }
   renderBlitzBoard();
   renderBlitzQuickWall();
+  renderAccountCheatsheet();
   renderVersusSlots("my");
   renderVersusSlots("enemy");
   renderVersusReport();
