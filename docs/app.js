@@ -565,6 +565,11 @@ const AVATAR_IDS = new Set([
   "sp_bu_zhi",
   "sp_liu_shan",
   "sp_liu_chen",
+  "sp_sun_wu_king",
+  "sp_li_si",
+  "sp_wang_jian",
+  "sp_xiang_yan",
+  "sp_chun_shen_jun",
 ]);
 
 const ELEMENT_CLASS_MAP = {

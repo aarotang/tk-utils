@@ -3960,13 +3960,14 @@
       "rarity": "傳承王將",
       "is_legacy": true,
       "faction": "吳",
-      "element": "物理",
-      "role_class": "勇將",
+      "element": "雷",
+      "role_class": "策士",
       "pvp_tier": "T1",
       "luck_base": 3,
       "role_tags": [
         "🏃迷宮速刷",
-        "🏯國家隊"
+        "🏯國家隊",
+        "⚔️亂鬥"
       ],
       "provides": [
         "聖痕"
@@ -3985,32 +3986,32 @@
         "pierce_dps": true,
         "sustain": false
       },
-      "pvp_notes": "🏃 迷宮 3:50 現役核心！開場全隊高攻／攻速加成＋高頻遠程輸出，吳國＆迷宮雙棲神角。",
+      "pvp_notes": "🏃 迷宮 3:50 現役核心＋亂鬥純吳爆發策士！開場全隊高攻/攻速加成＋雷穿聖痕失明，全服 Top-10 #3 出場，實戰純吳隊 7 秒單轟 54.1 萬。",
       "source_folder": "2026-12-14-Legacy-InGame",
       "skills": [
         {
           "slot": 1,
           "name": "神醫之滴",
-          "trigger": "被動技能",
-          "description": "呂蒙會對敵人降下落雷。呂蒙的落雷強烈到任 何敵人都會睜大眼睛。 目標：敵軍 從後方最多2名 雷 穿透傷害：每1名2475 4秒間 1237的聖痕傷害，發動時失明，每4秒1 .23秒期間失明 2.46秒期間減少攻速30% 最多可重疊2次 聖痕 1,006,583 X"
+          "trigger": "基本技能",
+          "description": "白色的呂蒙施展強化光術支援我軍與打擊敵陣（詳見遊戲內圖鑑）。"
         },
         {
           "slot": 2,
           "name": "刮目的機會",
           "trigger": "被動技能",
-          "description": "呂蒙會對敵人降下落雷。呂蒙的落雷強烈到任 何敵人都會睜大眼睛。 目標：敵軍 從後方最多2名 雷 穿透傷害：每1名2475 4秒間 1237的聖痕傷害，發動時失明，每4秒1 .23秒期間失明 2.46秒期間減少攻速30% 最多可重疊2次 聖痕"
+          "description": "目標：敵軍從後方最多 2 名，雷穿透傷害＋聖痕（發動與每 4 秒失明）＋減少攻速 30%（最多可重疊 2 次）。"
         },
         {
           "slot": 3,
           "name": "白色匕首",
-          "trigger": "被動技能",
-          "description": "呂蒙會對敵人降下落雷。呂蒙的落雷強烈到任 何敵人都會睜大眼睛。 目標：敵軍 從後方最多2名 雷 穿透傷害：每1名2475 4秒間 1237的聖痕傷害，發動時失明，每4秒1 .23秒期間失明 2.46秒期間減少攻速30% 最多可重疊2次 聖痕 1,006,583 X"
+          "trigger": "打擊強化",
+          "description": "高頻普攻強化追擊（詳見遊戲內圖鑑）。"
         },
         {
           "slot": 4,
           "name": "吳下的呂蒙",
-          "trigger": "被動技能",
-          "description": "呂蒙會對敵人降下落雷。呂蒙的落雷強烈到任 何敵人都會睜大眼睛。 目標：敵軍 從後方最多2名 雷 穿透傷害：每1名2475 4秒間 1237的聖痕傷害，發動時失明，每4秒1 .23秒期間失明 2.46秒期間減少攻速30% 最多可重疊2次 聖痕 1,006,583 X"
+          "trigger": "開場技能",
+          "description": "戰鬥開始時發動一次。目標：我軍全部區域，增加攻擊力 50% ＋ 增加攻速 30%（最多可重疊 2 次）。"
         }
       ]
     },
@@ -4083,11 +4084,12 @@
       "is_legacy": true,
       "faction": "楚漢爭霸",
       "element": "炎",
-      "role_class": "猛將",
-      "pvp_tier": "T1.5",
+      "role_class": "勇將",
+      "pvp_tier": "T1",
       "luck_base": 4,
       "role_tags": [
-        "🔥火隊"
+        "🔥火隊",
+        "⚔️亂鬥"
       ],
       "provides": [
         "攻速提升",
@@ -4108,7 +4110,7 @@
         "pierce_dps": false,
         "sustain": false
       },
-      "pvp_notes": "🔥 火隊核心前排！S1 範圍黑炎擊倒＋降炎抗＋易傷，打 7 下全隊加防 50%＋攻速 20%×2＋攻擊 20%×2。",
+      "pvp_notes": "🔥 火隊＆亂鬥雙棲暴力炎勇將！全服 Top-10 #2 砸 16 特典紅+1、#10 也在用，配防禦/體力或攻速符文爆發極高。",
       "source_folder": "2026-12-14-Legacy-InGame",
       "skills": [
         {
@@ -4460,13 +4462,13 @@
       "rarity": "傳承王將",
       "is_legacy": true,
       "faction": "吳",
-      "element": "炎",
+      "element": "雷",
       "role_class": "主公",
       "pvp_tier": "T1.5",
       "luck_base": 2,
       "role_tags": [
         "🏯國家隊",
-        "🔥火隊"
+        "⚔️亂鬥"
       ],
       "provides": [
         "昏厥",
@@ -4487,7 +4489,7 @@
         "pierce_dps": false,
         "sustain": true
       },
-      "pvp_notes": "🏯 吳國國家隊核心主公！被動全隊強韌＋加攻 30%（對孫策、孫堅可疊加 2 次），與孫堅／太史慈相性極佳。",
+      "pvp_notes": "⚡ 純吳國亂鬥與國家隊必帶雷主公！搭雪夢魘孫魯班＋白色的呂蒙＋茶花小喬＋無限的黃蓋＋光榮之槍朱然，實戰 7 秒總傷破 170 萬。",
       "source_folder": "2026-12-14-Legacy-InGame",
       "skills": [
         {
@@ -4767,8 +4769,8 @@
       "is_legacy": true,
       "faction": "春秋戰國",
       "element": "光",
-      "role_class": "勇將",
-      "pvp_tier": "T1",
+      "role_class": "猛將",
+      "pvp_tier": "T0.5",
       "luck_base": 3,
       "role_tags": [
         "⚔️亂鬥黑科技"
@@ -4792,32 +4794,32 @@
         "pierce_dps": false,
         "sustain": true
       },
-      "pvp_notes": "自帶「不死」（空血後仍可持續戰鬥不倒下）的超硬勇將，殘局拖時間與收割專家。",
+      "pvp_notes": "👑 亂鬥全服 Top-10 出場率第一（6/10 隊）！光猛將自帶「不死」鎖血與開場失明降回氣 90%，春秋／蜀國／混搭防禦隊共通第一前排鐵壁。",
       "source_folder": "2026-12-14-Legacy-InGame",
       "skills": [
         {
           "slot": 1,
           "name": "聯合之力",
-          "trigger": "被動技能",
-          "description": "樂毅獻上意志堅定的祈禱。誠心的祈禱會賦予 健康的肉體及精神。 目標：自己1位 治癒：2814 元氣恢復 10% 3.28秒期間狂奔 元氣恢復 日𤒈姁二气怖省 1,006,583 X"
+          "trigger": "基本技能",
+          "description": "樂毅以聯合軍之力重擊敵陣並強化自身續戰（詳見遊戲內圖鑑）。"
         },
         {
           "slot": 2,
           "name": "神聖的祈禱",
           "trigger": "被動技能",
-          "description": "樂毅獻上意志堅定的祈禱。誠心的祈禱會賦予 健康的肉體及精神。 目標：自己1位 治癒：2814 元氣恢復 10% 3.28秒期間狂奔 元氣恢復 日𤒈姁二气怖省"
+          "description": "目標：自己 1 位。治癒自身、元氣恢復 10% 並附加狂奔效果。"
         },
         {
           "slot": 3,
           "name": "最後的使徒",
           "trigger": "死亡技能",
-          "description": "戰死時發動。樂毅抱著必死的決心握起拳頭。 樂毅發誓就算死也不會在這場戰鬥中退縮。 目標：自己1位 3.28秒期間不死 不死 耗盡所有體力後，在一段時間內還可以持"
+          "description": "戰死時發動。目標：自己 1 位。進入「不死」狀態（耗盡所有體力後一段時間內仍可持續戰鬥不倒下）。"
         },
         {
           "slot": 4,
           "name": "信心之槌",
           "trigger": "開場技能",
-          "description": "戰鬥開始時發動一次。樂毅會用槌子爆捶敵 人。敵人會被樂毅神聖的攻擊閃瞎眼。 目標：敵軍 最多4名 光傷害：每1名1583 0.82秒期間失明 1.64秒期間獲得元氣減少 90％ 獲得元氣減少 宁崎陆門大伟新人一气猫但是油小"
+          "description": "戰鬥開始時發動一次。目標：敵軍最多 4 名。光傷害＋失明＋獲得元氣減少 90%。"
         }
       ]
     },
@@ -5380,7 +5382,7 @@
           "slot": 4,
           "name": "出師表",
           "trigger": "首攻技能",
-          "description": "每波攻擊開始時 諸葛亮會投身戰鬥並展現出 師的意志。我軍會因諸葛亮的忠誠與威嚴得到 強大的鬥志。"
+          "description": "每波攻擊開始時發動。目標：我軍全部區域，增加攻擊力 10%（最多可重疊 2 次）＋ 增加雷屬性攻擊力 10% ＋ 增加攻速 20%（最多可重疊 2 次）。"
         }
       ]
     },
@@ -5457,7 +5459,7 @@
       "is_legacy": true,
       "faction": "吳",
       "element": "炎",
-      "role_class": "策士",
+      "role_class": "弓手",
       "pvp_tier": "T1",
       "luck_base": 2,
       "role_tags": [
@@ -5759,7 +5761,7 @@
           "slot": 4,
           "name": "咻咻奔馳吧！",
           "trigger": "首攻技能",
-          "description": "每波攻擊開始時 結冰的地面雖然危險，但在那 上面會愛得很快呢。雪夢魘會帶給大家如同在 冰上騁馳的刺激感唷。"
+          "description": "每波攻擊開始時發動。目標：我軍全部區域，增加攻速 30%（最多可重疊 2 次）＋ 增加攻擊力 30%（最多可重疊 2 次）！（滿級持續約 8~10 秒，全遊戲最強迷宮首攻神技！）"
         }
       ]
     },
@@ -7493,11 +7495,13 @@
       "is_legacy": true,
       "faction": "吳",
       "element": "炎",
-      "role_class": "猛將",
+      "role_class": "勇將",
       "pvp_tier": "T2",
       "luck_base": 4,
       "role_tags": [
-        "🔥火隊"
+        "🔥火隊",
+        "🏯國家隊",
+        "⚔️亂鬥"
       ],
       "provides": [
         "強健"
@@ -7595,14 +7599,14 @@
         {
           "slot": 3,
           "name": "全軍前進",
-          "trigger": "首攻技能",
-          "description": "每波攻擊開始時 給我軍全體 在1.6秒期間内增 加攻速 30%效果 最多可重疊2次 速功的機會 玉雙 甄皇后 田豐 田豫 磩側"
+          "trigger": "常態／輔助技能",
+          "description": "禰衡鼓舞我軍陣線向前進擊。"
         },
         {
           "slot": 4,
           "name": "速攻的機會",
           "trigger": "首攻技能",
-          "description": "每波攻擊開始時 給我軍全體 在2秒期間内增 加攻速 20%效果 最多可重疊2次 囧 暗黑的恐懼 暗黑一擊 護身之陣 速攻的機會"
+          "description": "每波攻擊開始時發動。目標：我軍全體，增加攻速 30%（最多可重疊 2 次，滿級約 9.6 秒）。"
         }
       ]
     },
@@ -8041,7 +8045,7 @@
       "rarity": "功能特化",
       "is_legacy": false,
       "faction": "春秋戰國",
-      "element": "光",
+      "element": "闇",
       "role_class": "策士",
       "pvp_tier": "T1.5",
       "luck_base": 1,
@@ -8069,32 +8073,32 @@
         "pierce_dps": false,
         "sustain": true
       },
-      "pvp_notes": "S4 首攻技能每波開局給我軍 1 排「聖光」（持續治癒＋每 4 秒獲得元氣 +30%），S2 給隊友 100% 迴避＋全場挑釁，S3 死亡技雙無敵。",
+      "pvp_notes": "春秋王的推薦書闇策士：S4 每波 1 排聖光回氣、S2 單體補血＋7.2s 100% 迴避＋全場挑釁、S1 解放 9.6s 霸氣攻速+33%。",
       "source_folder": "2026-12-14-Legacy-InGame",
       "skills": [
         {
           "slot": 1,
           "name": "知己知彼百戰不殆",
           "trigger": "基本技能",
-          "description": "孫武變身兵法專家。在變身狀態下可同時攻擊 多名敵軍。 目標：自己1位 4秒期間解放 解放時 4秒期間霸氣 解放時 4秒期間增加攻速 33% 解放後基本攻擊時發動 以下任意的異常狀態1個"
+          "description": "目標：自己 1 位。9.6 秒解放（變身可同時攻擊多名敵軍），解放時 9.6 秒霸氣＋攻速 +33%，普攻附帶隨機異常狀態。"
         },
         {
           "slot": 2,
           "name": "調虎離山之計",
           "trigger": "被動技能",
-          "description": "戰場上，當然不能讓敵軍處在有利的環境，若以 縝密的策略引虎離山，那再兇猛老虎也只不過 是隻病貓。 目標：我軍1位（除了自己） 治癒：4459 3秒期間提升迴避 100% 提升迴避100%時 3秒期間挑釁"
+          "description": "目標：我軍 1 位（除了自己）。大幅治癒＋7.2 秒提升迴避 100%＋對敵軍全體挑釁 7.2 秒。"
         },
         {
           "slot": 3,
           "name": "以逸待勞之計",
-          "trigger": "死亡技能",
-          "description": "有人戰死時發動。敵軍不斷攻擊陷入疲憊後， 順勢擊敗對方，那時才是最適合反鑿的時候。現 在是休息時間，就等著勝利送上門吧！ 目標：我軍1位（除了自己） 治癒：2682 0.6秒期間無敵 目標：自己 0.6秒期間無敵"
+          "trigger": "突襲強化",
+          "description": "強化反制與生存續戰技能（詳見遊戲內圖鑑）。"
         },
         {
           "slot": 4,
           "name": "補給的妙招",
           "trigger": "首攻技能",
-          "description": "每波攻擊開始時 敵人無法得知孫武策略中的 方向性。他在陣型中將補給船分散，確保補給 船的安全。 目標：我軍1排 8秒間2066的聖光，發動時獲得元氣增加，每4 秒2.5秒期間獲得元氣增加 30% 聖光 法續料我用炼加法临和二气獾但效甲控"
+          "description": "每波攻擊開始時發動。目標：我軍 1 排。8 秒聖光＋每 4 秒獲得元氣增加 30%（持續 6 秒）。"
         }
       ]
     },
@@ -8217,6 +8221,280 @@
           "name": "血汗習得",
           "trigger": "死亡技能",
           "description": "有人戰死時發動。因我軍的死亡而激憤不已，"
+        }
+      ]
+    },
+    {
+      "id": "sp_li_si",
+      "name": "李斯",
+      "title": "王的推薦書 · 李斯",
+      "rarity": "功能特化",
+      "is_legacy": false,
+      "faction": "春秋戰國",
+      "element": "冰",
+      "role_class": "策士",
+      "pvp_tier": "T0.5",
+      "luck_base": 3,
+      "role_tags": [
+        "⚔️亂鬥黑科技",
+        "🏯國家隊"
+      ],
+      "provides": [
+        "寒顫",
+        "冰凍",
+        "詛咒",
+        "無效化",
+        "強擊",
+        "傷害反射",
+        "沉默免疫"
+      ],
+      "triggers_on": [
+        "減少傷害",
+        "鐵壁",
+        "無敵",
+        "增加攻擊力"
+      ],
+      "capabilities": {
+        "opener": true,
+        "cc_immunity": true,
+        "energy_engine": true,
+        "energy_denial": false,
+        "combo_engine": true,
+        "anti_revive": false,
+        "anti_evasion": false,
+        "anti_shield": true,
+        "anti_pierce": false,
+        "pierce_dps": false,
+        "sustain": true
+      },
+      "pvp_notes": "👑 亂鬥全服 Top-10 隱藏 S+ 真神（4/10 隊出場，#5 甚至點 22 特典紅+1！）！每波首攻 0 秒轟後排 4 人寒顫冰凍＋詛咒＋易傷，連鎖整場永久降敵攻 -24%，打 7 下全隊回氣 20%＋攻速＋40% 反射＋免沉默。春秋隊絕不可下！",
+      "source_folder": "2026-12-15-Brawl-SpringAutumn",
+      "skills": [
+        {
+          "slot": 1,
+          "name": "神聖的暴風雪",
+          "trigger": "基本技能",
+          "description": "目標：敵軍從後方最多 4 名。7 段冰傷＋2.4 秒詛咒（持續無效化）＋7.2 秒冰凍＋強擊（最多 +300%）。"
+        },
+        {
+          "slot": 2,
+          "name": "酷寒之冰",
+          "trigger": "連鎖技能",
+          "description": "以減少傷害、鐵壁、無敵、增加攻擊力為目標發動。任意敵軍 2 位 2 發冰傷＋無效化＋戰鬥期間永久降敵攻 -2.4%（可疊 10 次 = -24%）＋7.2 秒冰凍。"
+        },
+        {
+          "slot": 3,
+          "name": "祝福的祈禱",
+          "trigger": "打擊強化",
+          "description": "每 7 次基本攻擊時發動。目標：我軍全體。元氣恢復 20%＋4.8 秒攻速 +20%（最多疊 2 次）＋4.8 秒傷害反射 40%＋7.2 秒沉默免疫。"
+        },
+        {
+          "slot": 4,
+          "name": "禁咒",
+          "trigger": "首攻技能",
+          "description": "每波攻擊開始時發動。目標：敵軍從後方最多 4 名。冰傷＋8 秒寒顫（每 2 秒冰凍 4.8 秒）＋2.4 秒詛咒＋4.8 秒易傷 15%（最多疊 2 次）。"
+        }
+      ]
+    },
+    {
+      "id": "sp_wang_jian",
+      "name": "王翦",
+      "title": "王的推薦書 · 王翦",
+      "rarity": "功能特化",
+      "is_legacy": false,
+      "faction": "春秋戰國",
+      "element": "物理",
+      "role_class": "勇將",
+      "pvp_tier": "T1.5",
+      "luck_base": 3,
+      "role_tags": [
+        "⚔️亂鬥",
+        "🏯國家隊"
+      ],
+      "provides": [
+        "昏厥",
+        "失明",
+        "減少防禦",
+        "無效化",
+        "迴避",
+        "狂奔"
+      ],
+      "triggers_on": [
+        "強韌",
+        "增加攻速"
+      ],
+      "capabilities": {
+        "opener": false,
+        "cc_immunity": true,
+        "energy_engine": false,
+        "energy_denial": false,
+        "combo_engine": true,
+        "anti_revive": false,
+        "anti_evasion": false,
+        "anti_shield": true,
+        "anti_pierce": false,
+        "pierce_dps": false,
+        "sustain": false
+      },
+      "pvp_notes": "純春秋「一統中原」羈絆前排自保勇將（Top-10 #9 裝全防禦/體力紫符＋熊貓當高閃肉盾）。技能偏個人迴避 100% 與狂奔、無全隊輔助；若春秋隊要換上黑蛇趙高，優先下王翦（絕不下李斯）。",
+      "source_folder": "2026-12-15-Brawl-SpringAutumn",
+      "skills": [
+        {
+          "slot": 1,
+          "name": "最後的指揮",
+          "trigger": "基本技能",
+          "description": "目標：任意敵軍 8 位，8 段物理傷害。奇數段附帶 4.8 秒昏厥＋降防 50%；偶數段附帶 4.8 秒失明＋易傷。"
+        },
+        {
+          "slot": 2,
+          "name": "鐵與血",
+          "trigger": "連鎖技能",
+          "description": "以強韌、攻擊速度增加為目標發動。敵軍最多 2 名 42% 體力比率傷害＋無效化＋6 秒降攻速 30%（最多疊 2 次）。"
+        },
+        {
+          "slot": 3,
+          "name": "風的保護",
+          "trigger": "突襲強化",
+          "description": "每受到 5 次傷害時發動。目標：自己 1 位。7.2 秒提升迴避 100%。"
+        },
+        {
+          "slot": 4,
+          "name": "鐵血的計策",
+          "trigger": "常態技能",
+          "description": "在敵人陷入強韌時發動。目標：自己 1 位。9.6 秒狂奔。"
+        }
+      ]
+    },
+    {
+      "id": "sp_xiang_yan",
+      "name": "項燕",
+      "title": "王的推薦書 · 項燕",
+      "rarity": "功能特化",
+      "is_legacy": false,
+      "faction": "春秋戰國",
+      "element": "光",
+      "role_class": "弓手",
+      "pvp_tier": "T1.5",
+      "luck_base": 3,
+      "role_tags": [
+        "⚔️亂鬥",
+        "🏯國家隊"
+      ],
+      "provides": [
+        "昏厥",
+        "詛咒",
+        "增加攻擊力",
+        "增加攻速",
+        "元氣減少"
+      ],
+      "triggers_on": [],
+      "capabilities": {
+        "opener": false,
+        "cc_immunity": false,
+        "energy_engine": false,
+        "energy_denial": true,
+        "combo_engine": false,
+        "anti_revive": false,
+        "anti_evasion": false,
+        "anti_shield": false,
+        "anti_pierce": false,
+        "pierce_dps": false,
+        "sustain": false
+      },
+      "pvp_notes": "春秋強力光弓輔助！S2 被動全隊攻擊 +30%×2 ＆ 攻速 +30%×2，S1 1/2 排昏厥＋3.6s 詛咒，S4 隊友戰死再抽全敵 30% 元氣＋降攻 50%＋降攻速 30%×2。",
+      "source_folder": "2026-12-15-Brawl-SpringAutumn",
+      "skills": [
+        {
+          "slot": 1,
+          "name": "光焰的一擊",
+          "trigger": "基本技能",
+          "description": "目標：敵軍 1,2 排。5 段光傷高舉敵人＋4.8 秒昏厥＋3.6 秒詛咒（持續無效化）。"
+        },
+        {
+          "slot": 2,
+          "name": "楚國之歌",
+          "trigger": "被動技能",
+          "description": "目標：我軍全體。6 秒增加攻擊力 30%（最多疊 2 次）＋6 秒增加攻速 30%（最多疊 2 次）。"
+        },
+        {
+          "slot": 3,
+          "name": "太白之光",
+          "trigger": "打擊強化",
+          "description": "每 7 次基本攻擊時發動。目標：敵軍最多 5 名。光傷＋4.8 秒昏厥＋4.8 秒降低攻擊力 50%。"
+        },
+        {
+          "slot": 4,
+          "name": "我絕不會逃走！",
+          "trigger": "犧牲技能",
+          "description": "我軍戰死時發動。目標：敵軍全體。光傷＋元氣減少 30%＋4.8 秒降攻 50%＋4.8 秒降攻速 30%（最多疊 2 次）。"
+        }
+      ]
+    },
+    {
+      "id": "sp_chun_shen_jun",
+      "name": "春申君",
+      "title": "王的推薦書 · 春申君",
+      "rarity": "功能特化",
+      "is_legacy": false,
+      "faction": "春秋戰國",
+      "element": "闇",
+      "role_class": "主公",
+      "pvp_tier": "T2",
+      "luck_base": 3,
+      "role_tags": [
+        "⚔️亂鬥",
+        "🏯國家隊"
+      ],
+      "provides": [
+        "元氣枯竭",
+        "沉默",
+        "淨化",
+        "無效化"
+      ],
+      "triggers_on": [
+        "昏厥",
+        "擊倒",
+        "恐怖"
+      ],
+      "capabilities": {
+        "opener": false,
+        "cc_immunity": false,
+        "energy_engine": false,
+        "energy_denial": true,
+        "combo_engine": true,
+        "anti_revive": false,
+        "anti_evasion": false,
+        "anti_shield": true,
+        "anti_pierce": false,
+        "pierce_dps": false,
+        "sustain": true
+      },
+      "pvp_notes": "春秋闇主公干擾輔助：S1 全敵元氣枯竭 30%＋6s 沉默，受 5 傷全隊治癒淨化，有人戰死全敵無效化＋降攻 30%。",
+      "source_folder": "2026-12-15-Brawl-SpringAutumn",
+      "skills": [
+        {
+          "slot": 1,
+          "name": "紫色梅雨",
+          "trigger": "基本技能",
+          "description": "目標：敵軍全體。6 段闇傷＋5 秒內元氣枯竭 30%＋6 秒沉默。"
+        },
+        {
+          "slot": 2,
+          "name": "你哭的時候",
+          "trigger": "連鎖技能",
+          "description": "以昏厥、擊倒、恐怖為目標發動。敵軍 1 位闇穿透傷害＋5 秒內元氣枯竭 30%＋6 秒沉默。"
+        },
+        {
+          "slot": 3,
+          "name": "一起瘋狂吧！",
+          "trigger": "突襲強化",
+          "description": "每受到 5 次傷害時發動。目標：我軍全體。治癒全體＋2.4 秒淨化。"
+        },
+        {
+          "slot": 4,
+          "name": "血汗習得",
+          "trigger": "死亡技能",
+          "description": "有人戰死時發動。目標：敵軍全體。無效化（清除全敵有利效果）＋6 秒降低攻擊力 30%。"
         }
       ]
     }
