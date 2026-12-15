@@ -2766,3 +2766,17 @@ html[data-theme="light"] .lab-headline {
 html[data-theme="light"] .cs-col--fear { background: #fef2f2; border-color: #fecaca; }
 html[data-theme="light"] .cs-col--swap { background: #fffbeb; border-color: #fde68a; }
 html[data-theme="light"] .cs-col--safe { background: #ecfdf5; border-color: #a7f3d0; }
+
+
+/* Legacy & Specialist Role Tags */
+.tag.role-use-tag {
+  background: rgba(245, 158, 11, 0.18);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: #fde68a;
+  font-weight: 600;
+}
+:root[data-theme="light"] .tag.role-use-tag {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(217, 119, 6, 0.45);
+  color: #92400e;
+}

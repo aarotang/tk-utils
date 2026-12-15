@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-06",
+  "updated_at": "2026-12-15",
   "effects": [
     {
       "id": "endurance",
@@ -1400,6 +1400,418 @@
         "金剛不壞"
       ],
       "source_folder": "in-game-verified-2026-12"
+    },
+    {
+      "id": "treacherous_hero",
+      "name": "奸雄",
+      "type": "cc",
+      "dispellability": "不可淨化",
+      "description": "官方實錄：賦予對象沉默、無效化效果，且對「淨化」賦予解除及免疫效果！（亂鬥神級雙控＋廢淨化，魏王曹操核心技）",
+      "tags": [
+        "控場",
+        "不可淨化",
+        "傳承黑科技",
+        "亂鬥核心"
+      ],
+      "counters": [
+        "淨化",
+        "一般增益效果",
+        "主動技能"
+      ],
+      "countered_by": [
+        "無敵",
+        "逆流",
+        "強韌",
+        "不可無效化增益"
+      ],
+      "source_folder": "2026-12-14-Legacy-InGame"
+    },
+    {
+      "id": "frame_up",
+      "name": "誣陷",
+      "type": "special",
+      "dispellability": "次數解除",
+      "description": "官方實錄：在狀態持續期間內，受到誣陷的目標會被同陣營的武將視為敵軍！誣陷效果會在受到指定次數（如 10 次）的攻擊後消失。（黑蛇趙高、封印的李儒內鬨神技）",
+      "tags": [
+        "特殊破解",
+        "內鬨",
+        "傳承黑科技",
+        "亂鬥核心"
+      ],
+      "counters": [
+        "高爆發敵方陣容",
+        "敵方自相殘殺"
+      ],
+      "countered_by": [
+        "無敵",
+        "淨化",
+        "高頻普攻破次數"
+      ],
+      "source_folder": "2026-12-14-Legacy-InGame"
+    },
+    {
+      "id": "deception",
+      "name": "欺瞞",
+      "type": "special",
+      "dispellability": "即時觸發",
+      "description": "官方實錄：經由欺瞞敵人，將敵人身上的增益效果套用於我軍全體！（調諧者劉邦、河北袁紹專屬亂鬥偷 Buff 神技；對靈獸固有能力無效）",
+      "tags": [
+        "特殊破解",
+        "偷取增益",
+        "傳承黑科技",
+        "亂鬥核心"
+      ],
+      "counters": [
+        "依賴大量增益的敵陣",
+        "無敵/減傷/攻速增益"
+      ],
+      "countered_by": [
+        "靈獸固有能力",
+        "沉默",
+        "奸雄",
+        "寂靜"
+      ],
+      "source_folder": "2026-12-14-Legacy-InGame"
+    },
+    {
+      "id": "counter_ploy",
+      "name": "反計",
+      "type": "special",
+      "dispellability": "即時觸發",
+      "description": "官方實錄：將施加在我方的減益效果反彈套用回敵方對象！（墮落的范增專屬亂鬥反制技；對靈獸固有能力無效）",
+      "tags": [
+        "特殊破解",
+        "反彈減益",
+        "傳承黑科技"
+      ],
+      "counters": [
+        "高頻異常狀態隊",
+        "減益控場隊"
+      ],
+      "countered_by": [
+        "靈獸固有能力",
+        "沉默",
+        "無效化"
+      ],
+      "source_folder": "2026-12-14-Legacy-InGame"
+    },
+    {
+      "id": "heavy_strike",
+      "name": "強擊",
+      "type": "special",
+      "dispellability": "即時觸發",
+      "description": "官方實錄：根據攻擊目標擁有的「增益效果」總數提升傷害——每個增益效果提升 30%，最多可達 +300%！（貫徹的賈詡專屬核爆增傷）",
+      "tags": [
+        "特殊破解",
+        "高爆發",
+        "對增益特攻"
+      ],
+      "counters": [
+        "多層增益堆疊隊"
+      ],
+      "countered_by": [
+        "無敵",
+        "穿透傷害減少100%",
+        "疾風"
+      ],
+      "source_folder": "2026-12-14-Legacy-InGame"
+    },
+    {
+      "id": "damage_reflection",
+      "name": "傷害反射",
+      "type": "buff",
+      "dispellability": "可無效化",
+      "description": "官方實錄：將部分受到的傷害以「穿透傷害」反彈給攻擊者（無法反彈持續傷害及異常狀態傷害）。＊反彈的傷害無法透過「疾風」閃避！",
+      "tags": [
+        "反傷",
+        "增益",
+        "穿透反擊"
+      ],
+      "counters": [
+        "高爆發直傷輸出",
+        "疾風高迴避輸出"
+      ],
+      "countered_by": [
+        "無效化",
+        "詛咒",
+        "持續傷害",
+        "穿透傷害減少100%"
+      ],
+      "source_folder": "2026-12-14-Legacy-InGame"
+    },
+    {
+      "id": "immortal_legion",
+      "name": "不滅的軍團",
+      "type": "buff",
+      "dispellability": "可無效化",
+      "description": "官方實錄：目標陣亡時，可將其變成亡靈狀態繼續戰鬥；目標的死亡技能、擊退技能、犧牲技能會在脫離亡靈狀態後發動。（不滅者秦始皇 S4 復活令專屬）",
+      "tags": [
+        "續戰",
+        "亡靈復活",
+        "傳承黑科技"
+      ],
+      "counters": [
+        "開局秒殺隊"
+      ],
+      "countered_by": [
+        "無效化",
+        "封鎖",
+        "湮滅"
+      ],
+      "source_folder": "2026-12-14-Legacy-InGame"
+    },
+    {
+      "id": "undying_will",
+      "name": "不死",
+      "type": "buff",
+      "dispellability": "可無效化",
+      "description": "官方實錄：耗盡所有體力後，在一段時間內還可以持續戰鬥不會倒下。（戰場之光樂毅等前排保命技）",
+      "tags": [
+        "保命",
+        "鎖血",
+        "增益"
+      ],
+      "counters": [
+        "瞬間高爆發"
+      ],
+      "countered_by": [
+        "無效化",
+        "詛咒",
+        "破裂",
+        "封鎖"
+      ],
+      "source_folder": "2026-12-14-Legacy-InGame"
+    },
+    {
+      "id": "fortitude",
+      "name": "堅毅",
+      "type": "buff",
+      "dispellability": "可無效化",
+      "description": "官方實錄：持續期間體力值會維持在一定數值以上（鎖血保底不致暴斃）。（調諧者劉邦 S1 全隊保命增益）",
+      "tags": [
+        "保命",
+        "鎖血",
+        "增益"
+      ],
+      "counters": [
+        "高爆發秒殺"
+      ],
+      "countered_by": [
+        "無效化",
+        "詛咒",
+        "破裂",
+        "封鎖"
+      ],
+      "source_folder": "2026-12-14-Legacy-InGame"
+    },
+    {
+      "id": "guardian_field",
+      "name": "守護之界",
+      "type": "buff",
+      "dispellability": "次數消耗",
+      "description": "官方實錄：無關傷害量，可直接免疫 7 次傷害！同時對昏厥、擊倒、混亂、恐怖、失明、沉默、麻痺、懸掛等異常狀態提供防護。（陷陣營高順硬坦神技）",
+      "tags": [
+        "免疫次數",
+        "抗控",
+        "坦克核心"
+      ],
+      "counters": [
+        "單段高傷核彈",
+        "控場技能"
+      ],
+      "countered_by": [
+        "多段高頻連擊",
+        "無效化",
+        "詛咒"
+      ],
+      "source_folder": "2026-12-14-Legacy-InGame"
+    },
+    {
+      "id": "bulletproof",
+      "name": "防彈",
+      "type": "buff",
+      "dispellability": "可無效化",
+      "description": "官方實錄：持續期間被一般投射物武器擊中時，不會受到傷害。（茶花小喬專剋弓手／遠程普攻陣容）",
+      "tags": [
+        "免疫投射物",
+        "增益",
+        "對弓手特化"
+      ],
+      "counters": [
+        "弓手與遠程投射物普攻"
+      ],
+      "countered_by": [
+        "無效化",
+        "近戰攻擊",
+        "範圍法術技能"
+      ],
+      "source_folder": "2026-12-14-Legacy-InGame"
+    },
+    {
+      "id": "robust",
+      "name": "強健",
+      "type": "buff",
+      "dispellability": "可無效化",
+      "description": "官方實錄：按一定比例（如 30%／50%），增幅武將持有的昏厥、擊倒、恐怖、失明、沉默抵抗。",
+      "tags": [
+        "異常抵抗",
+        "增益"
+      ],
+      "counters": [
+        "一般異常控場"
+      ],
+      "countered_by": [
+        "無效化",
+        "強健減少",
+        "不可淨化控場"
+      ],
+      "source_folder": "2026-12-14-Legacy-InGame"
+    },
+    {
+      "id": "holy_light",
+      "name": "聖光",
+      "type": "buff",
+      "dispellability": "可無效化",
+      "description": "官方實錄：持續對我軍施加治癒和元氣獲得增加效果；若超過一定時間，效果將自動移至其他隊友。（王將孫武 S4 首攻技能）",
+      "tags": [
+        "持續治癒",
+        "元氣增益",
+        "增益"
+      ],
+      "counters": [
+        "消耗戰"
+      ],
+      "countered_by": [
+        "無效化",
+        "乾旱",
+        "不朽"
+      ],
+      "source_folder": "2026-12-14-Legacy-InGame"
+    },
+    {
+      "id": "black_flame",
+      "name": "黑炎",
+      "type": "cc",
+      "dispellability": "可淨化",
+      "description": "官方實錄：持續造成炎屬性傷害，並且每到一定時間給予目標「擊倒」效果。（火隊核心持續傷害＋連控）",
+      "tags": [
+        "持續傷害",
+        "炎屬性",
+        "週期擊倒"
+      ],
+      "counters": [
+        "一般前排",
+        "非免控敵軍"
+      ],
+      "countered_by": [
+        "淨化",
+        "強韌",
+        "逆流"
+      ],
+      "source_folder": "2026-12-14-Legacy-InGame"
+    },
+    {
+      "id": "petrify",
+      "name": "石化",
+      "type": "cc",
+      "dispellability": "可淨化",
+      "description": "官方實錄：任何行動都無法進行，但一定時間內免疫昏厥、擊倒、混亂、挑釁、失明、出血、灼傷、中毒。（劉禪／部分傳承將首攻單控）",
+      "tags": [
+        "控場",
+        "完全定身"
+      ],
+      "counters": [
+        "敵方單體核心"
+      ],
+      "countered_by": [
+        "淨化",
+        "逆流",
+        "無敵"
+      ],
+      "source_folder": "2026-12-14-Legacy-InGame"
+    },
+    {
+      "id": "energy_depletion",
+      "name": "元氣枯竭",
+      "type": "debuff",
+      "dispellability": "可淨化",
+      "description": "官方實錄：給予穿透傷害，陷入枯竭狀態的對象將逐漸持續減少元氣。（河北袁紹、冷血弓張郃、錦馬超等壓制敵方大招）",
+      "tags": [
+        "減益",
+        "抽氣",
+        "持續傷害"
+      ],
+      "counters": [
+        "依賴大招循環的隊伍"
+      ],
+      "countered_by": [
+        "恩寵",
+        "淨化",
+        "逆流"
+      ],
+      "source_folder": "2026-12-14-Legacy-InGame"
+    },
+    {
+      "id": "frost_bite",
+      "name": "寒霜",
+      "type": "cc",
+      "dispellability": "可淨化",
+      "description": "官方實錄：持續造成冰屬性傷害，並每隔固定秒數（如 1.6 秒）週期性施加「冰凍」控場。（雪夢魘孫魯班、平衡的法正、勇略的魏延核心冰控）",
+      "tags": [
+        "持續傷害",
+        "冰屬性",
+        "週期冰凍"
+      ],
+      "counters": [
+        "無免控陣容"
+      ],
+      "countered_by": [
+        "淨化",
+        "強韌",
+        "逆流"
+      ],
+      "source_folder": "2026-12-14-Legacy-InGame"
+    },
+    {
+      "id": "stigma",
+      "name": "聖痕",
+      "type": "debuff",
+      "dispellability": "可淨化",
+      "description": "官方實錄：持續造成光屬性傷害，發動時與每間隔固定秒數賦予「失明」效果。（仁義的太史慈等光屬連鎖控）",
+      "tags": [
+        "持續傷害",
+        "光屬性",
+        "週期失明"
+      ],
+      "counters": [
+        "依賴普攻輸出的物理／弓手隊"
+      ],
+      "countered_by": [
+        "淨化",
+        "強韌",
+        "必中標記"
+      ],
+      "source_folder": "2026-12-14-Legacy-InGame"
+    },
+    {
+      "id": "war_cry_dot",
+      "name": "吶喊",
+      "type": "debuff",
+      "dispellability": "可淨化",
+      "description": "官方實錄：持續造成闇屬性傷害，並每秒週期性施加降低攻擊速度效果。（血狼呂玲綺等壓制攻速）",
+      "tags": [
+        "持續傷害",
+        "闇屬性",
+        "降攻速"
+      ],
+      "counters": [
+        "高攻速普攻隊"
+      ],
+      "countered_by": [
+        "淨化",
+        "強韌"
+      ],
+      "source_folder": "2026-12-14-Legacy-InGame"
     }
   ]
 }

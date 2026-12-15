@@ -437,6 +437,7 @@ const state = {
   starredIds: new Set(),
   onlyOwned: false,
   heroOwnedOnly: false,
+  heroGroupTab: "emperor",
   // 6v6 Versus Analyzer & 60s Blitz 3-Opponent state
   activeAccountId: "long_zhi_qi",
   vsMyIds: [],
@@ -515,6 +516,55 @@ const AVATAR_IDS = new Set([
   "zhou_yu",
   "zhu_rong",
   "zhuge_liang",
+  // Legacy Kings & Specialists (cropped from 2026-12-14 in-game encyclopedia)
+  "leg_liu_bei",
+  "leg_liu_bang",
+  "leg_lv_buwei",
+  "leg_lv_meng",
+  "leg_zhou_yu",
+  "leg_xiahou_ying",
+  "leg_jiang_wei",
+  "leg_sun_jian",
+  "leg_sun_quan",
+  "leg_lian_po",
+  "leg_zhang_liang",
+  "leg_cao_cao",
+  "leg_yue_yi",
+  "leg_qin_shihuang",
+  "leg_ying_bu",
+  "leg_fan_zeng",
+  "leg_dong_zhuo",
+  "leg_yu_ji",
+  "leg_e_zhesai",
+  "leg_jia_xu",
+  "leg_lu_xun",
+  "leg_pang_nuan",
+  "leg_zhang_liang_yt",
+  "leg_zhang_jiao",
+  "leg_xu_he",
+  "leg_cao_ren",
+  "leg_zhu_ran",
+  "leg_fa_zheng",
+  "leg_xun_yu",
+  "leg_zhao_gao",
+  "leg_chen_gong",
+  "leg_gao_shun",
+  "leg_wei_yan",
+  "leg_pang_tong",
+  "leg_xiao_qiao",
+  "leg_zhang_xingcai",
+  "leg_zhang_chunhua",
+  "leg_xu_huang",
+  "leg_li_ru",
+  "leg_lu_zhi",
+  "leg_xun_you",
+  "leg_huang_gai",
+  "sp_ni_heng",
+  "sp_ma_teng",
+  "sp_sun_ce",
+  "sp_bu_zhi",
+  "sp_liu_shan",
+  "sp_liu_chen",
 ]);
 
 const ELEMENT_CLASS_MAP = {
@@ -1525,10 +1575,13 @@ function renderPicker() {
 
   const filtered = state.heroes.filter((h) => {
     if (state.onlyOwned && state.ownedIds.size > 0 && !state.ownedIds.has(h.id)) return false;
+    // In Regular mode without search query, keep the picker clean with Emperors first (Legacy/Specialists appear via search, Nation, or Luanmen mode!)
+    if (state.mode === "regular" && !query && h.rarity !== "皇帝" && !teamSet.has(h.id)) return false;
+    if (state.mode === "luanmen" && h.rarity === "皇帝") return false;
     if (faction && h.faction !== faction) return false;
     if (roleClass && h.role_class !== roleClass) return false;
     if (query) {
-      const hay = `${h.name} ${h.title} ${h.faction} ${h.element} ${h.role_class} ${(h.provides || []).join(" ")} ${h.pvp_notes || ""}`.toLowerCase();
+      const hay = `${h.name} ${h.title} ${h.faction} ${h.element} ${h.role_class} ${h.rarity} ${(h.role_tags || []).join(" ")} ${(h.provides || []).join(" ")} ${h.pvp_notes || ""}`.toLowerCase();
       if (!hay.includes(query)) return false;
     }
     return true;
@@ -1781,26 +1834,47 @@ function renderEffects() {
 function renderHeroesDirectory() {
   const query = document.getElementById("hero-search").value.trim().toLowerCase();
   const faction = document.getElementById("hero-faction-filter").value;
+  const element = document.getElementById("hero-element-filter")?.value || "";
   const roleClass = document.getElementById("hero-class-filter").value;
-  const rarity = document.getElementById("hero-rarity-filter").value;
+  const group = state.heroGroupTab || "emperor";
   const grid = document.getElementById("heroes-grid");
   const teamSet = new Set(state.teamIds);
 
+  // Sync live counts on category pills
+  const emperorCnt = state.heroes.filter((h) => h.rarity === "皇帝").length;
+  const legacyCnt = state.heroes.filter((h) => h.rarity === "傳承王將").length;
+  const specCnt = state.heroes.filter((h) => h.rarity === "功能特化").length;
+  const setTxt = (id, v) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = String(v);
+  };
+  setTxt("hg-count-emperor", emperorCnt);
+  setTxt("hg-count-legacy", legacyCnt);
+  setTxt("hg-count-specialist", specCnt);
+  setTxt("hg-count-all", state.heroes.length);
+
+  document.querySelectorAll("#hero-group-pills [data-hero-group]").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.heroGroup === group);
+  });
+
   const list = state.heroes.filter((h) => {
+    if (group === "emperor" && h.rarity !== "皇帝") return false;
+    if (group === "legacy" && h.rarity !== "傳承王將") return false;
+    if (group === "specialist" && h.rarity !== "功能特化") return false;
     if (state.heroOwnedOnly && !state.ownedIds.has(h.id)) return false;
     if (faction && h.faction !== faction) return false;
+    if (element && h.element !== element) return false;
     if (roleClass && h.role_class !== roleClass) return false;
-    if (rarity && h.rarity !== rarity) return false;
     if (query) {
-      const skillText = (h.skills || []).map((s) => `${s.name} ${s.description}`).join(" ");
-      const hay = `${h.name} ${h.title} ${h.faction} ${h.element} ${h.role_class} ${(h.provides || []).join(" ")} ${h.pvp_notes || ""} ${skillText}`.toLowerCase();
+      const skillText = (h.skills || []).map((s) => `${s.name} ${s.trigger} ${s.description}`).join(" ");
+      const hay = `${h.name} ${h.title} ${h.rarity} ${h.faction} ${h.element} ${h.role_class} ${(h.role_tags || []).join(" ")} ${(h.provides || []).join(" ")} ${h.pvp_notes || ""} ${skillText}`.toLowerCase();
       if (!hay.includes(query)) return false;
     }
     return true;
   });
 
   if (list.length === 0) {
-    grid.innerHTML = `<div class="card hint">沒有符合條件的武將。</div>`;
+    grid.innerHTML = `<div class="card hint">沒有符合條件的武將（試試切換上方「傳承王將 / 迷宮功能特化 / 全部」分頁）。</div>`;
     return;
   }
 
@@ -1811,6 +1885,15 @@ function renderHeroesDirectory() {
     const isStarred = state.starredIds.has(hero.id);
     const elKey = ELEMENT_CLASS_MAP[hero.element] || "phys";
     const elEmoji = ELEMENT_EMOJI_MAP[hero.element] || "⚔️";
+    const rarityLabel =
+      hero.rarity === "皇帝"
+        ? `皇帝武將${hero.is_legacy ? " ｜ 傳承武將" : ""}`
+        : hero.rarity === "傳承王將"
+        ? "傳承王將"
+        : "迷宮／功能特化將";
+    const roleTagsHtml = (hero.role_tags || [])
+      .map((rt) => `<span class="tag role-use-tag">${escapeHtml(rt)}</span>`)
+      .join("");
     const card = document.createElement("div");
     card.className = `hero-card el-card-${elKey}`;
     card.innerHTML = `
@@ -1821,10 +1904,11 @@ function renderHeroesDirectory() {
             <div class="hero-card-name">
               ${isStarred ? "⭐ " : ""}${escapeHtml(hero.name)} <span class="tag tier-${hero.pvp_tier}">${hero.pvp_tier}</span>
               <span class="el-pill el-pill-${elKey}">${elEmoji} ${escapeHtml(hero.element)}</span>
+              ${roleTagsHtml}
               ${isOwned ? `<span class="tag owned-tag">已持有</span>` : ""}
             </div>
             <div class="slot-meta">
-              ${escapeHtml(hero.faction)} · ${escapeHtml(hero.role_class)} ｜ 皇帝武將${hero.is_legacy ? " ｜ 傳承武將" : ""} ｜
+              ${escapeHtml(hero.faction)} · ${escapeHtml(hero.role_class)} ｜ ${rarityLabel} ｜
               <span class="luck-trigger" data-luck-hero="${hero.id}">🍀 基礎幸運 ${hero.luck_base}</span>
             </div>
           </div>
@@ -1883,9 +1967,14 @@ function openHeroModal(heroId) {
   const elKey = ELEMENT_CLASS_MAP[hero.element] || "phys";
   const elEmoji = ELEMENT_EMOJI_MAP[hero.element] || "⚔️";
   const sourceLink =
-    hero.source_folder && hero.source_folder !== "meta-preset" && !hero.source_folder.startsWith("in-game")
+    hero.source_folder &&
+    hero.source_folder !== "meta-preset" &&
+    !hero.source_folder.startsWith("in-game") &&
+    !hero.source_folder.includes("InGame")
       ? `<a href="https://github.com/aarotang/tk-utils/blob/main/announcements/${encodeURIComponent(hero.source_folder)}/README.md" target="_blank" rel="noopener">查看原始公告截圖 ↗</a>`
       : `<span class="hint">📖 遊戲內圖鑑實錄</span>`;
+  const modalRarityTag =
+    hero.rarity === "皇帝" ? "皇帝武將" : hero.rarity === "傳承王將" ? "傳承王將" : "迷宮／功能特化";
 
   body.innerHTML = `
     <div class="modal-hero-head">
@@ -1894,8 +1983,9 @@ function openHeroModal(heroId) {
         <h2 style="margin-bottom: 6px;">${escapeHtml(hero.name)}</h2>
         <div class="mini-tags" style="margin-bottom: 0;">
           <span class="tag tier-${hero.pvp_tier}">${hero.pvp_tier}</span>
-          <span class="tag">皇帝武將</span>
-          ${hero.is_legacy ? `<span class="tag undispellable">傳承武將</span>` : ""}
+          <span class="tag">${escapeHtml(modalRarityTag)}</span>
+          ${hero.is_legacy && hero.rarity === "皇帝" ? `<span class="tag undispellable">傳承武將</span>` : ""}
+          ${(hero.role_tags || []).map((rt) => `<span class="tag role-use-tag">${escapeHtml(rt)}</span>`).join("")}
           <span class="tag">${escapeHtml(hero.faction)}</span>
           <span class="el-pill el-pill-${elKey}">${elEmoji} ${escapeHtml(hero.element)}</span>
           <span class="tag">${escapeHtml(hero.role_class)}</span>
@@ -3034,10 +3124,13 @@ function renderBlitzQuickWall() {
     btn.classList.toggle("active", btn.dataset.qwMode === mode);
   });
 
+  // Keep 60s Blitz Quick Wall 100% focused on the 58 Emperor heroes for zero-clutter speed tapping!
+  const blitzHeroes = state.heroes.filter((h) => h.rarity === "皇帝");
+
   if (titleEl) {
     titleEl.textContent = isMy
-      ? `🎯 全 ${state.heroes.length} 武將一鍵連點牆（目前編輯：🛡️ 我方 6 人・${activeIds.length}/6）`
-      : `🎯 全 ${state.heroes.length} 武將一鍵連點牆（目前輸入：🔥 對手 ${state.vsActiveEnemyIdx + 1}・${activeIds.length}/6）`;
+      ? `🎯 全 ${blitzHeroes.length} 皇帝武將一鍵連點牆（目前編輯：🛡️ 我方 6 人・${activeIds.length}/6）`
+      : `🎯 全 ${blitzHeroes.length} 皇帝武將一鍵連點牆（目前輸入：🔥 對手 ${state.vsActiveEnemyIdx + 1}・${activeIds.length}/6）`;
   }
 
   const threatRank = { danger: 0, burst: 1, common: 2, other: 3 };
@@ -3083,7 +3176,7 @@ function renderBlitzQuickWall() {
     // 10 Factions x 5 Fixed Class Columns Matrix (猛將 | 勇將 | 主公 | 弓手 | 策士)
     const matrixRows = [];
     for (const fg of QW_FACTION_ORDER) {
-      const factionHeroes = state.heroes.filter((h) => fg.match(h.faction) && matchesQuery(h));
+      const factionHeroes = blitzHeroes.filter((h) => fg.match(h.faction) && matchesQuery(h));
       if (factionHeroes.length === 0) continue;
       const colsHtml = QW_CLASS_ORDER.map((cg) => {
         const cellHeroes = factionHeroes
@@ -3128,13 +3221,13 @@ function renderBlitzQuickWall() {
         );
         rows.push({ label: `${grp.label} (${heroes.length})`, heroes });
       }
-      const others = sortByThreat(state.heroes.filter((h) => !groupedIds.has(h.id) && matchesQuery(h)));
+      const others = sortByThreat(blitzHeroes.filter((h) => !groupedIds.has(h.id) && matchesQuery(h)));
       rows.push({ label: `⚪ 其他武將 (${others.length})`, heroes: others });
     } else {
       // Default: "class" — Row 1 猛將 / Row 2 勇將 / Row 3 主公 / Row 4 弓手 / Row 5 策士, each sorted in official 10-faction order!
       for (const cg of QW_CLASS_ORDER) {
         const heroes = sortByFaction(
-          state.heroes.filter((h) => normalizeHeroClass(h.role_class) === cg.key && matchesQuery(h))
+          blitzHeroes.filter((h) => normalizeHeroClass(h.role_class) === cg.key && matchesQuery(h))
         );
         rows.push({ label: `${cg.label} (${heroes.length})`, heroes });
       }
@@ -3925,14 +4018,36 @@ function renderGuides() {
 
       <div class="card">
         <div class="section-head">
+          <h2>⚡ 迷宮「每波首攻攻速角」終極排行（實錄認證！）</h2>
+          <span class="hint">點擊武將徽章可直接查 4 招技能</span>
+        </div>
+        <div class="guide-cards-2col">
+          ${(lab.speed_tiers || [])
+            .filter((t) => !q || `${t.rank} ${t.title} ${t.desc}`.toLowerCase().includes(q))
+            .map(
+              (t) => `
+            <div class="guide-subcard">
+              <div class="guide-subcard__title">${escapeHtml(t.rank)}</div>
+              <div class="guide-subcard__sub">${escapeHtml(t.title)}</div>
+              <div class="guide-chips-row">${renderGuideHeroChips(t.hero_ids)}</div>
+              <p class="guide-subcard__desc" style="margin-top:6px;">${escapeHtml(t.desc)}</p>
+            </div>
+          `
+            )
+            .join("")}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
           <h2>⚔️ 推薦遠程攻速核心 vs 拖秒大坑避雷</h2>
-          <span class="hint">點擊武將徽章可查看技能（搭配禰衡／孫魯班／白呂蒙每波攻速更猛）</span>
+          <span class="hint">點擊武將徽章可查看技能（搭配雪夢魘孫魯班／禰衡／武侯諸葛亮／白呂蒙每波攻速最猛）</span>
         </div>
         <div class="guide-cards-2col">
           <div class="guide-subcard guide-tone-green">
             <div class="guide-subcard__title">✅ 推薦遠程攻速／連擊核心</div>
             <div class="guide-chips-row">${renderGuideHeroChips(lab.core_hero_ids)}</div>
-            <p class="hint" style="margin-top:6px;">搭配 禰衡 / 孫魯班（每波 9.6s 全隊攻速 +30%）＋ 白色的呂蒙（開場攻+50%/攻速+30%）組成全遠程零跑圖機槍隊！</p>
+            <p class="hint" style="margin-top:6px;">搭配 雪夢魘孫魯班（每波攻速+30%×2＋攻+30%×2）／禰衡（攻速+30%×2）＋ 白色的呂蒙 ＋ 貫徹的賈詡組成全遠程零跑圖機槍隊！</p>
           </div>
           <div class="guide-subcard guide-tone-red">
             <div class="guide-subcard__title">🚫 拖秒大坑避雷（長過場動畫／近戰跑圖）</div>
@@ -3942,6 +4057,49 @@ function renderGuides() {
         </div>
       </div>
     `;
+    return;
+  }
+
+  if (tab === "legacy_meta" && state.guides.legacy_meta) {
+    const lm = state.guides.legacy_meta;
+    const groupsHtml = lm.groups
+      .map((grp) => {
+        const itemsHtml = grp.items
+          .filter((it) => !q || `${grp.title} ${it.label} ${it.detail}`.toLowerCase().includes(q))
+          .map(
+            (it) => `
+          <div class="guide-subcard">
+            <div class="guide-subcard__title">${escapeHtml(it.label)}</div>
+            <div class="guide-chips-row">${renderGuideHeroChips(it.hero_ids)}</div>
+            <p class="guide-subcard__desc" style="margin-top:6px;">${escapeHtml(it.detail)}</p>
+          </div>
+        `
+          )
+          .join("");
+        if (!itemsHtml) return "";
+        return `
+          <div class="card">
+            <div class="section-head">
+              <h2>${escapeHtml(grp.title)}</h2>
+            </div>
+            <p class="hint" style="margin-bottom:10px;">${escapeHtml(grp.desc)}</p>
+            <div class="guide-cards-2col">${itemsHtml}</div>
+          </div>
+        `;
+      })
+      .join("");
+
+    container.innerHTML = `
+      <div class="card lab-banner-card">
+        <div class="section-head">
+          <h2>🔥 亂鬥・純火隊・國家隊 傳承實戰速查榜</h2>
+          <span class="hint">點擊任何武將徽章立刻打開 4 招技能卡！</span>
+        </div>
+        <div class="lab-headline">⚔️ ${escapeHtml(lm.headline)}</div>
+      </div>
+      ${groupsHtml || `<div class="card hint">沒有符合「${escapeHtml(q)}」的傳承攻略項目。</div>`}
+    `;
+    return;
   }
 }
 
@@ -4099,14 +4257,23 @@ function bindEvents() {
     });
   });
 
+  document.querySelectorAll("#hero-group-pills [data-hero-group]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.heroGroupTab = btn.dataset.heroGroup;
+      renderHeroesDirectory();
+    });
+  });
   document.getElementById("hero-owned-only-btn").addEventListener("click", () => {
     state.heroOwnedOnly = !state.heroOwnedOnly;
     syncRosterButtons();
     renderHeroesDirectory();
   });
-  for (const id of ["hero-search", "hero-faction-filter", "hero-class-filter", "hero-rarity-filter"]) {
-    document.getElementById(id).addEventListener("input", renderHeroesDirectory);
-    document.getElementById(id).addEventListener("change", renderHeroesDirectory);
+  for (const id of ["hero-search", "hero-faction-filter", "hero-element-filter", "hero-class-filter"]) {
+    const el = document.getElementById(id);
+    if (el) {
+      el.addEventListener("input", renderHeroesDirectory);
+      el.addEventListener("change", renderHeroesDirectory);
+    }
   }
 
   // Guides subtabs & filters

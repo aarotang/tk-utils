@@ -320,11 +320,29 @@
     <!-- TAB 3: HEROES DIRECTORY -->
     <section id="tab-heroes" class="tab-panel">
       <div class="card toolbar-card">
+        <div class="toolbar-row" style="margin-bottom:10px;">
+          <div class="filter-pills" id="hero-group-pills">
+            <button class="pill-btn active" data-hero-group="emperor">👑 皇帝級 <span class="count-badge" id="hg-count-emperor">58</span></button>
+            <button class="pill-btn" data-hero-group="legacy">⚔️ 傳承王將 <span class="count-badge" id="hg-count-legacy">62</span></button>
+            <button class="pill-btn" data-hero-group="specialist">🌟 迷宮／功能特化 <span class="count-badge" id="hg-count-specialist">11</span></button>
+            <button class="pill-btn" data-hero-group="all">📋 全部 <span class="count-badge" id="hg-count-all">131</span></button>
+          </div>
+          <button id="hero-owned-only-btn" class="pill-btn">🎒 僅顯示已持有</button>
+        </div>
         <div class="toolbar-row">
-          <input id="hero-search" class="search-wide" type="search" placeholder="搜尋武將名、技能名或狀態效果（如 姜維、粉碎鎧甲、張飛）..." />
+          <input id="hero-search" class="search-wide" type="search" placeholder="搜尋武將名、技能名、用途或狀態（如 雪夢魘、攻速、欺瞞、誣陷、火隊）..." />
           <div class="inline-filters">
-            <button id="hero-owned-only-btn" class="pill-btn">🎒 僅顯示已持有</button>
             <select id="hero-faction-filter"><option value="">全部陣營</option></select>
+            <select id="hero-element-filter">
+              <option value="">全部屬性</option>
+              <option value="炎">🔥 炎（火隊）</option>
+              <option value="冰">❄️ 冰</option>
+              <option value="雷">⚡ 雷</option>
+              <option value="木">🌿 木</option>
+              <option value="光">☀️ 光</option>
+              <option value="闇">🌑 闇</option>
+              <option value="物理">⚔️ 物理</option>
+            </select>
             <select id="hero-class-filter">
               <option value="">全部職業</option>
               <option value="猛將">猛將</option>
@@ -333,20 +351,13 @@
               <option value="主公">主公</option>
               <option value="策士">策士</option>
             </select>
-            <select id="hero-rarity-filter">
-              <option value="">全部稀有度</option>
-              <option value="皇帝">皇帝</option>
-              <option value="活動">活動</option>
-              <option value="神話">神話</option>
-              <option value="改版/一般">改版/一般</option>
-            </select>
           </div>
         </div>
       </div>
       <div id="heroes-grid" class="heroes-grid"></div>
     </section>
 
-    <!-- TAB 4: CULTIVATION GUIDES (Perks / Pets / Runes / Labyrinth) -->
+    <!-- TAB 4: CULTIVATION GUIDES (Perks / Pets / Runes / Labyrinth / Legacy Meta) -->
     <section id="tab-guides" class="tab-panel">
       <div class="card toolbar-card">
         <div class="toolbar-row">
@@ -355,6 +366,7 @@
             <button class="pill-btn" data-guide="pets">🐾 靈獸轉生頓悟</button>
             <button class="pill-btn" data-guide="runes">💎 符文套裝＆幸運</button>
             <button class="pill-btn" data-guide="labyrinth">🏃 迷宮競速</button>
+            <button class="pill-btn" data-guide="legacy_meta">🔥 亂鬥・火隊・國家隊</button>
           </div>
           <div class="inline-filters" id="guide-search-wrap">
             <input id="guide-search" type="search" placeholder="快速搜尋特典 / 符文 / 詞條（如 穿透、元氣、異常）..." />
