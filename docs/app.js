@@ -2635,6 +2635,7 @@ function estimateBlitzWinRate(myTeam, enemyTeam, perkTierKey = "mid") {
   const hasXHY = enemyHas("xiahou_yuan");
   const hasSimaYi = enemyHas("sima_yi");
   const hasCaoCao = enemyHas("cao_cao");
+  const hasSunWu = enemyHas("sun_wu");
   const enemyHasCombo = enemyTeam.some((h) => h.capabilities?.combo_engine || ["du_yu", "meng_huo", "liu_bang", "wen_chou"].includes(h.id));
   const myHasLiMu = myHas("li_mu");
   const myHasSunQuan = myHas("sun_quan");
@@ -2661,6 +2662,9 @@ function estimateBlitzWinRate(myTeam, enemyTeam, perkTierKey = "mid") {
   } else if (hasZhouYu && hasLiuBei) {
     pct -= 16;
     reasons.push("🚨 周瑜深淵＋劉備 100% 抗穿透/封鎖雙核！");
+  } else if (hasZhouYu && hasSunWu) {
+    pct -= 15;
+    reasons.push("🚨 周瑜＋孫武 0 秒無敵點火鏈（孫武狂奔淨化無限觸發周瑜全隊無敵＋回血！）");
   } else if (hasZhouYu && hasCleo) {
     pct -= 14;
     reasons.push("⚠️ 周瑜＋豔后控氣續航");
@@ -2753,11 +2757,12 @@ function estimateBlitzWinRate(myTeam, enemyTeam, perkTierKey = "mid") {
     "daji", "xiahou_yuan", "du_yu", "chi_you", "da_qiao", "zhuge_liang", "dong_zhuo", "jia_xu", "fu_xi",
   ]);
   const enemyModernCoreCount = enemyTeam.filter((h) => HIGH_THREAT_MODERN_IDS.has(h.id)).length;
-  // Do NOT award free old-frontliner bonus if enemy has Sima Yi or Double Anti-Pierce (verified vs อนุทิน 24s & 做条闲鱼 23s!)
-  if (enemyOldFront.length >= 2 && myOldFront.length === 0 && !hasSimaYi && !hasDoubleAntiPierce) {
+  // Do NOT award free old-frontliner bonus if enemy has Sima Yi, Double Anti-Pierce, or Zhou Yu + Dong Zhuo / Sun Wu!
+  const hasLethalZhouYuLink = hasZhouYu && (hasDongZhuo || hasSunWu);
+  if (enemyOldFront.length >= 2 && myOldFront.length === 0 && !hasSimaYi && !hasDoubleAntiPierce && !hasLethalZhouYuLink) {
     pct += 10;
     reasons.push(`✅ 敵方早期皇帝前排（${enemyOldFront.map((h) => h.name).join("、")}）好突破`);
-  } else if (enemyOldFront.length === 1 && myOldFront.length === 0 && enemyModernCoreCount < 3 && !hasSimaYi && !hasDoubleAntiPierce) {
+  } else if (enemyOldFront.length === 1 && myOldFront.length === 0 && enemyModernCoreCount < 3 && !hasSimaYi && !hasDoubleAntiPierce && !hasLethalZhouYuLink) {
     pct += 4;
   }
   if (myOldFront.length > enemyOldFront.length && enemyTeam.length >= 4) {
@@ -3449,9 +3454,9 @@ const ACCOUNT_CHEATSHEETS = {
         desc: "同時在場直接吃死我方穿透核心，就算對方僅 56 特典也非常難打；單一隻劉備或單西施都不怕，兩隻同時出現直接跳！",
       },
       {
-        title: "「周瑜 ＋ 董卓」配高速爆發／控場",
-        hero_ids: ["zhou_yu", "dong_zhuo"],
-        desc: "董卓異變廢除孫權逆流＋周瑜深淵扒減傷鎖死。（例外：若對面是無連擊純防符坦隊，改上諸葛亮可解！）",
+        title: "「周瑜 ＋ 董卓 / 孫武」無敵控場點火鏈",
+        hero_ids: ["zhou_yu", "dong_zhuo", "sun_wu"],
+        desc: "董卓異變廢除孫權逆流；孫武 0 秒回氣＋狂奔淨化會無限觸發周瑜技 3 全隊無敵＋28 萬高奶（實戰全紅周瑜＋孫武極難纏；純坦無連擊周瑜董卓隊則可改上諸葛亮破解）。",
       },
     ],
     swaps: [

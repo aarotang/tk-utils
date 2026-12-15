@@ -90,10 +90,16 @@ def get_authenticated_service(client_secret_arg: str | None = None):
         creds = Credentials.from_authorized_user_file(str(DEFAULT_TOKEN_PATH), SCOPES)
 
     if not creds or not creds.valid:
+        refreshed = False
         if creds and creds.expired and creds.refresh_token:
             print("🔄 正在自動更新 YouTube OAuth Token...")
-            creds.refresh(Request())
-        else:
+            try:
+                creds.refresh(Request())
+                refreshed = True
+            except Exception as exc:
+                print(f"⚠️ 舊 Token 已過期或失效（{exc}），改啟動瀏覽器重新授權...")
+                creds = None
+        if not refreshed:
             if not DEFAULT_SECRET_PATH.exists():
                 sys.exit(
                     f"❌ 尚未設定 OAuth 憑證！\n"
