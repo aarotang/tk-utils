@@ -2489,6 +2489,7 @@ html[data-theme="light"] .el-pill-phys    { background: #f1f5f9; border-color: #
 }
 
 .guide-tone-gold { border-left: 3px solid var(--gold); }
+.guide-tone-amber { border-left: 3px solid #f59e0b; }
 .guide-tone-blue { border-left: 3px solid #60a5fa; }
 .guide-tone-green { border-left: 3px solid #34d399; }
 .guide-tone-red { border-left: 3px solid #f87171; }

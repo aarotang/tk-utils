@@ -3564,6 +3564,11 @@ const ACCOUNT_CHEATSHEETS = {
         desc: "僅打「低爆發純坦磨血控制隊」（雙舊前排、無連擊 100%、無蚩尤、無高吸血）時用不可淨化寂靜反鎖；務必把李牧的開場無敵玄武移給上場武將！",
       },
       {
+        title: "🎯 遇紫星／紅紫混「司馬懿」牛棚反制（被迫要打時！）",
+        hero_ids: ["zhuge_liang", "huang_zhong", "chi_you"],
+        desc: "遇到「多紅+1／全紅+2」高特典司馬懿能閃就閃；但若只是紫星／紅紫混或三家被迫開打，直接【下孫權（紫+1）】三選一：① 上諸葛亮（紅+1）：不可淨化寂靜鎖死司馬懿＋完全零回氣不怕被妄想反抽；② 上黃忠（紅+1）：S4 給的是「獲得元氣增加 50%」倍率（不會被妄想反轉！）＋S1 降回氣 90% 反鎖快攻；③ 上蚩尤（紫+5 殘血無敵朱雀）：猛將基礎幸運 +6 比孫權高 +2，助張飛搶 0 秒金剛不壞直接廢掉司馬懿開場妄想！",
+      },
+      {
         title: "🚫 死都不能下李牧（下李牧 0 勝 3 敗）",
         hero_ids: ["li_mu", "chi_you", "qin_shi_huang"],
         desc: "對面有蚩尤（6 秒全隊無敵）、秦始皇（全隊吸血＋無敵）或楊貴妃／劉備／姜維高補血時，絕對不能下李牧，否則會失去詛咒扒無敵與不朽反治療。",
@@ -3973,10 +3978,66 @@ function renderGuides() {
 
       <div class="card">
         <div class="section-head">
+          <h2>💎 紅符畢業 ＋ 紫符高 CP 平替（分模式裝配總表）</h2>
+          <span class="hint">PvP 豪傑 · 迷宮競速 · 亂鬥雙隊一看就抄</span>
+        </div>
+        <ul class="guide-bullet-list" style="margin-bottom:14px;">
+          ${(r.saving_rules || []).map((s) => `<li>${escapeHtml(s)}</li>`).join("")}
+        </ul>
+        ${(r.mode_builds || [])
+          .map((mb) => {
+            const mbRows = (mb.rows || [])
+              .filter((row) => !q || `${mb.mode} ${row.role} ${row.red} ${row.purple} ${row.note}`.toLowerCase().includes(q))
+              .map(
+                (row) => `
+                <tr>
+                  <td><strong>${escapeHtml(row.role)}</strong></td>
+                  <td>${escapeHtml(row.red)}</td>
+                  <td>${escapeHtml(row.purple)}</td>
+                  <td class="hint">${escapeHtml(row.note)}</td>
+                </tr>
+              `
+              )
+              .join("");
+            if (!mbRows) return "";
+            return `
+              <h3 style="margin:14px 0 8px;font-size:1rem;">${escapeHtml(mb.mode)}</h3>
+              <div class="guide-table-wrap" style="margin-bottom:12px;">
+                <table class="guide-table">
+                  <thead>
+                    <tr><th>定位與代表武將</th><th>🔴 紅符畢業推薦</th><th>🟣 紫符高 CP 平替</th><th>實戰原因</th></tr>
+                  </thead>
+                  <tbody>${mbRows}</tbody>
+                </table>
+              </div>
+            `;
+          })
+          .join("")}
+      </div>
+
+      <div class="card">
+        <div class="section-head">
           <h2>🍀 幸運屬性官方完整公式（決定 PvP 0 秒開場技先手順序）</h2>
           <span class="hint">來源：2025/11/17 官方公告</span>
         </div>
         <div class="luck-formula-grid">${luckHtml}</div>
+        ${
+          (r.luck_qa || []).length
+            ? `<div class="guide-cards-2col" style="margin-top:14px;">
+                ${r.luck_qa
+                  .filter((qa) => !q || `${qa.q} ${qa.a}`.toLowerCase().includes(q))
+                  .map(
+                    (qa) => `
+                  <div class="guide-subcard">
+                    <div class="guide-subcard__title">🎲 ${escapeHtml(qa.q)}</div>
+                    <p class="guide-subcard__desc">${escapeHtml(qa.a)}</p>
+                  </div>
+                `
+                  )
+                  .join("")}
+              </div>`
+            : ""
+        }
       </div>
     `;
 
@@ -3986,6 +4047,71 @@ function renderGuides() {
         renderGuides();
       });
     });
+    return;
+  }
+
+  if (tab === "limit_break" && state.guides.limit_break) {
+    const lb = state.guides.limit_break;
+    const sq = lb.sun_quan_case || {};
+    const routesHtml = (sq.routes || [])
+      .filter((rt) => !q || `${rt.name} ${rt.nodes} ${rt.verdict}`.toLowerCase().includes(q))
+      .map(
+        (rt) => `
+        <div class="guide-subcard guide-tone-${rt.tone || "blue"}">
+          <div class="guide-subcard__title">${escapeHtml(rt.name)}</div>
+          <p class="guide-subcard__desc" style="margin:6px 0;"><strong>各階核心詞條：</strong>${escapeHtml(rt.nodes)}</p>
+          <p class="hint"><strong>實戰點評：</strong>${escapeHtml(rt.verdict)}</p>
+        </div>
+      `
+      )
+      .join("");
+    const roleRowsHtml = (lb.role_rules || [])
+      .filter((rr) => !q || `${rr.role} ${rr.pick} ${rr.why}`.toLowerCase().includes(q))
+      .map(
+        (rr) => `
+        <tr>
+          <td><strong>${escapeHtml(rr.role)}</strong></td>
+          <td>${escapeHtml(rr.pick)}</td>
+          <td class="hint">${escapeHtml(rr.why)}</td>
+        </tr>
+      `
+      )
+      .join("");
+
+    container.innerHTML = `
+      <div class="card lab-banner-card">
+        <div class="section-head">
+          <h2>⬆️ 突破極限（+1～+5）特化路線點法指南</h2>
+          <span class="hint">隨時可切換路線且保留已學進度</span>
+        </div>
+        <div class="lab-headline">🌟 ${escapeHtml(lb.headline)}</div>
+        <ul class="guide-bullet-list" style="margin-top:10px;">
+          ${(lb.principles || []).map((p) => `<li>${escapeHtml(p)}</li>`).join("")}
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <h2>${escapeHtml(sq.title || "👑 實錄範例：孫權突破極限")}</h2>
+          <div class="guide-chips-row" style="margin:0;">${renderGuideHeroChips(sq.hero_ids || ["sun_quan"])}</div>
+        </div>
+        <div class="guide-cards-2col">${routesHtml || `<div class="hint">無符合結果</div>`}</div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <h2>🧭 各定位武將突破極限選路速查表</h2>
+        </div>
+        <div class="guide-table-wrap">
+          <table class="guide-table">
+            <thead>
+              <tr><th>定位與代表武將</th><th>優先特化方向</th><th>實戰原因</th></tr>
+            </thead>
+            <tbody>${roleRowsHtml || `<tr><td colspan="3" class="hint">無符合結果</td></tr>`}</tbody>
+          </table>
+        </div>
+      </div>
+    `;
     return;
   }
 
@@ -4003,6 +4129,31 @@ function renderGuides() {
       `
       )
       .join("");
+    const abHtml = (lab.ab_tests || [])
+      .filter((t) => !q || `${t.time} ${t.ratio} ${t.team} ${t.verdict}`.toLowerCase().includes(q))
+      .map(
+        (t) => `
+        <div class="guide-subcard">
+          <div class="guide-subcard__title">${escapeHtml(t.time)}</div>
+          <div class="guide-subcard__sub">${escapeHtml(t.ratio)}</div>
+          <div class="guide-chips-row">${renderGuideHeroChips(t.hero_ids)}</div>
+          <p class="guide-subcard__desc" style="margin-top:6px;">${escapeHtml(t.verdict)}</p>
+        </div>
+      `
+      )
+      .join("");
+    const faqHtml = (lab.faq || [])
+      .filter((f) => !q || `${f.q} ${f.a}`.toLowerCase().includes(q))
+      .map(
+        (f) => `
+        <div class="guide-subcard">
+          <div class="guide-subcard__title">${escapeHtml(f.q)}</div>
+          <div class="guide-chips-row">${renderGuideHeroChips(f.hero_ids)}</div>
+          <p class="guide-subcard__desc" style="margin-top:6px;white-space:pre-line;">${escapeHtml(f.a)}</p>
+        </div>
+      `
+      )
+      .join("");
 
     container.innerHTML = `
       <div class="card lab-banner-card">
@@ -4013,6 +4164,29 @@ function renderGuides() {
         <div class="lab-headline">⚡ ${escapeHtml(lab.headline)}</div>
         <ul class="guide-bullet-list" style="margin-top:10px;">${rulesHtml}</ul>
       </div>
+
+      ${
+        abHtml
+          ? `<div class="card">
+              <div class="section-head">
+                <h2>⏱️ 實測 A/B 秒數對照紀錄（3:50 vs 4:01 vs 5:47）</h2>
+                <span class="hint">黃金比例：2～3 輔配 3～4 輸出，攻速上限僅疊 2 層！</span>
+              </div>
+              <div class="guide-cards-2col">${abHtml}</div>
+            </div>`
+          : ""
+      }
+
+      ${
+        faqHtml
+          ? `<div class="card">
+              <div class="section-head">
+                <h2>❓ 迷宮熱門選角 Q&A（雪夢魘 vs 原版孫魯班 · 劉協 · 養由基）</h2>
+              </div>
+              <div class="guide-cards-2col">${faqHtml}</div>
+            </div>`
+          : ""
+      }
 
       <div class="card">
         <div class="section-head">
@@ -4067,6 +4241,33 @@ function renderGuides() {
 
   if (tab === "legacy_meta" && state.guides.legacy_meta) {
     const lm = state.guides.legacy_meta;
+    const dualHtml = (lm.brawl_dual_teams || [])
+      .filter((t) => !q || `${t.title} ${t.desc}`.toLowerCase().includes(q))
+      .map(
+        (t) => `
+        <div class="guide-subcard guide-tone-${t.tone || "blue"}">
+          <div class="guide-subcard__title">${escapeHtml(t.title)}</div>
+          <div class="guide-chips-row">${renderGuideHeroChips(t.hero_ids)}</div>
+          <p class="guide-subcard__desc" style="margin-top:6px;">${escapeHtml(t.desc)}</p>
+        </div>
+      `
+      )
+      .join("");
+    const top10Rows = (lm.s36_top10 || [])
+      .filter((r) => !q || `${r.rank} ${r.player} ${r.team} ${r.note}`.toLowerCase().includes(q))
+      .map(
+        (r) => `
+        <tr>
+          <td><strong>${escapeHtml(r.rank)}</strong><div class="hint">${escapeHtml(r.player)}</div></td>
+          <td>
+            <div style="margin-bottom:4px;">${escapeHtml(r.team)}</div>
+            <div class="guide-chips-row" style="margin:0;">${renderGuideHeroChips(r.hero_ids)}</div>
+          </td>
+          <td class="hint">${escapeHtml(r.note)}</td>
+        </tr>
+      `
+      )
+      .join("");
     const groupsHtml = lm.groups
       .map((grp) => {
         const itemsHtml = grp.items
@@ -4102,6 +4303,38 @@ function renderGuides() {
         </div>
         <div class="lab-headline">⚔️ ${escapeHtml(lm.headline)}</div>
       </div>
+
+      ${
+        dualHtml
+          ? `<div class="card">
+              <div class="section-head">
+                <h2>🐉 龍之旗專屬：亂鬥「防禦隊＋攻擊隊」雙隊定案</h2>
+                <span class="hint">進攻隊務必全員紫+5＋18 顆 +15 紫符＋6 靈獸！</span>
+              </div>
+              <div class="guide-cards-2col">${dualHtml}</div>
+            </div>`
+          : ""
+      }
+
+      ${
+        top10Rows
+          ? `<div class="card">
+              <div class="section-head">
+                <h2>🏆 亂鬥第 36 季「全服 #1～#10」防守陣容完整解密</h2>
+                <span class="hint">樂毅 (6/10) · 秦始皇 (5/10) · 李斯 & 龐煖 (各 4/10)</span>
+              </div>
+              <div class="guide-table-wrap">
+                <table class="guide-table">
+                  <thead>
+                    <tr><th>名次 / 玩家</th><th>防守 6 人陣容（可點擊查技能）</th><th>流派亮點與羈絆</th></tr>
+                  </thead>
+                  <tbody>${top10Rows}</tbody>
+                </table>
+              </div>
+            </div>`
+          : ""
+      }
+
       ${groupsHtml || `<div class="card hint">沒有符合「${escapeHtml(q)}」的傳承攻略項目。</div>`}
     `;
     return;
