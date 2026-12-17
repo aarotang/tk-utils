@@ -2725,6 +2725,8 @@ function estimateBlitzWinRate(myTeam, enemyTeam, perkTierKey = "mid") {
   const hasCleo = enemyHas("cleopatra");
   const hasXiShi = enemyHas("xi_shi");
   const hasLiuBei = enemyHas("liu_bei");
+  const hasWangZhaojun = enemyHas("wang_zhaojun");
+  const hasFuXi = enemyHas("fu_xi");
   const hasChiYou = enemyHas("chi_you");
   const hasJiangWei = enemyHas("jiang_wei");
   const hasXHY = enemyHas("xiahou_yuan");
@@ -2786,9 +2788,18 @@ function estimateBlitzWinRate(myTeam, enemyTeam, perkTierKey = "mid") {
     }
   }
 
-  if (hasXiShi && hasLiuBei) {
-    pct -= 22;
-    reasons.unshift("🚨 敵方劉備＋西施雙 100% 抗穿透：直接廢掉我方李牧/孫權穿透輸出！");
+  const enemyAntiPierceNames = [
+    hasLiuBei ? "劉備" : null,
+    hasXiShi ? "西施" : null,
+    hasWangZhaojun ? "王昭君" : null,
+  ].filter(Boolean);
+  const hasDoubleAntiPierce = enemyAntiPierceNames.length >= 2;
+
+  if (hasDoubleAntiPierce) {
+    pct -= hasFuXi ? 25 : 22;
+    reasons.unshift(
+      `🚨 敵方「${enemyAntiPierceNames.join("＋")}」雙 100% 抗穿透${hasFuXi ? "＋伏羲核爆" : ""}：實戰 0 勝 4 敗，直接廢掉李牧穿透輸出！`
+    );
   } else if (hasXiShi && hasZhouYu) {
     pct -= 14;
     reasons.push("🚨 西施＋周瑜永動機");
@@ -2832,7 +2843,6 @@ function estimateBlitzWinRate(myTeam, enemyTeam, perkTierKey = "mid") {
   }
 
   // Huge real-battle insight: NO Curse/Abyss/Mutation/Drought/Delusion AND NO Double Anti-Pierce = favorable opening!
-  const hasDoubleAntiPierce = hasXiShi && hasLiuBei;
   if (!hasZhouYu && !hasHanXin && !hasDaji && !hasDongZhuo && !hasCleo && !hasSimaYi && !hasDoubleAntiPierce && enemyTeam.length >= 2) {
     if (myHasLiMu && myOldFront.length === 0) {
       pct += 12;
@@ -3539,7 +3549,7 @@ function renderVersusReport() {
 
 const ACCOUNT_CHEATSHEETS = {
   long_zhi_qi: {
-    subtitle: "主力：孫堅＋張飛＋李牧＋杜預＋孫權＋王昭君（21 場實戰整理）",
+    subtitle: "主力：孫堅＋張飛(6)＋李牧(4)＋杜預＋孫權(天權)＋王昭君（25 場實戰整理）",
     fears: [
       {
         title: "高練「司馬懿」（實戰 0 勝 3 敗）",
@@ -3547,9 +3557,9 @@ const ACCOUNT_CHEATSHEETS = {
         desc: "不可淨化妄想直接反轉孫權＋孫堅＋王昭君三回氣引擎；就算敵方前排是關羽／項羽／呂布等舊將一樣死剋，看到高星司馬懿直接跳。",
       },
       {
-        title: "「劉備 ＋ 西施」雙 100% 抗穿透（實戰 0 勝 2 敗）",
-        hero_ids: ["liu_bei", "xi_shi"],
-        desc: "同時在場直接吃死我方穿透核心，就算對方僅 56 特典也非常難打；單一隻劉備或單西施都不怕，兩隻同時出現直接跳！",
+        title: "「劉備 ＋ 西施 / 王昭君」雙 100% 抗穿透（實戰 0 勝 4 敗）",
+        hero_ids: ["liu_bei", "xi_shi", "wang_zhaojun", "fu_xi"],
+        desc: "只要敵方同時湊齊兩隻 100% 抗穿透（劉備＋西施 或 劉備＋王昭君），就能把李牧穿透直接鎖死（實戰配伏羲轟 68~82 萬、我方李牧僅打 26～3.3 萬；且勿下孫權換諸葛亮，會更快蒸發），看到雙抗穿直接跳！單一隻劉備反而不怕（已 21s 5-0 爆殺 175 特典單劉備隊）。",
       },
       {
         title: "「周瑜 ＋ 董卓 / 孫武」無敵控場點火鏈",
