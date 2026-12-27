@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-15",
+  "updated_at": "2026-12-27",
   "effects": [
     {
       "id": "endurance",
@@ -482,7 +482,7 @@
       "name": "粉碎鎧甲",
       "type": "debuff",
       "dispellability": "可解除",
-      "description": "2026/02 改版強化：大幅降低目標防禦力、更容易受到暴擊、受擊無法獲得怒氣，並新增「移除防護膜與守護」。亦為姜維技2觸發條件。",
+      "description": "鎧甲破壞時，武將的防禦力減少50%。",
       "tags": [
         "破盾",
         "破防",
@@ -496,7 +496,7 @@
         "張良(星星之歌反制)",
         "金剛不壞"
       ],
-      "source_folder": "2026-02-20-Emperor-Rarity-Cao-Cao"
+      "source_folder": "2026-12-20-rework"
     },
     {
       "id": "weakness",

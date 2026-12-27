@@ -5,6 +5,10 @@ A collection of automation tools and game update archives for **Kingdom Story（
 ## 🎮 Latest Kingdom Story Updates
 
 <!-- LATEST_UPDATES:START -->
+- **2026-12-20** · ⚖️ `平衡調整` · **[皇帝武將與平衡調整公告：秦始皇、文醜、明君東川王、東川王、文鴦重做](announcements/2026-12-20-rework/README.md)**
+  - 秦始皇、文醜、明君東川王、東川王、文鴦等5名皇帝的推薦書級武將技能全面更新，擴大戰場活躍空間。
+  - 修正粉碎鎧甲防禦力減少效果未能套用的問題，並將粉碎鎧甲觸發時防禦力減少效果調整為 50%。
+  - 修正異變、石像化、懸掛、仇恨、逆流等多項技能與系統顯示異常，提升遊戲體驗。
 - **2026-12-01** · 👑 `新武將` · **[皇帝的推薦書級 孫權（吳 炎 主公）](announcements/2026-12-01-SunQuan/README.md)**
   - 全新吳國炎屬民主公「孫權」重磅登場，具備強大防禦、元氣恢復及異常狀態反射能力。
   - 推出全新核心技能效果：忍耐、逆流與聖炎，大幅強化戰場生存與反擊機制。
@@ -21,12 +25,8 @@ A collection of automation tools and game update archives for **Kingdom Story（
   - 神話闇策士妲己技能強化，增加混沌、詛咒與穿透傷害機制，大幅提升控場與輸出。
   - 神話物理勇將伏羲重做，技能加入元氣耗盡、粉碎武器與遲緩效果，增強戰場壓制力。
   - 楚漢爭霸闇策士張良調整，優化流星雨與星星之歌效果，增加粉碎鎧甲與無敵觸發機制。
-- **2026-09-11** · 👑 `新武將` · **[皇帝的推薦者級 孫堅（吳 炎 猛將）](announcements/2026-09-11-SunJian/README.md)**
-  - 全新皇帝武將「孫堅（吳 炎 猛將）」強勢加入戰場，具備強大的火穿透傷害與控場能力。
-  - 新增專屬技能效果「昏厥」與「鐵塊」，大幅提升生存與戰鬥壓制力。
-  - 推出全新名將傳「江東大虎」、專屬符文、銅像、頭像以及期間限量組合包與造型。
 
-📋 [查看全部歷史公告（共 17 篇）](announcements/README.md)
+📋 [查看全部歷史公告（共 18 篇）](announcements/README.md)
 <!-- LATEST_UPDATES:END -->
 
 ## 🚀 Features

@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-15",
+  "updated_at": "2026-12-27",
   "presets": [
     {
       "id": "shiguang-0priv-vs-162",
@@ -2019,46 +2019,45 @@
       "pvp_tier": "T1",
       "luck_base": 4,
       "provides": [
-        "連擊100%(不可無效化)",
         "狂暴化",
-        "解除武裝",
         "詛咒",
-        "元氣耗盡 / 降元氣"
+        "粉碎鎧甲",
+        "解除武裝"
       ],
       "triggers_on": [],
       "capabilities": {
         "opener": true,
-        "cc_immunity": false,
+        "cc_immunity": true,
         "energy_engine": false,
-        "energy_denial": true,
+        "energy_denial": false,
         "combo_engine": true,
         "anti_revive": false,
-        "anti_evasion": false,
-        "anti_shield": false,
+        "anti_evasion": true,
+        "anti_shield": true,
         "anti_pierce": false,
         "pierce_dps": true,
         "sustain": false
       },
-      "pvp_notes": "2026/04 漢朝物理弓手強化：開場給全隊「連擊100%(不可無效化)＋暴擊率100%＋暴擊力100%」，技1全體降元氣50%＋擊倒＋自身狂暴化與迴避100%，技3每5次普攻單體穿透＋解除武裝。",
-      "source_folder": "2026-04-21-YuJi-WenYang",
+      "pvp_notes": "專精於後排穿透傷害、元氣削減、擊倒與詛咒控制的強力弓手。",
+      "source_folder": "2026-12-20-rework",
       "skills": [
         {
           "slot": 1,
           "name": "絕對粉碎",
           "trigger": "主動技能",
-          "description": "全體物理傷害，元氣降低50%、1.5~3秒擊倒；自身 2.5~5秒狂暴化、迴避100%。"
+          "description": "給予敵方全體物理傷害。元氣50%減少，1.5~3秒之內擊倒。給我軍全體2.5~5秒之內狂暴化。"
         },
         {
           "slot": 2,
           "name": "特殊灼燒彈",
-          "trigger": "條件/主動",
-          "description": "後排起最多4名物理傷害，1.5~3秒詛咒。"
+          "trigger": "主動技能",
+          "description": "從敵方後排開始給最多4名敵人物理穿透傷害。1.5~3秒之內詛咒，1.5~3秒之內粉碎鎧甲。"
         },
         {
           "slot": 3,
-          "name": "鼯鼠行動",
-          "trigger": "每進行5次基本攻擊",
-          "description": "血最少1名物理穿透傷害，吸收50%、0.6~3秒擊倒、0.6~3秒解除武裝。"
+          "name": "鼴鼠行動",
+          "trigger": "每5次基本攻擊時發動",
+          "description": "給體力最低的1名敵人物理穿透傷害。吸收50%，0.6~3秒之內標記，0.6~3秒之內解除武裝。"
         },
         {
           "slot": 4,
@@ -2454,47 +2453,44 @@
       "pvp_tier": "T2",
       "luck_base": 6,
       "provides": [
+        "詛咒",
         "傷害反射",
-        "反彈近戰傷害",
-        "霸氣",
-        "元氣耗盡 / 降元氣",
-        "擊倒",
-        "無效化"
+        "霸氣"
       ],
       "triggers_on": [],
       "capabilities": {
         "opener": true,
         "cc_immunity": false,
         "energy_engine": false,
-        "energy_denial": true,
+        "energy_denial": false,
         "combo_engine": false,
         "anti_revive": false,
         "anti_evasion": false,
         "anti_shield": false,
         "anti_pierce": false,
         "pierce_dps": false,
-        "sustain": true
+        "sustain": false
       },
-      "pvp_notes": "傳承武將（紅星以上東川王使用傳承丹）：開場技 3 給我軍 1、2 排傷害反射 60%＋不可無效化「霸氣」；被動全體降元氣 30%＋我軍第 1 排「反彈近戰傷害 100%（不可無效化且疾風無法閃避）」；大招全體 10 段木傷＋100% 吸血＋擊倒＋無效化；受傷達 20% 體力自回元氣。",
-      "source_folder": "2025-06-warrior-class-rework",
+      "pvp_notes": "兼具傷害反射與麻痺控場能力的前排防守猛將。",
+      "source_folder": "2026-12-20-rework",
       "skills": [
         {
           "slot": 1,
           "name": "高登神的懲罰",
           "trigger": "主動技能",
-          "description": "敵軍全體木傷害10次、吸收100%傷害量（吸血）、1.25秒擊倒、無效化。"
+          "description": "給予敵方全體木傷害。吸收100%傷害量，0.6~3秒之內麻痺，0.6~3秒之內詛咒。"
         },
         {
           "slot": 2,
           "name": "明君的號令",
-          "trigger": "被動技能",
-          "description": "敵軍全體木傷害2次、元氣減少30%；我軍第1排2.46秒反彈近戰傷害100%（不可無效化且疾風無法閃避）。"
+          "trigger": "主動技能",
+          "description": "給予敵方全體木傷害。吸收30%。給我軍第1, 2排1.2~6秒之內傷害反射 60%。"
         },
         {
           "slot": 3,
           "name": "高登神的保佑",
-          "trigger": "戰鬥開始時",
-          "description": "我軍1、2排2.46秒傷害反射60%、2.46秒霸氣（不可無效化）。"
+          "trigger": "戰鬥開始時發動一次",
+          "description": "給我軍全體0.48~6秒之內傷害反射 60%，0.48~6秒之內霸氣。"
         },
         {
           "slot": 4,
@@ -2822,18 +2818,17 @@
       "role_class": "勇將",
       "pvp_tier": "T2",
       "luck_base": 5,
-      "provides": [],
-      "triggers_on": [
-        "昏厥",
-        "混亂",
-        "恐怖",
-        "失明",
-        "沉默"
+      "provides": [
+        "強擊",
+        "寂靜",
+        "解除武裝",
+        "狂暴化"
       ],
+      "triggers_on": [],
       "capabilities": {
         "opener": true,
-        "cc_immunity": false,
-        "energy_engine": false,
+        "cc_immunity": true,
+        "energy_engine": true,
         "energy_denial": false,
         "combo_engine": false,
         "anti_revive": false,
@@ -2841,28 +2836,28 @@
         "anti_shield": false,
         "anti_pierce": false,
         "pierce_dps": true,
-        "sustain": false
+        "sustain": true
       },
-      "pvp_notes": "遊戲內滿技實錄（魏國雷屬性皇帝勇將，基礎幸運 5）：每波開場自身 7.2 秒迴避 +200%；中控觸發技 2 自回氣 30%＋淨化＋欲望；技 3 每 6 普攻打後排 4 人雷穿透＋6 秒沉默（可觸發杜預技 2）＋降防 50%＋我軍 1~2 排攻 +50%。因缺全隊輔助與核心反制，順位略遜李牧／趙雲。",
-      "source_folder": "in-game-verified-2026-12",
+      "pvp_notes": "擁有強擊、無效化、淨化與後排穿透寂靜/解除武裝能力的雷屬性勇將。",
+      "source_folder": "2026-12-20-rework",
       "skills": [
         {
           "slot": 1,
           "name": "雷之憤怒",
           "trigger": "主動技能",
-          "description": "敵軍全體雷穿透傷害、4.8 秒擊倒、0.12 秒無效化。"
+          "description": "給予敵方全體雷傷害。0.05~0.1秒之內強擊，0.05~0.1秒之內無效化。"
         },
         {
           "slot": 2,
           "name": "天才領域",
-          "trigger": "連鎖技能（昏厥/混亂/恐怖/失明/沉默）",
-          "description": "自身元氣恢復 30%、2.4 秒淨化、6 秒欲望。"
+          "trigger": "主動技能",
+          "description": "給自分1~2秒之內淨化，2.5~5秒之內欲望，元氣恢復 30%。"
         },
         {
           "slot": 3,
           "name": "雷鳴般的氣勢",
-          "trigger": "每進行6次基本攻擊",
-          "description": "敵軍從後方最多 4 名雷穿透傷害 7 次、6 秒沉默（可觸發杜預技 2）、6 秒減少防禦 50%；我軍 1、2 排攻擊力 +50%。"
+          "trigger": "每6次基本攻擊時發動",
+          "description": "從敵方後排開始給最多4名敵人雷穿透傷害。1~5秒之內寂靜，1~5秒之內解除武裝。給我軍第1, 2排1~5秒之內狂暴化。"
         },
         {
           "slot": 4,
@@ -3071,52 +3066,53 @@
       "role_class": "主公",
       "luck_base": 4,
       "pvp_tier": "T1",
-      "source_folder": "in-game-codex-2026-12-08",
+      "source_folder": "2026-12-20-rework",
       "provides": [
-        "欲望",
+        "粉碎鎧甲",
         "無敵",
-        "強韌",
-        "恐慌",
-        "混亂",
-        "無效化"
+        "活力",
+        "詛咒",
+        "狂暴化"
       ],
       "triggers_on": [],
       "capabilities": {
         "opener": true,
         "cc_immunity": true,
         "energy_engine": false,
-        "combo_engine": false,
         "energy_denial": false,
-        "anti_shield": false,
+        "combo_engine": false,
         "anti_revive": false,
         "anti_evasion": false,
-        "anti_pierce": false
+        "anti_shield": true,
+        "anti_pierce": false,
+        "pierce_dps": true,
+        "sustain": true
       },
-      "pvp_notes": "春秋戰國闇主公（圖鑑實錄）：開場全體闇傷＋石化像並賦予我軍全體「欲望（攻/攻速+30%＋免疫多種控場）」；被動技2保4名隊友「無敵＋強韌」；大招全體7段闇穿透＋全隊100%吸血＋混亂＋減防30%，普攻技3同樣全隊100%吸血＋無效化＋「恐慌（免疫淨化）」。續航與免控優秀，唯缺0秒回氣與抗穿透100%。",
+      "pvp_notes": "擁有強大石像化與吸血能力，並提供我軍無敵、活力與狂暴化增益的主公。",
       "skills": [
         {
           "slot": 1,
           "name": "龍之君主",
           "trigger": "主動技能",
-          "description": "敵軍全體闇穿透傷害7次、傷害量100%吸血（我軍全體）、1.5秒混亂、2.5秒減少防禦30%。"
+          "description": "給予敵方全體闇穿透傷害。傷害量的100%吸血 (我軍全體)，1.5~3秒之內石像化，2.5~5秒之內粉碎鎧甲。"
         },
         {
           "slot": 2,
           "name": "焚書坑儒",
-          "trigger": "被動技能",
-          "description": "我軍最多4名2.5秒無敵、2.5秒強韌（免疫昏厥、擊倒、混亂、恐懼、出血、灼傷、中毒、沉默）。"
+          "trigger": "主動技能",
+          "description": "給我軍全體2.5~5秒之內無敵，2.5~5秒之內活力。"
         },
         {
           "slot": 3,
           "name": "低空突襲",
-          "trigger": "每進行6次基本攻擊時",
-          "description": "敵軍最多4名闇傷害2次、傷害量100%吸血（我軍全體）、無效化、0.6秒恐慌（賦予恐懼並免疫淨化）。"
+          "trigger": "每5次基本攻擊時發動",
+          "description": "給最多4名敵人闇傷害。0.6~3秒之內詛咒，0.6~3秒之內石像化。"
         },
         {
           "slot": 4,
           "name": "臣服之視",
-          "trigger": "戰鬥開始時",
-          "description": "敵軍全體闇傷害、0.6秒石化像（防禦大幅下降）；我軍全體1.2秒欲望（攻/攻速+30%並免疫昏厥/擊倒/恐懼/沉默/恐慌/寂靜）。"
+          "trigger": "戰鬥開始時發動一次",
+          "description": "給予敵方全體闇傷害。0.6~3秒之內石像化。給我軍全體1.2~6秒之內狂暴化。"
         }
       ]
     },
@@ -3425,38 +3421,37 @@
       "role_class": "猛將",
       "luck_base": 6,
       "pvp_tier": "T2",
-      "source_folder": "in-game-codex-2026-12-09",
+      "source_folder": "2026-12-20-rework",
       "provides": [
-        "傷害反射",
-        "反彈近戰傷害",
-        "元氣耗盡 / 降元氣",
-        "擊倒"
+        "傷害反射"
       ],
       "triggers_on": [],
       "capabilities": {
         "opener": true,
         "cc_immunity": false,
         "energy_engine": false,
+        "energy_denial": false,
         "combo_engine": false,
-        "energy_denial": true,
-        "anti_shield": false,
         "anti_revive": false,
         "anti_evasion": false,
-        "anti_pierce": false
+        "anti_shield": false,
+        "anti_pierce": false,
+        "pierce_dps": true,
+        "sustain": false
       },
-      "pvp_notes": "未傳承原版異族木猛將（紅星使用傳承丹可進階為「明君東川王」）：開場全體傷害反射 50%＋單體木穿透擊倒；大招全體 100% 吸血＋擊倒＋降攻 50%；被動全體降元氣 30%＋自身反彈近戰 100%。",
+      "pvp_notes": "具備強大傷害反射與攻擊力削減機制的木屬性猛將。",
       "skills": [
         {
           "slot": 1,
           "name": "高登神的憤怒",
           "trigger": "主動技能",
-          "description": "敵軍全體木傷害6次、吸收100%傷害量、1.5秒擊倒、3秒降低攻擊力50%。"
+          "description": "給予敵方全體木傷害。吸收100%傷害量，1.5~3秒之內麻痺，3~6秒之內降低攻擊力 50%。"
         },
         {
           "slot": 2,
           "name": "御真王的喝斥",
-          "trigger": "被動技能",
-          "description": "敵軍全體木傷害、元氣減少30%；自身3秒反彈近戰傷害100%。"
+          "trigger": "主動技能",
+          "description": "給予敵方全體木傷害。元氣30%減少。給自身3~6秒之內傷害反射 100%。"
         },
         {
           "slot": 3,
