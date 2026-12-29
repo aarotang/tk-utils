@@ -2727,6 +2727,9 @@ function estimateBlitzWinRate(myTeam, enemyTeam, perkTierKey = "mid") {
   const hasLiuBei = enemyHas("liu_bei");
   const hasWangZhaojun = enemyHas("wang_zhaojun");
   const hasFuXi = enemyHas("fu_xi");
+  const hasYuJi = enemyHas("yu_ji");
+  const hasQinShiHuang = enemyHas("qin_shi_huang");
+  const hasWenChou = enemyHas("wen_chou");
   const hasChiYou = enemyHas("chi_you");
   const hasJiangWei = enemyHas("jiang_wei");
   const hasXHY = enemyHas("xiahou_yuan");
@@ -2795,14 +2798,31 @@ function estimateBlitzWinRate(myTeam, enemyTeam, perkTierKey = "mid") {
   ].filter(Boolean);
   const hasDoubleAntiPierce = enemyAntiPierceNames.length >= 2;
 
+  if (hasZhouYu && hasQinShiHuang) {
+    pct -= 8;
+    reasons.push("⚠️ 周瑜＋重做秦始皇（秦始皇 S2 全隊活力觸發周瑜無敵鏈，務必留李牧不朽反殺！）");
+  }
+
   if (hasDoubleAntiPierce) {
-    pct -= hasFuXi ? 25 : 22;
+    const antiPierceExtra = (hasFuXi || hasYuJi || hasCleo) ? 5 : 0;
+    pct -= 28 + antiPierceExtra;
     reasons.unshift(
-      `🚨 敵方「${enemyAntiPierceNames.join("＋")}」雙 100% 抗穿透${hasFuXi ? "＋伏羲核爆" : ""}：實戰 0 勝 4 敗，直接廢掉李牧穿透輸出！`
+      `🚨 敵方「${enemyAntiPierceNames.join("＋")}」雙 100% 抗穿透${hasYuJi ? "＋虞姬狂洗大招" : hasFuXi ? "＋伏羲核爆" : hasCleo ? "＋豔后護盾" : ""}：實戰 0 勝 5 敗（哪怕 35 特典無靈獸一樣 6-0 完封），無視星等直接跳！`
     );
   } else if (hasXiShi && hasZhouYu) {
     pct -= 14;
     reasons.push("🚨 西施＋周瑜永動機");
+  }
+
+  if (hasYuJi && (enemyHasCombo || perkTierKey === "high" || perkTierKey === "whale")) {
+    const yjPen = (perkTierKey === "whale" ? 12 : perkTierKey === "high" ? 9 : 6) + (enemyHasCombo ? 4 : 0);
+    pct -= yjPen;
+    reasons.push("🚨 敵有虞姬高頻物理切後排（實戰連 3 場單轟 28～42 萬，未開 3 孔後排極易被秒！）");
+  }
+
+  if (hasWenChou && (perkTierKey === "high" || perkTierKey === "whale")) {
+    pct -= 6;
+    reasons.push("⚠️ 重做文醜（後排 4 人穿透＋詛咒＋50% 粉碎鎧甲＋標記集火）");
   }
 
   if (hasChiYou && !myHasDispeller) {
@@ -2833,8 +2853,8 @@ function estimateBlitzWinRate(myTeam, enemyTeam, perkTierKey = "mid") {
     reasons.push("⚠️ 夏侯淵開場過載斷氣");
   }
 
-  // Real-battle verified: enemy combo engine + multi-nuke burst squad (Chi You / Han Xin / Da Qiao / Jia Xu / Fu Xi)
-  const HIGH_BURST_NUKE_IDS = new Set(["chi_you", "han_xin", "da_qiao", "jia_xu", "fu_xi", "zhou_yu", "zhuge_liang"]);
+  // Real-battle verified: enemy combo engine + multi-nuke burst squad (Chi You / Han Xin / Da Qiao / Jia Xu / Fu Xi / Yu Ji / Wen Chou)
+  const HIGH_BURST_NUKE_IDS = new Set(["chi_you", "han_xin", "da_qiao", "jia_xu", "fu_xi", "zhou_yu", "zhuge_liang", "yu_ji", "wen_chou"]);
   const enemyBurstNukes = enemyTeam.filter((h) => HIGH_BURST_NUKE_IDS.has(h.id));
   if (enemyHasCombo && enemyBurstNukes.length >= 3 && perkTierKey !== "low") {
     const burstPenalty = (perkTierKey === "high" || perkTierKey === "whale" ? 12 : 8) + (myOldFront.length >= 1 ? 4 : 0);
@@ -2859,7 +2879,7 @@ function estimateBlitzWinRate(myTeam, enemyTeam, perkTierKey = "mid") {
   // Old-gen early-Emperor frontliners & overall team quality differential (works dynamically for ANY account!)
   const HIGH_THREAT_MODERN_IDS = new Set([
     "liu_bei", "jiang_wei", "sima_yi", "zhou_yu", "han_xin", "xi_shi", "cleopatra",
-    "daji", "xiahou_yuan", "du_yu", "chi_you", "da_qiao", "zhuge_liang", "dong_zhuo", "jia_xu", "fu_xi",
+    "daji", "xiahou_yuan", "du_yu", "chi_you", "da_qiao", "zhuge_liang", "dong_zhuo", "jia_xu", "fu_xi", "yu_ji", "wen_chou",
   ]);
   const enemyModernCoreCount = enemyTeam.filter((h) => HIGH_THREAT_MODERN_IDS.has(h.id)).length;
   // Do NOT award free old-frontliner bonus if enemy has Sima Yi, Double Anti-Pierce, or Zhou Yu + Dong Zhuo / Sun Wu!
@@ -3549,22 +3569,27 @@ function renderVersusReport() {
 
 const ACCOUNT_CHEATSHEETS = {
   long_zhi_qi: {
-    subtitle: "主力：孫堅＋張飛(6)＋李牧(4)＋杜預＋孫權(天權)＋王昭君（25 場實戰整理）",
+    subtitle: "主力：全 6 紅星 孫堅＋張飛(6)＋李牧(4)＋杜預＋孫權(紅+天權)＋王昭君（30 場實戰總整理）",
     fears: [
+      {
+        title: "「劉備 / 西施 / 王昭君」任意兩隻雙 100% 抗穿透（實戰 0 勝 5 敗 — 無視星等必跳！）",
+        hero_ids: ["liu_bei", "xi_shi", "wang_zhaojun", "fu_xi"],
+        desc: "頭號鐵律！只要對面同時出現「劉備＋西施」、「劉備＋王昭君」或「西施＋王昭君」，哪怕對手只有 35 特典且缺 3 隻靈獸（M43 Lucky），一樣能 33 秒 6-0 完封全 6 紅星！看到任兩隻 100% 抗穿透直接跳過，也不要為此下孫權換諸葛亮！",
+      },
       {
         title: "高練「司馬懿」（實戰 0 勝 3 敗）",
         hero_ids: ["sima_yi"],
-        desc: "不可淨化妄想直接反轉孫權＋孫堅＋王昭君三回氣引擎；就算敵方前排是關羽／項羽／呂布等舊將一樣死剋，看到高星司馬懿直接跳。",
+        desc: "不可淨化妄想直接反轉孫權＋孫堅＋王昭君三回氣引擎；就算敵方前排是關羽／項羽／呂布等舊將一樣死剋，看到多紅／全紅司馬懿直接跳。",
       },
       {
-        title: "「劉備 ＋ 西施 / 王昭君」雙 100% 抗穿透（實戰 0 勝 4 敗）",
-        hero_ids: ["liu_bei", "xi_shi", "wang_zhaojun", "fu_xi"],
-        desc: "只要敵方同時湊齊兩隻 100% 抗穿透（劉備＋西施 或 劉備＋王昭君），就能把李牧穿透直接鎖死（實戰配伏羲轟 68~82 萬、我方李牧僅打 26～3.3 萬；且勿下孫權換諸葛亮，會更快蒸發），看到雙抗穿直接跳！單一隻劉備反而不怕（已 21s 5-0 爆殺 175 特典單劉備隊）。",
+        title: "高連擊／滿貫高特典「虞姬」切後排隊（實戰連 3 場轟 28～42 萬！）",
+        hero_ids: ["yu_ji", "meng_huo", "diao_chan", "jia_xu"],
+        desc: "高頻物理切後排（配孟獲連擊狂開 18 招，或配 157～180 滿貫特典＋賈詡恐慌／貂蟬破裂）極易 6～15 秒打穿尚未開 3 孔的杜預＆王昭君！遇到 150～180 滿貫紅星＋虞姬建議避戰，優先開滿後排第 3 格防體孔反制。",
       },
       {
-        title: "「周瑜 ＋ 董卓 / 孫武」無敵控場點火鏈",
-        hero_ids: ["zhou_yu", "dong_zhuo", "sun_wu"],
-        desc: "董卓異變廢除孫權逆流；孫武 0 秒回氣＋狂奔淨化會無限觸發周瑜技 3 全隊無敵＋28 萬高奶（實戰全紅周瑜＋孫武極難纏；純坦無連擊周瑜董卓隊則可改上諸葛亮破解）。",
+        title: "「周瑜 ＋ 董卓 / 孫武 / 重做秦始皇」無敵控場點火鏈",
+        hero_ids: ["zhou_yu", "dong_zhuo", "sun_wu", "qin_shi_huang"],
+        desc: "董卓異變廢除孫權逆流；孫武與 12/20 重做秦始皇（S2 全隊活力＋無敵）都會狂觸發周瑜技 3 全隊無敵與高奶（全紅高特典時小心；但若敵方是全紫+5 則照樣可 21s 6-0 血洗）。",
       },
     ],
     swaps: [
@@ -3576,19 +3601,19 @@ const ACCOUNT_CHEATSHEETS = {
       {
         title: "🎯 遇紫星／紅紫混「司馬懿」牛棚反制（被迫要打時！）",
         hero_ids: ["zhuge_liang", "huang_zhong", "chi_you"],
-        desc: "遇到「多紅+1／全紅+2」高特典司馬懿能閃就閃；但若只是紫星／紅紫混或三家被迫開打，直接【下孫權（紫+1）】三選一：① 上諸葛亮（紅+1）：不可淨化寂靜鎖死司馬懿＋完全零回氣不怕被妄想反抽；② 上黃忠（紅+1）：S4 給的是「獲得元氣增加 50%」倍率（不會被妄想反轉！）＋S1 降回氣 90% 反鎖快攻；③ 上蚩尤（紫+5 殘血無敵朱雀）：猛將基礎幸運 +6 比孫權高 +2，助張飛搶 0 秒金剛不壞直接廢掉司馬懿開場妄想！",
+        desc: "遇到「多紅+1／全紅+2」高特典司馬懿能閃就閃；但若只是紫星／紅紫混或三家被迫開打，直接【下孫權】三選一：① 上諸葛亮（紅+1）：不可淨化寂靜鎖死司馬懿＋完全零回氣不怕被妄想反抽；② 上黃忠（紅+1）：S4 給的是「獲得元氣增加 50%」倍率（不會被妄想反轉！）＋S1 降回氣 90% 反鎖快攻；③ 上蚩尤（紫+5 殘血無敵朱雀）：猛將基礎幸運 +6 助張飛搶 0 秒金剛不壞直接廢掉司馬懿開場妄想！",
       },
       {
         title: "🚫 死都不能下李牧（下李牧 0 勝 3 敗）",
         hero_ids: ["li_mu", "chi_you", "qin_shi_huang"],
-        desc: "對面有蚩尤（6 秒全隊無敵）、秦始皇（全隊吸血＋無敵）或楊貴妃／劉備／姜維高補血時，絕對不能下李牧，否則會失去詛咒扒無敵與不朽反治療。",
+        desc: "對面有蚩尤（6 秒全隊無敵）、重做秦始皇（全隊 100% 吸血＋5 秒全隊無敵活力）或楊貴妃／劉備／姜維高補血時，絕對不能下李牧，否則會失去詛咒扒無敵與不朽反治療。",
       },
     ],
     safe: [
       {
-        title: "0 抗穿透大老照樣 4～16 秒 6-0 切光！",
-        hero_ids: ["li_mu", "zhang_fei", "sun_jian"],
-        desc: "無司馬懿、無劉備＋西施雙齊、無周瑜＋董卓＝主場好球！張飛與李牧升紅星後，對面無 100% 抗穿透哪怕 128～156 特典也已驗證可 4～16 秒 6-0 完封。",
+        title: "🏆 全紫+5（哪怕 163 特典！）＆ 單抗穿／0 抗穿大課長（高達 175 特典！）＝放心開打！",
+        hero_ids: ["li_mu", "zhang_fei", "sun_quan"],
+        desc: "全 6 紅星（天權紅孫權＋張飛 6＋李牧 4）實戰已驗證：① 全紫+5（M41 iPhone 163 特典周瑜孫武單劉備）21 秒 6-0 無損血洗；② 無司馬懿、無雙抗穿、無董卓的高特典紅星大老（M34 175 特典四紅+2、M37 160 特典、M39 129 特典）全部 9～27 秒 5-0/6-0 完封！",
       },
     ],
   },

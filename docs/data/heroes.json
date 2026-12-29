@@ -2016,20 +2016,23 @@
       "faction": "漢朝",
       "element": "物理",
       "role_class": "弓手",
-      "pvp_tier": "T1",
+      "pvp_tier": "T0.5",
       "luck_base": 4,
       "provides": [
         "狂暴化",
         "詛咒",
         "粉碎鎧甲",
-        "解除武裝"
+        "解除武裝",
+        "連擊100%(不可無效化)",
+        "元氣耗盡 / 降元氣",
+        "標記"
       ],
       "triggers_on": [],
       "capabilities": {
         "opener": true,
         "cc_immunity": true,
         "energy_engine": false,
-        "energy_denial": false,
+        "energy_denial": true,
         "combo_engine": true,
         "anti_revive": false,
         "anti_evasion": true,
@@ -2038,7 +2041,7 @@
         "pierce_dps": true,
         "sustain": false
       },
-      "pvp_notes": "專精於後排穿透傷害、元氣削減、擊倒與詛咒控制的強力弓手。",
+      "pvp_notes": "🔥 2026/12/20 重做最大贏家！保留 S4 開場全隊「連擊 100%(不可無效化)＋暴擊率/力 100%」，S1 升級為全隊狂暴化＋全敵降元氣 50%＋擊倒，S2 切後排 4 人物理穿透＋詛咒＋真減防 50% 粉碎鎧甲，S3 每 5 普攻低血穿透＋標記＋解除武裝！",
       "source_folder": "2026-12-20-rework",
       "skills": [
         {
@@ -3088,7 +3091,7 @@
         "pierce_dps": true,
         "sustain": true
       },
-      "pvp_notes": "擁有強大石像化與吸血能力，並提供我軍無敵、活力與狂暴化增益的主公。",
+      "pvp_notes": "2026/12/20 重做：S1 升級全體闇穿透＋全隊 100% 吸血＋石像化＋50% 粉碎鎧甲；S2 升級全隊 2.5~5s 無敵＋全隊活力（可觸發周瑜技 3 無敵鏈！）；S3 每 5 普攻 4 人詛咒＋石像化；S4 開場石像化＋全隊 6s 狂暴化。打他必留李牧不朽反治療！",
       "skills": [
         {
           "slot": 1,
