@@ -2736,9 +2736,12 @@ function estimateBlitzWinRate(myTeam, enemyTeam, perkTierKey = "mid") {
   const hasSimaYi = enemyHas("sima_yi");
   const hasCaoCao = enemyHas("cao_cao");
   const hasSunWu = enemyHas("sun_wu");
+  const hasLuBuOverlord = enemyHas("lu_bu_overlord");
+  const hasDaQiao = enemyHas("da_qiao");
   const enemyHasCombo = enemyTeam.some((h) => h.capabilities?.combo_engine || ["du_yu", "meng_huo", "liu_bang", "wen_chou"].includes(h.id));
   const myHasLiMu = myHas("li_mu");
   const myHasSunQuan = myHas("sun_quan");
+  const myHasZhuge = myHas("zhuge_liang");
   const myHasDispeller = myTeam.some((h) =>
     (h.provides || []).some((p) => ["詛咒", "破裂", "封鎖"].includes(p))
   );
@@ -2764,7 +2767,11 @@ function estimateBlitzWinRate(myTeam, enemyTeam, perkTierKey = "mid") {
     reasons.push("🚨 周瑜深淵＋劉備 100% 抗穿透/封鎖雙核！");
   } else if (hasZhouYu && hasSunWu) {
     pct -= 15;
-    reasons.push("🚨 周瑜＋孫武 0 秒無敵點火鏈（孫武狂奔淨化無限觸發周瑜全隊無敵＋回血！）");
+    reasons.push(
+      !hasLuBuOverlord && !hasSimaYi && myHasSunQuan
+        ? "🚨 周瑜＋孫武 0 秒無敵點火鏈（孫權主隊大劣，敵無呂布/司馬懿時改【下孫權➜上諸葛亮】可 5-0 反殺！）"
+        : "🚨 周瑜＋孫武 0 秒無敵點火鏈（孫武狂奔淨化無限觸發周瑜全隊無敵＋回血！）"
+    );
   } else if (hasZhouYu && hasCleo) {
     pct -= 14;
     reasons.push("⚠️ 周瑜＋豔后控氣續航");
@@ -2825,6 +2832,18 @@ function estimateBlitzWinRate(myTeam, enemyTeam, perkTierKey = "mid") {
     reasons.push("⚠️ 重做文醜（後排 4 人穿透＋詛咒＋50% 粉碎鎧甲＋標記集火）");
   }
 
+  // Real-battle verified (M51 MuTu88 152p & M52 Probiotics 155p): High-perk Overlord Lu Bu 0s Panic + Full Purple-ATK Nuke counters Zhuge Liang swap!
+  const hasLethalLuBuLink = hasLuBuOverlord && (perkTierKey === "high" || perkTierKey === "whale") && (hasDaQiao || hasSunWu || hasSimaYi);
+  if (hasLethalLuBuLink) {
+    const luBuPen = (hasSimaYi ? 14 : 10) + (myHasZhuge ? 6 : 0);
+    pct -= luBuPen;
+    reasons.unshift(
+      myHasZhuge
+        ? "🚨 高紅霸王呂布（0s 破壞者之名恐慌）專鎖諸葛亮！實戰 M51/M52 僅開 0~3 招（注意 150+ 全紫攻暴套＝5s 核爆流，切勿硬上！）"
+        : "🚨 高紅霸王呂布（0s 恐慌破防＋全隊暴傷攻）＋大喬/孫武/司馬懿！注意全紅 150+ 穿滿紫攻暴套≠軟柿子，極易 5~21s 蒸發！"
+    );
+  }
+
   if (hasChiYou && !myHasDispeller) {
     pct -= 22;
     reasons.unshift("🚨 缺持續無效化（李牧/貂蟬/劉備）破蚩尤 6s 全隊無敵！");
@@ -2882,12 +2901,12 @@ function estimateBlitzWinRate(myTeam, enemyTeam, perkTierKey = "mid") {
     "daji", "xiahou_yuan", "du_yu", "chi_you", "da_qiao", "zhuge_liang", "dong_zhuo", "jia_xu", "fu_xi", "yu_ji", "wen_chou",
   ]);
   const enemyModernCoreCount = enemyTeam.filter((h) => HIGH_THREAT_MODERN_IDS.has(h.id)).length;
-  // Do NOT award free old-frontliner bonus if enemy has Sima Yi, Double Anti-Pierce, or Zhou Yu + Dong Zhuo / Sun Wu!
+  // Do NOT award free old-frontliner bonus if enemy has Sima Yi, Double Anti-Pierce, Zhou Yu + Dong Zhuo / Sun Wu, or High-Perk Overlord Lu Bu Panic Nuke!
   const hasLethalZhouYuLink = hasZhouYu && (hasDongZhuo || hasSunWu);
-  if (enemyOldFront.length >= 2 && myOldFront.length === 0 && !hasSimaYi && !hasDoubleAntiPierce && !hasLethalZhouYuLink) {
+  if (enemyOldFront.length >= 2 && myOldFront.length === 0 && !hasSimaYi && !hasDoubleAntiPierce && !hasLethalZhouYuLink && !hasLethalLuBuLink) {
     pct += 10;
     reasons.push(`✅ 敵方早期皇帝前排（${enemyOldFront.map((h) => h.name).join("、")}）好突破`);
-  } else if (enemyOldFront.length === 1 && myOldFront.length === 0 && enemyModernCoreCount < 3 && !hasSimaYi && !hasDoubleAntiPierce && !hasLethalZhouYuLink) {
+  } else if (enemyOldFront.length === 1 && myOldFront.length === 0 && enemyModernCoreCount < 3 && !hasSimaYi && !hasDoubleAntiPierce && !hasLethalZhouYuLink && !hasLethalLuBuLink) {
     pct += 4;
   }
   if (myOldFront.length > enemyOldFront.length && enemyTeam.length >= 4) {
@@ -3569,7 +3588,7 @@ function renderVersusReport() {
 
 const ACCOUNT_CHEATSHEETS = {
   long_zhi_qi: {
-    subtitle: "主力：全 6 紅星 孫堅＋張飛(6)＋李牧(4)＋杜預＋孫權(紅+天權)＋王昭君（33 場實戰總整理）",
+    subtitle: "主力：全 6 紅星 孫堅＋張飛(6)＋李牧(4)＋杜預＋孫權(紅+天權)＋王昭君（36 場實戰總整理）",
     fears: [
       {
         title: "高紅高特典「劉備 ＋ 西施 / 王昭君」雙 100% 抗穿透（實戰 0 勝 4 敗 — 直接跳！）",
@@ -3577,9 +3596,14 @@ const ACCOUNT_CHEATSHEETS = {
         desc: "高紅高特典雙 100% 抗穿透（特別配 23+ 特典伏羲轟 68~82 萬）直接鎖死李牧穿透，看到高紅雙抗穿直接跳！但若只是「低特典西施＋王昭君＋豔后＋虞姬」磨血隊，改【下孫權 ➜ 上紅+1 諸葛亮】已實證可 5-0 復仇！",
       },
       {
-        title: "高練「司馬懿」（實戰 0 勝 3 敗）",
+        title: "高練「司馬懿」（實戰 0 勝 4 敗）",
         hero_ids: ["sima_yi"],
-        desc: "不可淨化妄想直接反轉孫權＋孫堅＋王昭君三回氣引擎；就算敵方前排是關羽／項羽／呂布等舊將一樣死剋，看到多紅／全紅司馬懿直接跳。",
+        desc: "不可淨化妄想直接反轉孫權＋孫堅＋王昭君三回氣引擎；就算敵方前排是關羽／項羽／呂布等舊將一樣死剋（M52 155 特典霸王呂布＋司馬懿＋全紫攻套 5 秒蒸發、全隊總傷僅 48 滴血），看到多紅／全紅司馬懿直接跳。",
+      },
+      {
+        title: "💀 150+ 特典「霸王呂布（0s 恐慌）＋ 滿紫攻暴套」極限核爆流（實戰 0 勝 2 敗）",
+        hero_ids: ["lu_bu_overlord", "da_qiao", "sun_wu", "sima_yi"],
+        desc: "【打破迷思！】在全 6 紅 150+ 特典高分段，點 [i] 看到對手穿一排「+15 紫攻＋紫暴傷＋紫暴擊」絕不是軟柿子，而是靠 150+ 特典撐血防、故意塞滿輸出符打 5~21 秒秒殺的核爆流！配霸王呂布開場『破壞者之名』0s 恐慌＋全隊暴傷攻，連上諸葛亮都會被控到只開 0~3 招（M51 MuTu88 152 特典 0:21 敗、M52 Probiotics 155 特典 0:05 敗），看到直接避戰！",
       },
       {
         title: "高連擊／滿貫高特典「虞姬」切後排隊（實戰連 3 場轟 28～42 萬！）",
@@ -3589,14 +3613,14 @@ const ACCOUNT_CHEATSHEETS = {
       {
         title: "「周瑜 ＋ 董卓 / 孫武 / 重做秦始皇」無敵控場點火鏈",
         hero_ids: ["zhou_yu", "dong_zhuo", "sun_wu", "qin_shi_huang"],
-        desc: "董卓異變廢除孫權逆流；孫武與 12/20 重做秦始皇（S2 全隊活力＋無敵）都會狂觸發周瑜技 3 全隊無敵與高奶（全紅高特典時小心；但若敵方是全紫+5 則照樣可 21s 6-0 血洗）。",
+        desc: "董卓異變廢除孫權逆流；孫武與 12/20 重做秦始皇（S2 全隊活力＋無敵）都會狂觸發周瑜技 3 全隊無敵與高奶（M50 Arky 153 特典周瑜單奶 73.9 萬抵銷李牧 73.2 萬！敵方若無霸王呂布／司馬懿請果斷換諸葛亮反制；全紫+5 則照樣 21s 6-0 血洗）。",
       },
     ],
     swaps: [
       {
-        title: "🔥 王牌復仇變陣：下孫權 ➜ 上紅+1 諸葛亮（保留李牧！實戰 2 連 5-0 翻盤！）",
+        title: "🔥 王牌復仇變陣：下孫權 ➜ 上紅+1 諸葛亮（保留李牧！僅限敵「無呂布／無司馬懿」！）",
         hero_ids: ["zhuge_liang", "li_mu"],
-        desc: "專斬「狂洗技能循環隊」的超級解藥！① 對陣高紅【周瑜＋孫武＋杜預＋大喬】154 特典四紅+2：諸葛亮不可淨化寂靜直接讓敵大喬 0 傷、30 紅+2 周瑜暴跌 90%，從 0-6 反殺成 22s 5-0（M45）；② 對陣低特典【西施＋王昭君＋豔后＋虞姬】雙抗穿隊：寂靜鎖死敵王昭君 0 傷、虞姬從 42.9 萬剩 2.9 萬，從 0-6 漂亮復仇 32s 5-0（M46）！",
+        desc: "✅ 適用（實戰 2 連 5-0）：專斬「無 0s 恐慌」的技能循環隊——① 高紅【周瑜＋孫武＋大喬】（M45 154 特典 22s 5-0，M50 Arky 無呂布亦適用）；② 低特典【西施＋王昭君＋豔后＋虞姬】雙抗穿（M46 32s 5-0）。🚫 禁上界線：敵方為 150+ 特典且帶【霸王呂布（破壞者之名 0s 恐慌）】或【司馬懿（妄想＋恐慌）】時，諸葛亮開場即被封喉（M51 僅 3 招、M52 直接 0 招），請直接避戰切勿常駐硬打！",
       },
       {
         title: "✅ 下李牧 → 上諸葛亮（僅限無無敵/無高吸血純坦隊，實戰 2 勝 0 敗）",
